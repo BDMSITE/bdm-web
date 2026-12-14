@@ -559,6 +559,20 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   manuelle dans Admin → Adhésions. Variables à poser : `STRIPE_LIVE_SECRET_KEY` et `STRIPE_LIVE_WEBHOOK_SECRET`
   (webhook live sur /api/stripe/webhook, 4 événements `checkout.session.*`).
 
+- **14/12 — MISE À JOUR DE SÉCURITÉ NEXT.JS (16.4.1 → 16.5.1).** Le serveur de dev a signalé que 16.4.1 est
+  vulnérable : la release du **3 novembre** corrige **7 failles**, dont CVE-2026-119347 (contournement du rejet
+  des SVG à l'optimisation d'images) et **CVE-2026-119346 (exposition de cookies HttpOnly sur les routes Edge)**.
+  Le dépôt était resté en 16.4.1 pendant six semaines, juste avant de brancher des paiements réels.
+  Traité par la branche Dependabot (PR #17, lot de 19 mises à jour mineures et correctives) **rebasée sur main**,
+  avec `next` et `eslint-config-next` montés en **16.5.1** (Dependabot s'arrêtait à 16.5.0, l'outil de sécurité
+  désigne 16.5.1). Montées aussi : React 19.2.8 → 19.3.1, Prisma 7.10.0 → 7.10.1, sharp, zod.
+  `pnpm check` et **`pnpm build` complet vérifiés en local, zéro erreur et zéro avertissement** avant fusion.
+  Fusionné dans `main` et `staging` (9ecd67c), déployé, prod vérifiée : page de maintenance servie, /connexion
+  ouverte à l'équipe, `robots.txt` en `Disallow: /`. ⚠️ La PR #17 reste ouverte (empreintes réécrites par le
+  rebase) : Dependabot la fermera à son prochain passage.
+  **Au passage** : le port 3000 était occupé par `wanilo-studio-DAHOMEY`, donc bdm-web tourne en local sur
+  **http://localhost:3001** — vérifier le port avant de conclure quoi que ce soit d'un test local.
+
 ## Ce qui RESTE (ordre)
 1. **Josué / HCBE** : corrections éventuelles du fichier de revue (colonnes « → ») → réinjection ; **les 149 sans e-mail sont ignorés (décision Josué 05/11)** ;
    saisies admin (textes /hcbe, sections locales, consulats, réseaux sociaux, directeur de publication + juridiction,

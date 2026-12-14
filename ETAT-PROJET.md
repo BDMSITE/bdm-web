@@ -546,6 +546,19 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   ⚠️ Rappelé à Josué : le compte doit être au nom du **HCBE** (nom commercial « Béninois du Monde ») et non un
   compte personnel — des cotisations d'association sur un compte personnel se corrigent mieux maintenant.
 
+- **14/12 — SITE REFERMÉ, REPRISE DU CHANTIER PAIEMENT.** Le site était resté **ouvert depuis le 23/11** (la
+  réouverture pour la validation KKiaPay n'avait jamais été annulée) : trois semaines en ligne avec 9 rubriques
+  vides. Bilan de ces trois semaines, tout de même : **300 comptes (+7) et 15 actifs (+7)**, sans aucune invitation
+  envoyée — les gens s'inscrivent d'eux-mêmes. `maintenance` remis à `1` sur Neon ; page d'attente vérifiée,
+  /connexion toujours ouverte à l'équipe, flux et robots suivent dans les 5 minutes.
+  État de la prod au 14/12 : **aucune clé de paiement posée**, `adhesion.proposer` et `paiement.live` absents
+  (donc désactivés), **0 adhésion** en base. Le CLI Vercel s'était reconnecté sur `dahomeydiscovery` et ne
+  pouvait plus lire le projet : `vercel login` refait sur **bdmsite**.
+  **Décision de Josué : Stripe en live d'abord, KKiaPay plus tard.** Conséquence assumée : les membres de la zone
+  franc (XOF) n'auront **aucun** moyen de paiement en ligne tant que KKiaPay n'est pas branché — activation
+  manuelle dans Admin → Adhésions. Variables à poser : `STRIPE_LIVE_SECRET_KEY` et `STRIPE_LIVE_WEBHOOK_SECRET`
+  (webhook live sur /api/stripe/webhook, 4 événements `checkout.session.*`).
+
 ## Ce qui RESTE (ordre)
 1. **Josué / HCBE** : corrections éventuelles du fichier de revue (colonnes « → ») → réinjection ; **les 149 sans e-mail sont ignorés (décision Josué 05/11)** ;
    saisies admin (textes /hcbe, sections locales, consulats, réseaux sociaux, directeur de publication + juridiction,

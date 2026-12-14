@@ -573,6 +573,20 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   **Au passage** : le port 3000 était occupé par `wanilo-studio-DAHOMEY`, donc bdm-web tourne en local sur
   **http://localhost:3001** — vérifier le port avant de conclure quoi que ce soit d'un test local.
 
+- **14/12 — PAIEMENT DE VÉRIFICATION (F-162), demande de Josué.** Pour éprouver la chaîne live quand on veut,
+  sans toucher au tarif public. Réglage « Paiement de vérification : montant (€) » (défaut 1 €, max 100) dans
+  Paramètres → Quotas ; bouton « Paiement de vérification » sous les tarifs dans `/compte/adhesion`, **visible
+  des seuls rôles d'équipe** et **même quand « Proposer l'adhésion » est décoché** (un membre tombe toujours
+  sur un 404). Le paiement est réel et traverse tout : session, webhook signé, activation, reçu. La ligne porte
+  la mention `Paiement de vérification (équipe)` : les 4 statistiques d'Admin → Adhésions (actifs, échéances à
+  30 j, encaissements de l'année, totaux par devise) l'ignorent, mais elle reste dans la liste pour être retirée.
+  Double garde : la page refuse les membres **et** l'action serveur revérifie le rôle.
+  Vérifié en local avec adhésion fermée : ADMIN → 200 avec le bouton « Paiement de vérification (655 FCFA) »,
+  membre → 404. `pnpm check` et `pnpm build` verts.
+  **Au passage** : Next 16.5 écrit lui-même deux blocs dans `AGENTS.md` à chaque `next dev` (pointeur vers sa
+  doc locale, et consigne de suivre ses rappels de mise à jour). Commités tels quels pour garder l'arbre propre ;
+  désactivables par `agentRules: false` et `experimental.agentUpgrade: false` dans `next.config.ts`.
+
 ## Ce qui RESTE (ordre)
 1. **Josué / HCBE** : corrections éventuelles du fichier de revue (colonnes « → ») → réinjection ; **les 149 sans e-mail sont ignorés (décision Josué 05/11)** ;
    saisies admin (textes /hcbe, sections locales, consulats, réseaux sociaux, directeur de publication + juridiction,

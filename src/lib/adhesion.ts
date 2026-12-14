@@ -92,6 +92,19 @@ export const tarifs = cache(async (devise: Devise): Promise<Tarif[]> => {
   return [ligne("ANNUEL", plein, usd, cad), ligne("ETUDIANT", reduit, usdReduit, cadReduit)];
 });
 
+/* Paiement de vérification (équipe) : éprouver la chaîne réelle sans changer le tarif public.
+   La mention ci-dessous marque la ligne en base ; Admin → Adhésions l'affiche et l'exclut des
+   statistiques. Le montant n'est pas converti en dollars : à 1 ou 2 €, la conversion n'a pas
+   de sens et ce n'est pas un tarif commercial. */
+export const NOTE_VERIFICATION = "Paiement de vérification (équipe)";
+
+export async function tarifVerification(devise: Devise) {
+  const eur = await numberSetting("adhesion.prix_verification");
+  const xof = eurVersXof(eur);
+  const local = devise === "XOF" ? xof : eur;
+  return { eur, xof, local, affiche: fmtMontant(local, devise), debite: fmtMontant(xof, "XOF") };
+}
+
 /** L'adhésion est proposée aux membres (interrupteur Paramètres → Sécurité & validation). */
 export function adhesionProposee() {
   return flag("adhesion.proposer");

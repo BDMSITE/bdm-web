@@ -8,7 +8,8 @@ import { kkiapayConfig } from "@/lib/kkiapay";
 import { createCheckoutSession } from "@/lib/stripe";
 import { paiementConfig, prestatairePour } from "@/lib/paiement";
 import { SITE_URL } from "@/lib/site-url";
-import { adhesionProposee, deviseDuPays, tarifs, PLAN_LABEL } from "@/lib/adhesion";
+import { adhesionProposee, deviseDuPays, tarifs, tarifVerification, NOTE_VERIFICATION, PLAN_LABEL } from "@/lib/adhesion";
+import { STAFF_ROLES } from "@/lib/auth.config";
 import { confirmerPaiement, type Confirmation } from "@/lib/adhesion-paiement";
 
 /* Actions de l'espace membre : préparer une adhésion à payer (ligne PENDING, montant figé),
@@ -17,25 +18,30 @@ import { confirmerPaiement, type Confirmation } from "@/lib/adhesion-paiement";
 
 export type AdhesionState = { error?: string };
 
-const startSchema = z.object({ plan: z.enum(["ANNUEL", "ETUDIANT"]), attestation: z.string().optional() });
+const startSchema = z.object({ plan: z.enum(["ANNUEL", "ETUDIANT"]), attestation: z.string().optional(), verification: z.string().optional() });
 
 export async function startMembershipAction(_prev: AdhesionState, formData: FormData): Promise<AdhesionState> {
   const session = await auth();
   if (!session?.user) redirect("/connexion?callbackUrl=/compte/adhesion");
-  if (!(await adhesionProposee())) return { error: "L'adhésion n'est pas encore ouverte." };
+  const staff = STAFF_ROLES.has(session.user.role ?? "");
+  /* L'équipe peut lancer un paiement de vérification même quand l'adhésion n'est pas encore
+     proposée aux membres : c'est tout l'intérêt, éprouver la chaîne avant l'ouverture. */
+  const verification = formData.get("verification") === "on";
+  if (verification && !staff) return { error: "Le paiement de vérification est réservé à l'équipe." };
+  if (!verification && !(await adhesionProposee())) return { error: "L'adhésion n'est pas encore ouverte." };
   const config = await paiementConfig();
   if (!config.enLigne) return { error: "Le paiement en ligne n'est pas encore disponible : écrivez au HCBE pour adhérer." };
 
   const parsed = startSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "Choisissez une formule." };
   const { plan } = parsed.data;
-  if (plan === "ETUDIANT" && parsed.data.attestation !== "on") return { error: "Le tarif réduit demande de cocher la déclaration sur l'honneur." };
+  if (!verification && plan === "ETUDIANT" && parsed.data.attestation !== "on") return { error: "Le tarif réduit demande de cocher la déclaration sur l'honneur." };
 
   const userId = session.user.id;
   const profile = await db.profile.findUnique({ where: { userId }, select: { country: true, user: { select: { email: true } } } });
   if (!profile) return { error: "Profil introuvable." };
   const devise = deviseDuPays(profile.country);
-  const tarif = (await tarifs(devise)).find((t) => t.plan === plan)!;
+  const tarif = verification ? await tarifVerification(devise) : (await tarifs(devise)).find((t) => t.plan === plan)!;
   const prestataire = prestatairePour(devise, config);
   if (!prestataire) return { error: "Aucun moyen de paiement disponible pour votre pays pour l'instant : écrivez au HCBE." };
 
@@ -47,11 +53,11 @@ export async function startMembershipAction(_prev: AdhesionState, formData: Form
   const live = prestataire === "STRIPE" ? config.stripe.live : config.kkia.live;
 
   /* Une tentative en attente récente pour la même formule et le même prestataire est réutilisée. */
-  const enAttente = await db.membership.findFirst({ where: { userId, status: "PENDING", plan, live, provider: prestataire, amount, currency, createdAt: { gt: new Date(Date.now() - 50 * 60e3) } }, select: { id: true, paymentUrl: true } });
+  const enAttente = await db.membership.findFirst({ where: { userId, status: "PENDING", plan, live, provider: prestataire, amount, currency, note: verification ? NOTE_VERIFICATION : null, createdAt: { gt: new Date(Date.now() - 50 * 60e3) } }, select: { id: true, paymentUrl: true } });
   if (enAttente) redirect(prestataire === "STRIPE" && enAttente.paymentUrl ? enAttente.paymentUrl : `/compte/adhesion/payer?m=${enAttente.id}`);
 
   const m = await db.membership.create({
-    data: { userId, plan, amount, currency, displayAmount: tarif.affiche, live, provider: prestataire },
+    data: { userId, plan, amount, currency, displayAmount: tarif.affiche, live, provider: prestataire, note: verification ? NOTE_VERIFICATION : null },
     select: { id: true },
   });
   if (prestataire === "KKIAPAY") redirect(`/compte/adhesion/payer?m=${m.id}`);
@@ -61,7 +67,7 @@ export async function startMembershipAction(_prev: AdhesionState, formData: Form
     const sess = await createCheckoutSession(config.stripe.mode, {
       amountMinor: amount,
       currency: stripeDevise,
-      name: `Adhésion HCBE — ${PLAN_LABEL[plan]}`,
+      name: verification ? "Vérification de la chaîne de paiement" : `Adhésion HCBE — ${PLAN_LABEL[plan]}`,
       description: "Béninois du Monde · adhésion annuelle au Haut Conseil des Béninois de l'Extérieur (12 mois, sans renouvellement automatique)",
       email: profile.user.email,
       membershipId: m.id,

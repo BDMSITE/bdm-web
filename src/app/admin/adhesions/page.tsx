@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { keysPresent } from "@/lib/kkiapay";
 import { stripeKeysPresent } from "@/lib/stripe";
 import { paiementConfig, PRESTATAIRE_LABEL, type Prestataire } from "@/lib/paiement";
-import { adhesionProposee, PLAN_LABEL, RAPPEL_JOURS } from "@/lib/adhesion";
+import { adhesionProposee, NOTE_VERIFICATION, PLAN_LABEL, RAPPEL_JOURS } from "@/lib/adhesion";
 import { cancelMembershipAction } from "@/lib/actions/admin";
 import { ActionButton } from "@/components/admin/action-button";
 import { PageHead, StatCard, Card, Badge, TableShell, Th, Td, EmptyState, fmtDate, fmtNumber } from "@/components/admin/ui";
@@ -42,10 +42,10 @@ export default async function AdminAdhesionsPage({ searchParams }: { searchParam
     auth(),
     adhesionProposee(),
     paiementConfig(),
-    db.membership.count({ where: { status: "ACTIVE", endsAt: { gt: now } } }),
-    db.membership.count({ where: { status: "ACTIVE", endsAt: { gt: now, lte: dans30j } } }),
-    db.membership.count({ where: { status: "ACTIVE", live: true, paymentRef: { not: null }, amount: { gt: 0 }, startsAt: { gte: debutAnnee } } }),
-    db.membership.groupBy({ by: ["currency"], where: { status: { in: ["ACTIVE", "EXPIRED"] }, live: true, paymentRef: { not: null }, startsAt: { gte: debutAnnee } }, _sum: { amount: true } }),
+    db.membership.count({ where: { status: "ACTIVE", endsAt: { gt: now }, note: { not: NOTE_VERIFICATION } } }),
+    db.membership.count({ where: { status: "ACTIVE", endsAt: { gt: now, lte: dans30j }, note: { not: NOTE_VERIFICATION } } }),
+    db.membership.count({ where: { status: "ACTIVE", live: true, paymentRef: { not: null }, amount: { gt: 0 }, startsAt: { gte: debutAnnee }, note: { not: NOTE_VERIFICATION } } }),
+    db.membership.groupBy({ by: ["currency"], where: { status: { in: ["ACTIVE", "EXPIRED"] }, live: true, paymentRef: { not: null }, startsAt: { gte: debutAnnee }, note: { not: NOTE_VERIFICATION } }, _sum: { amount: true } }),
     db.membership.count({ where: { status: "PENDING" } }),
     db.membership.count({ where }),
     db.membership.findMany({

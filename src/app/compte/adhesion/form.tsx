@@ -8,11 +8,12 @@ import { startMembershipAction, type AdhesionState } from "@/lib/actions/adhesio
 
 type TarifProps = { plan: "ANNUEL" | "ETUDIANT"; label: string; affiche: string; debite: string; memeDevise: boolean };
 
-export function AdhesionForm({ tarifs, renouvellement, viaStripe = false }: { tarifs: TarifProps[]; renouvellement: boolean; viaStripe?: boolean }) {
+export function AdhesionForm({ tarifs, renouvellement, viaStripe = false, verification = null }: { tarifs: TarifProps[]; renouvellement: boolean; viaStripe?: boolean; verification?: { affiche: string } | null }) {
   const [state, action, pending] = useActionState<AdhesionState, FormData>(startMembershipAction, {});
   const [plan, setPlan] = useState<"ANNUEL" | "ETUDIANT">("ANNUEL");
 
   return (
+    <>
     <form action={action} className="mt-4 space-y-4">
       {state.error && <p role="alert" className="rounded border border-danger bg-danger-light px-3 py-2.5 text-sm text-danger">{state.error}</p>}
       <fieldset className="grid gap-3 sm:grid-cols-2">
@@ -41,5 +42,20 @@ export function AdhesionForm({ tarifs, renouvellement, viaStripe = false }: { ta
       </button>
       <p className="text-xs text-muted">{viaStripe ? "Vous serez dirigé·e vers la page de paiement sécurisée Stripe (carte bancaire)." : "La fenêtre de paiement sécurisée KKiaPay s'ouvrira à l'étape suivante (Mobile Money, carte ou wallet)."} Aucun renouvellement automatique.</p>
     </form>
+    {verification && (
+      <form action={action} className="mt-6 border-t border-line pt-4">
+        <input type="hidden" name="plan" value="ANNUEL" />
+        <input type="hidden" name="verification" value="on" />
+        <p className="text-sm font-bold text-ink">Réservé à l&apos;équipe</p>
+        <p className="mt-1 text-xs text-muted">
+          Paiement <strong>réel</strong> de {verification.affiche} qui traverse toute la chaîne (session, webhook signé, activation, reçu).
+          Invisible pour les membres, exclu des statistiques, et à retirer ensuite dans Admin → Adhésions. Montant réglable dans Paramètres → Quotas.
+        </p>
+        <button type="submit" disabled={pending} className="mt-3 rounded border-2 border-primary px-5 py-2 text-sm font-bold text-primary hover:bg-primary-faint disabled:opacity-60">
+          {pending ? "Préparation…" : `Paiement de vérification (${verification.affiche})`}
+        </button>
+      </form>
+    )}
+    </>
   );
 }

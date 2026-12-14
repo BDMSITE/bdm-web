@@ -26,6 +26,7 @@ export const NUMBER_SETTINGS = [
   { key: "adhesion.prix_usd_reduit", label: "Adhésion : tarif réduit affiché aux États-Unis ($ US)", hint: "", default: 6, min: 0, max: 2000 },
   { key: "adhesion.prix_cad", label: "Adhésion : équivalent affiché au Canada ($ CA)", hint: "Montant réellement débité en $ CA via Stripe.", default: 31, min: 1, max: 2000 },
   { key: "adhesion.prix_cad_reduit", label: "Adhésion : tarif réduit affiché au Canada ($ CA)", hint: "", default: 8, min: 0, max: 2000 },
+  { key: "adhesion.prix_verification", label: "Paiement de vérification : montant (€)", hint: "Réservé à l'équipe. Un bouton « Paiement de vérification » apparaît dans Mon adhésion (invisible pour les membres) : il traverse la vraie chaîne de paiement — session, webhook, signature, activation — pour un montant symbolique, sans toucher au tarif public. Ces adhésions portent une mention et sont exclues des statistiques.", default: 1, min: 1, max: 100 },
 ] as const;
 
 export type SettingKey = (typeof SOCIAL_NETWORKS)[number]["key"] | (typeof NUMBER_SETTINGS)[number]["key"];

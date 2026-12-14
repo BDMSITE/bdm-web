@@ -5,7 +5,8 @@ import { BadgeCheck, Smartphone, CreditCard } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { paiementConfig, prestatairePour } from "@/lib/paiement";
-import { adhesionActive, adhesionProposee, deviseDuPays, tarifs, moyensDePaiement, fmtEcheance, joursAvant, PLAN_LABEL, RAPPEL_JOURS } from "@/lib/adhesion";
+import { adhesionActive, adhesionProposee, deviseDuPays, tarifs, tarifVerification, moyensDePaiement, fmtEcheance, joursAvant, PLAN_LABEL, RAPPEL_JOURS } from "@/lib/adhesion";
+import { STAFF_ROLES } from "@/lib/auth.config";
 import { AdhesionForm } from "./form";
 
 export const metadata: Metadata = { title: "Mon adhésion" };
@@ -23,7 +24,11 @@ const AVANTAGES = [
 
 export default async function AdhesionPage({ searchParams }: { searchParams: Promise<{ etat?: string }> }) {
   const [session, sp] = await Promise.all([auth(), searchParams]);
-  if (!(await adhesionProposee())) notFound();
+  /* L'équipe voit la page même quand l'adhésion n'est pas encore proposée, pour pouvoir
+     vérifier la chaîne de paiement avant l'ouverture. Les membres, eux, tombent sur un 404. */
+  const staff = STAFF_ROLES.has(session?.user?.role ?? "");
+  const proposee = await adhesionProposee();
+  if (!proposee && !staff) notFound();
   const userId = session!.user.id;
   const [profile, active, historique] = await Promise.all([
     db.profile.findUnique({ where: { userId }, select: { displayName: true, country: true } }),
@@ -37,6 +42,7 @@ export default async function AdhesionPage({ searchParams }: { searchParams: Pro
   const enLigne = prestataire !== null;
   const viaStripe = prestataire === "STRIPE";
   const modeTest = viaStripe ? !config.stripe.live : !config.kkia.live;
+  const verif = staff && enLigne ? await tarifVerification(devise) : null;
   const joursRestants = joursAvant(active?.endsAt);
 
   return (
@@ -80,9 +86,10 @@ export default async function AdhesionPage({ searchParams }: { searchParams: Pro
           {profile?.country ? ` (${profile.country})` : ""}.{" "}
           {devise === "XOF" || viaStripe ? "Montant exact, débité dans cette devise." : "Le paiement est encaissé en francs CFA : votre banque applique sa conversion."}
         </p>
+        {!proposee && <p className="mt-3 rounded border border-accent bg-accent-light px-3 py-2 text-xs"><strong>Page réservée à l&apos;équipe</strong> : « Proposer l&apos;adhésion HCBE » est décoché, donc les membres ne voient pas cette page. Vous pouvez quand même vérifier la chaîne de paiement ci-dessous.</p>}
         {enLigne && modeTest && <p className="mt-3 rounded border border-accent bg-accent-light px-3 py-2 text-xs"><strong>Mode test</strong> : le paiement est simulé par {viaStripe ? "Stripe" : "KKiaPay"}, aucun argent réel n&apos;est débité.</p>}
         {enLigne ? (
-          <AdhesionForm tarifs={prix.map((t) => ({ plan: t.plan, label: t.label, affiche: t.affiche, debite: t.debite, memeDevise: devise === "XOF" || viaStripe }))} renouvellement={Boolean(active)} viaStripe={viaStripe} />
+          <AdhesionForm tarifs={prix.map((t) => ({ plan: t.plan, label: t.label, affiche: t.affiche, debite: t.debite, memeDevise: devise === "XOF" || viaStripe }))} renouvellement={Boolean(active)} viaStripe={viaStripe} verification={verif ? { affiche: verif.affiche } : null} />
         ) : (
           <div className="mt-4 space-y-3">
             <ul className="grid gap-3 sm:grid-cols-2">

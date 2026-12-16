@@ -587,6 +587,14 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   doc locale, et consigne de suivre ses rappels de mise à jour). Commités tels quels pour garder l'arbre propre ;
   désactivables par `agentRules: false` et `experimental.agentUpgrade: false` dans `next.config.ts`.
 
+- **16/12 — LE SITE EST OUVERT, ET C'EST VOULU.** La maintenance posée le 14/12 a été levée le soir même à
+  **20:51 UTC** depuis le compte admin (journal d'audit : `maintenance.off`, contact@beninois-du-monde.com).
+  Décision de Josué le 16/12 : **on laisse ouvert**. Le site est donc de nouveau indexable avec ses rubriques
+  vides, mais la page d'adhésion reste en 404 pour les membres tant que « Proposer l'adhésion » est décoché :
+  le paiement de vérification (F-162) peut se faire sans qu'aucun visiteur ne voie quoi que ce soit.
+  État au 16/12 : `paiement.live` = 1, `adhesion.proposer` absent (off), `maintenance` absent (off),
+  clé live et webhook live Stripe posés et lus (webhook : 400 sur appel non signé), F-162 déployée.
+
 ## Ce qui RESTE (ordre)
 1. **Josué / HCBE** : corrections éventuelles du fichier de revue (colonnes « → ») → réinjection ; **les 149 sans e-mail sont ignorés (décision Josué 05/11)** ;
    saisies admin (textes /hcbe, sections locales, consulats, réseaux sociaux, directeur de publication + juridiction,

@@ -1,7 +1,7 @@
 # ÉTAT DU PROJET — Béninois du Monde
 
 > ⚠️ **Claude : lis ce fichier en début de session et METS-LE À JOUR à chaque étape franchie.**
-> Il est la mémoire du projet en cas de compactage de contexte. Dernière mise à jour : **22/12/2026** (nouveau design, corrections F-166 et images du back-office F-167 en ligne ; publication directe des membres F-168 à mettre en ligne).
+> Il est la mémoire du projet en cas de compactage de contexte. Dernière mise à jour : **22/12/2026** (nouveau design, corrections F-166 et images du back-office F-167 et publication directe des membres F-168 en ligne).
 
 ## Le projet en une phrase
 Média + réseau de la diaspora béninoise pour le HCBE, calqué sur reunionnaisdumonde.com,
@@ -63,7 +63,7 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Images du back-office (F-167, 22/12/2026) — EN LIGNE le 22/12**. Testé en local avec un faux stockage ; un premier envoi réel reste à faire. Articles, tous les contenus et
   portraits : on choisit un fichier (`components/admin/champ-image.tsx`), l'adresse web reste en second choix ; image actuelle
   affichée, remplaçable, retirable. Côté serveur : `imageAdmin` (`lib/photo.ts`), l'ancien fichier est supprimé du Blob.
-- **Publication directe des membres (F-168, décision de Josué du 22/12/2026) — PAS EN LIGNE**, branche `feat/publication-directe`.
+- **Publication directe des membres (F-168, décision de Josué du 22/12/2026) — EN LIGNE le 22/12** (`4eaeddc`).
   Un contenu de membre est en ligne dès son dépôt, ses modifications aussi. L'équipe supprime après coup : Admin → Modération
   (ex « À valider »), listes, signalements, ou lien « Modérer cette publication » sur la page publique. Supprimé = `REJECTED`,
   gardé en base, motif envoyé à l'auteur ; après correction, seule l'équipe le remet en ligne (`aFaireRelire` lit le journal :
@@ -71,7 +71,7 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   compte bloqué = plus de publication aussitôt. Aucune migration. CGU passées en version 2.
   **Inchangés** : fiches d'hébergement, experts et avis entre membres restent relus avant parution.
   **À trancher par le HCBE** : sa charte (`src/content/charte-communaute.json`) dit encore « les contributions sont validées
-  avant publication » ; texte adopté par le HCBE, non modifié. Les CGU promettent un e-mail aux membres en cas de changement substantiel.
+  avant publication » ; texte adopté par le HCBE, non modifié, et affiché sur `/legal/cgu` sous notre §3 qui dit l'inverse. Les CGU promettent un e-mail aux membres en cas de changement substantiel.
 - Audit ancien WordPress (14/09) → décision from scratch → CDC v2 « modèle média RDM » validé
 - **62 écrans maquette** (public + espace membre 9 + admin dashboard 13 + fiches détail + 404), données d'exemple
 - Design validé par Josué : header A « institutionnel inversé » (bandeau vert + nav claire + sticky + recherche + fil d'Ariane),

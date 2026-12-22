@@ -108,7 +108,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="max-w-2xl space-y-6">
           <p className="bg-accent-light p-5">
-            <strong>Version 2 du 22 décembre 2026</strong> — rédigée à partir du fonctionnement réel du site, en cours de validation par le HCBE et son conseil juridique.
+            <strong>{slug === "confidentialite" ? "Version 1 du 20 octobre 2026" : "Version 2 du 22 décembre 2026"}</strong> — rédigée à partir du fonctionnement réel du site, en cours de validation par le HCBE et son conseil juridique.
           </p>
           {page.blocs.map((b, i) => (
             <section key={i}>

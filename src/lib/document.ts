@@ -1,5 +1,5 @@
-import { put } from "@vercel/blob";
 import { DOCUMENT_MAX_MO } from "@/lib/document-regles";
+import { deposer } from "@/lib/fichiers";
 import { slugify } from "@/lib/slug";
 
 /* Document PDF joint à un contenu : affiché page par page sur la fiche, avec un bouton
@@ -23,8 +23,7 @@ export async function documentChoisi(formData: FormData, actuel: DocumentJoint =
     if (!debut.includes("%PDF-")) throw new Error("Document : seul le format PDF est accepté.");
     if (!process.env.BLOB_READ_WRITE_TOKEN) throw new Error("Document : stockage non configuré sur ce serveur.");
     const nom = titre || file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim().slice(0, 120) || "Document";
-    const r = await put(`documents/${slugify(nom).slice(0, 60) || "document"}.pdf`, file, { access: "public", contentType: "application/pdf", addRandomSuffix: true });
-    return { document: r.url, documentTitle: nom, documentSize: file.size };
+    return { document: await deposer("documents", `${slugify(nom).slice(0, 60) || "document"}.pdf`, file, "application/pdf"), documentTitle: nom, documentSize: file.size };
   }
   if (!actuel.document || formData.get("documentRetirer") === "on") return AUCUN;
   return { document: actuel.document, documentTitle: titre || actuel.documentTitle, documentSize: actuel.documentSize };

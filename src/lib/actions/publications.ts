@@ -6,7 +6,8 @@ import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { uploadCover, removePhotoBlob } from "@/lib/photo";
+import { uploadCover } from "@/lib/photo";
+import { effacer } from "@/lib/fichiers";
 import { documentChoisi, type DocumentJoint } from "@/lib/document";
 import { normalizeCountry, normalizeCity } from "@/lib/pays";
 import { indexContent } from "@/lib/search";
@@ -77,8 +78,8 @@ export async function updateContentAction(_prev: PublicationState, formData: For
   let cover: string | null | undefined;
   try {
     const nouveau = await uploadCover(formData.get("cover"));
-    if (nouveau) { cover = nouveau; await removePhotoBlob(content.cover); }
-    else if (formData.get("removeCover") === "on") { cover = null; await removePhotoBlob(content.cover); }
+    if (nouveau) { cover = nouveau; await effacer(content.cover); }
+    else if (formData.get("removeCover") === "on") { cover = null; await effacer(content.cover); }
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Visuel impossible à enregistrer.", champ: "cover" };
   }
@@ -110,7 +111,7 @@ export async function updateContentAction(_prev: PublicationState, formData: For
   if (v.help) data.help = { upsert: { create: v.help, update: v.help } };
 
   await db.content.update({ where: { id: content.id }, data });
-  if (content.document !== joint.document) await removePhotoBlob(content.document);
+  if (content.document !== joint.document) await effacer(content.document);
   await afterChange(content);
   if (content.status === "PUBLISHED" && demenage) apresMiseEnLigne(content.id);
 

@@ -12,7 +12,8 @@ import { activerAdhesion, fmtEcheance, PLAN_LABEL } from "@/lib/adhesion";
 import { notifyHelpVolunteers } from "@/lib/entraide-alertes";
 import { SITE_URL } from "@/lib/site-url";
 import { slugify } from "@/lib/slug";
-import { imageAdmin, removePhotoBlob } from "@/lib/photo";
+import { imageAdmin } from "@/lib/photo";
+import { effacer } from "@/lib/fichiers";
 import { documentChoisi, type DocumentJoint } from "@/lib/document";
 import { indexContent } from "@/lib/search";
 import { geocode } from "@/lib/geocode";
@@ -582,8 +583,8 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
   if (v.help) data.help = { upsert: { create: v.help, update: v.help } };
 
   await db.content.update({ where: { id: content.id }, data });
-  if (content.cover !== cover) await removePhotoBlob(content.cover);
-  if (content.document !== joint.document) await removePhotoBlob(content.document);
+  if (content.cover !== cover) await effacer(content.cover);
+  if (content.document !== joint.document) await effacer(content.document);
 
   await audit(user.id, "content.update", "Content", content.id, {
     title: d.title,
@@ -676,7 +677,7 @@ export async function updateCelebrityAction(_prev: AdminFormState, formData: For
     where: { id: existing.id },
     data: { name: d.name, domain: d.domain ?? null, bio: d.bio ?? null, photo, links: links.length ? links : Prisma.DbNull },
   });
-  if (existing.photo !== photo) await removePhotoBlob(existing.photo);
+  if (existing.photo !== photo) await effacer(existing.photo);
   await audit(user.id, "celebrity.update", "Celebrity", existing.id, {
     name: d.name,
     domain: d.domain ?? null,

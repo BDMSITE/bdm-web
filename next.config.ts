@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 /* Content-Security-Policy : ce que le site charge réellement.
    - scripts : le site (Next inline) + Cloudflare Turnstile
-   - connexions : tuiles OpenStreetMap (carte), Blob Vercel (visuels pub, CV), Vercel Analytics
+   - connexions : tuiles OpenStreetMap (carte), Vercel Analytics
    - images : le site, data/blob, tout https (visuels d'annonceurs, photos externes)
    - workers blob: (MapLibre) ; cadres : Turnstile seulement ; jamais encadré ailleurs.
    Désactivée en dev (Turbopack/webpack injectent de l'eval). */
@@ -12,7 +12,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://tile.openstreetmap.org https://nominatim.openstreetmap.org https://*.public.blob.vercel-storage.com https://challenges.cloudflare.com https://vitals.vercel-insights.com",
+  "connect-src 'self' https://tile.openstreetmap.org https://nominatim.openstreetmap.org https://challenges.cloudflare.com https://vitals.vercel-insights.com",
   "worker-src 'self' blob:",
   "frame-src https://challenges.cloudflare.com",
   "frame-ancestors 'none'",

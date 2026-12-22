@@ -10,7 +10,8 @@ import { normalizeCountry, normalizeCity } from "@/lib/pays";
 import { slugify } from "@/lib/slug";
 import { indexProfile } from "@/lib/search";
 import { geocode } from "@/lib/geocode";
-import { uploadPhoto, removePhotoBlob } from "@/lib/photo";
+import { uploadPhoto } from "@/lib/photo";
+import { effacer } from "@/lib/fichiers";
 
 const schema = z.object({
   displayName: z.string().trim().min(2, "Nom affiché trop court").max(80),
@@ -74,8 +75,8 @@ export async function updateProfileAction(_prev: ProfileState, formData: FormDat
   let photo: string | null | undefined;
   try {
     const nouvelle = await uploadPhoto(pid, formData.get("photo"));
-    if (nouvelle) { photo = nouvelle; await removePhotoBlob(avant.photo); }
-    else if (d.removePhoto === "on") { photo = null; await removePhotoBlob(avant.photo); }
+    if (nouvelle) { photo = nouvelle; await effacer(avant.photo); }
+    else if (d.removePhoto === "on") { photo = null; await effacer(avant.photo); }
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Photo impossible à enregistrer." };
   }

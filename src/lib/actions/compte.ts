@@ -12,7 +12,7 @@ import { indexProfile } from "@/lib/search";
 import { CONTENT_LABEL } from "@/lib/routes";
 import { put, del } from "@vercel/blob";
 import { cvBlobPath, cvRoute, CV_MAX_BYTES } from "@/lib/cv";
-import { removePhotoBlob } from "@/lib/photo";
+import { effacer } from "@/lib/fichiers";
 import { cookies } from "next/headers";
 import { signToken, verifyToken } from "@/lib/signed-token";
 import { generateTotpSecret, verifyTotp } from "@/lib/totp";
@@ -224,10 +224,10 @@ export async function deleteAccountAction(_prev: ActionState, formData: FormData
   const profile = await db.profile.findUnique({ where: { userId }, select: { id: true, visibility: true, cvUrl: true, photo: true } });
   if (profile) {
     await removeHostedCv(profile.id, profile.cvUrl);
-    await removePhotoBlob(profile.photo);
+    await effacer(profile.photo);
     // Documents joints à ses publications ; les articles de la rédaction restent en place.
     const joints = await db.content.findMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" }, document: { not: null } }, select: { document: true } });
-    await Promise.all(joints.map((j) => removePhotoBlob(j.document)));
+    await Promise.all(joints.map((j) => effacer(j.document)));
   }
   const visibility = ((profile?.visibility as Record<string, unknown> | null) ?? {}) as Record<string, unknown>;
 

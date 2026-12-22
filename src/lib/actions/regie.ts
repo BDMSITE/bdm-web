@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { put } from "@vercel/blob";
+import { deposer } from "@/lib/fichiers";
 import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -24,7 +24,8 @@ async function requireRegie() {
 
 const vide = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 const optText = (max: number) => z.preprocess(vide, z.string().trim().max(max).optional());
-const optUrl = z.preprocess(vide, z.string().trim().url("Adresse web invalide").optional());
+// Image en ligne, ou déjà sur le site (/pub/…, /fichiers/pub/…).
+const optImage = z.preprocess(vide, z.string().trim().regex(/^(https?:\/\/\S+|\/[\w][\w./-]*)$/, "Adresse de l'image invalide").optional());
 const hex = z.preprocess(vide, z.string().regex(/^#[0-9a-fA-F]{6}$/, "Couleur au format #RRGGBB").optional());
 const SLOT_CODES = SLOTS.map((s) => s.code) as [string, ...string[]];
 
@@ -40,9 +41,9 @@ const fields = z.object({
   cta: optText(30),
   bg: hex,
   fg: hex,
-  image: optUrl,
-  imageMobile: optUrl,
-  photo: optUrl,
+  image: optImage,
+  imageMobile: optImage,
+  photo: optImage,
   startsAt: z.string().min(1, "Date de début obligatoire"),
   endsAt: z.preprocess(vide, z.string().optional()),
   weight: z.coerce.number().int().min(1).max(10),
@@ -66,8 +67,7 @@ async function uploadVisual(file: FormDataEntryValue | null, prefix: string): Pr
   if (!/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(file.type)) return { error: "Visuel : PNG, JPG, WebP, GIF ou SVG." };
   if (file.size > 1.5 * 1024 * 1024) return { error: "Visuel trop lourd (1,5 Mo max.)." };
   const ext = file.type === "image/svg+xml" ? "svg" : file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
-  const r = await put(`pub/${prefix}-${Date.now()}.${ext}`, file, { access: "public", contentType: file.type, addRandomSuffix: true });
-  return r.url;
+  return deposer("pub", `${prefix}-${Date.now()}.${ext}`, file, file.type);
 }
 
 type Built = { ok: true; data: Prisma.BannerUncheckedCreateInput } | { ok: false; state: RegieState };

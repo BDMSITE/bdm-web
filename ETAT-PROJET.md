@@ -1,7 +1,7 @@
 # ÉTAT DU PROJET — Béninois du Monde
 
 > ⚠️ **Claude : lis ce fichier en début de session et METS-LE À JOUR à chaque étape franchie.**
-> Il est la mémoire du projet en cas de compactage de contexte. Dernière mise à jour : **22/12/2026** (nouveau design et corrections F-166 en ligne ; images du back-office F-167 à mettre en ligne).
+> Il est la mémoire du projet en cas de compactage de contexte. Dernière mise à jour : **22/12/2026** (nouveau design, corrections F-166 et images du back-office F-167 en ligne).
 
 ## Le projet en une phrase
 Média + réseau de la diaspora béninoise pour le HCBE, calqué sur reunionnaisdumonde.com,
@@ -60,7 +60,7 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   sensible aux accents (`sans-accent.ts`, sans migration) ; (5) export des publicités refusé au rôle Régie ; (6) filtre par
   catégorie qui laissait revenir des contenus expirés ; (7) boutons coupés, menu membre à double sélection, codes techniques
   dans le fil d'Ariane, petits boutons sur téléphone.
-- **Images du back-office (F-167, 22/12/2026) — PAS EN LIGNE**, branche `feat/image-back-office`. Articles, tous les contenus et
+- **Images du back-office (F-167, 22/12/2026) — EN LIGNE le 22/12**. Testé en local avec un faux stockage ; un premier envoi réel reste à faire. Articles, tous les contenus et
   portraits : on choisit un fichier (`components/admin/champ-image.tsx`), l'adresse web reste en second choix ; image actuelle
   affichée, remplaçable, retirable. Côté serveur : `imageAdmin` (`lib/photo.ts`), l'ancien fichier est supprimé du Blob.
 - Audit ancien WordPress (14/09) → décision from scratch → CDC v2 « modèle média RDM » validé

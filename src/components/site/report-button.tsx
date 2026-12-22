@@ -28,7 +28,7 @@ export function ReportButton({ contentId, connected, loginHref }: { contentId: s
           <input type="hidden" name="contentId" value={contentId} />
           {state.error && <p role="alert" className="text-xs text-danger">{state.error}</p>}
           <label htmlFor="report-reason" className="block text-xs font-bold">Pourquoi ? (contenu faux, offensant, arnaque, doublon…)</label>
-          <textarea id="report-reason" name="reason" rows={3} required minLength={10} maxLength={800} className="w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none" />
+          <textarea id="report-reason" name="reason" rows={3} required minLength={10} maxLength={800} className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none" />
           <button type="submit" disabled={pending} className="rounded border border-danger px-3 py-1.5 text-xs font-bold text-danger hover:bg-danger hover:text-white disabled:opacity-60">
             {pending ? "Envoi…" : "Envoyer le signalement"}
           </button>

@@ -8,7 +8,7 @@ export function ConsulateList({ items, compact = false }: { items: Consulate[]; 
     <ul className={compact ? "space-y-3" : "grid gap-4 sm:grid-cols-2"}>
       {items.map((c) => (
         <li key={c.id} className={`border border-line p-4 text-sm ${compact ? "" : "bg-paper"}`}>
-          <p className="text-xs font-bold uppercase tracking-wider text-primary">{CONSULATE_KIND_LABEL[c.kind] ?? c.kind} · {c.city}</p>
+          <p className="text-sm font-semibold text-primary">{CONSULATE_KIND_LABEL[c.kind] ?? c.kind} · {c.city}</p>
           <p className="mt-1 font-bold">{c.name}</p>
           {c.address && <p className="mt-1 text-ink-2">{c.address}</p>}
           <p className="mt-1 text-ink-2">

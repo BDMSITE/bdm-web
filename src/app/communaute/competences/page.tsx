@@ -51,7 +51,7 @@ export default async function CompetencesPage({ searchParams }: { searchParams: 
         em="diaspora"
         desc="La diaspora est une ressource pour le Bénin. Le HCBE souhaite mettre en relation les Béninois de l'extérieur avec les projets du pays : mentorat, missions courtes, conseil à distance."
       >
-        <Link href="/compte/competences" className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">
+        <Link href="/compte/competences" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">
           Proposer mes compétences
         </Link>
       </PageBanner>
@@ -67,7 +67,7 @@ export default async function CompetencesPage({ searchParams }: { searchParams: 
                   { t: "Le HCBE vérifie", d: "Chaque profil expert est relu avant d'apparaître dans cette rubrique." },
                   { t: "Les projets vous contactent", d: "Par le formulaire relais du site : votre e-mail n'est jamais exposé." },
                 ].map((s, i) => (
-                  <li key={s.t} className="border border-line p-5">
+                  <li key={s.t} className="bg-paper-2 p-6">
                     <span className="font-display text-3xl font-black text-line">{i + 1}</span>
                     <h3 className="mt-1 font-bold">{s.t}</h3>
                     <p className="mt-1 text-sm text-ink-2">{s.d}</p>
@@ -80,7 +80,7 @@ export default async function CompetencesPage({ searchParams }: { searchParams: 
               <SectionTitle pre="Domaines" em="recherchés" />
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {DOMAINES.map((d) => (
-                  <article key={d.t} className="border border-line p-4">
+                  <article key={d.t} className="bg-paper-2 p-6">
                     <d.icon aria-hidden className="h-7 w-7 text-primary" strokeWidth={2.2} />
                     <h3 className="mt-2 font-bold">{d.t}</h3>
                     <p className="mt-1 text-sm text-ink-2">{d.d}</p>
@@ -107,15 +107,15 @@ export default async function CompetencesPage({ searchParams }: { searchParams: 
                   </p>
                   <ul className="grid gap-4 sm:grid-cols-2">
                     {experts.map((e) => (
-                      <li key={e.id} className="flex flex-col border border-line p-5">
-                        <p className="text-xs font-bold uppercase tracking-wider text-primary">{e.expertDomain}</p>
+                      <li key={e.id} className="flex flex-col bg-paper-2 p-6">
+                        <p className="text-sm font-semibold text-primary">{e.expertDomain}</p>
                         <h3 className="mt-1 font-display text-xl font-extrabold leading-tight">
                           <Link href={`/communaute/membres/${e.slug}`} className="hover:underline">{e.displayName}</Link>
                         </h3>
                         <p className="card-location mt-1">{[e.city, e.country].filter(Boolean).join(", ") || "Lieu non renseigné"}{e.headline ? ` — ${e.headline}` : ""}</p>
                         <p className="mt-2 text-xs font-semibold text-ink-2">{expertModes(e.expertModes).map((m) => EXPERT_MODE_LABEL[m]).join(" · ")}</p>
                         <p className="mt-2 line-clamp-4 text-sm text-ink-2">{e.expertPitch}</p>
-                        <Link href={`/communaute/membres/${e.slug}#ecrire`} className="mt-4 inline-block self-start rounded border-2 border-primary px-3 py-1.5 text-xs font-bold uppercase text-primary hover:bg-primary hover:text-white">
+                        <Link href={`/communaute/membres/${e.slug}#ecrire`} className="mt-4 inline-block self-start rounded border-2 border-primary px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-white">
                           Contacter
                         </Link>
                       </li>
@@ -134,22 +134,22 @@ export default async function CompetencesPage({ searchParams }: { searchParams: 
           </div>
 
           <aside className="space-y-8">
-            <div className="border-2 border-primary p-4">
-              <h3 className="section-title text-sm">
+            <div className="bg-primary-faint p-6">
+              <h3 className="section-title text-xl">
                 Partager son <em>expertise</em>
               </h3>
               <p className="mt-2 text-sm text-ink-2">
                 Décrivez vos compétences et vos disponibilités depuis votre espace : le HCBE relit chaque proposition avant de la publier ici.
               </p>
-              <Link href="/compte/competences" className="mt-3 inline-block w-full rounded bg-primary py-2 text-center text-sm font-bold text-white hover:bg-primary-dark">
+              <Link href="/compte/competences" className="mt-3 inline-block w-full rounded bg-primary px-4 py-3 text-center text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Proposer mes compétences
               </Link>
             </div>
-            <div className="border border-line bg-paper-2 p-4 text-sm text-ink-2">
+            <div className="bg-paper-2 p-6 text-sm text-ink-2">
               <p className="font-bold text-ink">Vous portez un projet au Bénin ?</p>
               <p className="mt-2">Institution, entreprise, association : dites-nous quelles expertises vous cherchez.</p>
-              <Link href="#demande" className="mt-3 inline-block whitespace-nowrap text-sm font-bold uppercase text-primary hover:underline">
-                Décrire mon besoin →
+              <Link href="#demande" className="mt-3 inline-block whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
+                Décrire mon besoin
               </Link>
             </div>
             <AdSlot slot="SIDE" section="communaute" />

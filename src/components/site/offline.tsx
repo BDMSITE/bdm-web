@@ -105,7 +105,7 @@ export function SaveOfflineButton({ title }: { title: string }) {
         disabled={etat === "saving"}
         aria-pressed={ok}
         title={ok ? "Retirer de la lecture hors ligne" : "Enregistrer ce guide pour le lire sans connexion"}
-        className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs font-bold uppercase disabled:opacity-60 ${ok ? "border-primary bg-primary-faint text-primary-dark" : "border-line text-ink-2 hover:border-primary hover:text-primary"}`}
+        className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs font-bold disabled:opacity-60 ${ok ? "border-primary bg-primary-faint text-primary-dark" : "border-line text-ink-2 hover:border-primary hover:text-primary"}`}
       >
         {ok ? <CheckCircle2 aria-hidden className="h-4 w-4" /> : <DownloadCloud aria-hidden className="h-4 w-4" />}
         {etat === "saving" ? "Enregistrement…" : ok ? "Disponible hors ligne" : "Lire hors ligne"}
@@ -132,7 +132,7 @@ export function OfflineGuidesList({ compact = false }: { compact?: boolean }) {
     <div className={compact ? "" : "border border-line p-4"}>
       <p className="flex items-center gap-2 font-bold">
         <DownloadCloud aria-hidden className="h-4 w-4 text-primary" /> Mes guides hors ligne
-        {!enLigne && <span className="ml-auto inline-flex items-center gap-1 rounded bg-accent px-2 py-0.5 text-[0.7rem] font-bold uppercase text-ink"><WifiOff aria-hidden className="h-3 w-3" /> hors connexion</span>}
+        {!enLigne && <span className="ml-auto inline-flex items-center gap-1 rounded bg-accent px-2 py-0.5 text-[0.7rem] font-bold text-ink"><WifiOff aria-hidden className="h-3 w-3" /> hors connexion</span>}
       </p>
       {list.length === 0 ? (
         <p className="mt-2 text-sm text-ink-2">Aucun guide enregistré. Sur un guide, cliquez « Lire hors ligne » : il restera lisible sans connexion, et sera mis à jour à votre prochaine visite en ligne.</p>

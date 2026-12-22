@@ -13,6 +13,7 @@ import { AdSlot } from "./ad-slot";
 export { AdSlot } from "./ad-slot";
 import { mapData, siteCounts } from "@/lib/content";
 import { slugify } from "@/lib/slug";
+import { typo } from "@/lib/typo";
 import { keywordHref } from "@/lib/routes";
 import { socialLinks } from "@/lib/settings";
 
@@ -253,7 +254,7 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
 
             <Link
               href="/compte/alertes"
-              className="mt-6 inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-accent px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-ink hover:bg-accent-dark"
+              className="mt-6 inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-accent px-4 py-2.5 text-xs font-bold tracking-wider text-ink hover:bg-accent-dark"
             >
               <Bell aria-hidden className="h-4 w-4" /> Gérer mes alertes
             </Link>
@@ -267,7 +268,7 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
               <div key={col.title}>
                 <Link
                   href={col.href}
-                  className="inline-block whitespace-nowrap border-b-2 border-accent pb-1.5 text-[0.8rem] font-bold uppercase tracking-[0.12em] text-white hover:text-accent"
+                  className="inline-block whitespace-nowrap border-b-2 border-accent pb-1.5 text-[0.8rem] font-bold tracking-[0.12em] text-white hover:text-accent"
                 >
                   {col.title}
                 </Link>
@@ -296,7 +297,7 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
         {/* Rangée 2 : partenaires | liens institutionnels */}
         <div className="grid items-start gap-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
           <div>
-            <p className="text-[0.68rem] font-extrabold uppercase tracking-[0.2em] text-accent">Partenaire officiel</p>
+            <p className="text-[0.68rem] font-extrabold tracking-[0.2em] text-accent">Partenaire officiel</p>
             <Link href="/hcbe" className="mt-3 inline-block bg-white p-3 transition hover:bg-paper-2" aria-label="Le HCBE, partenaire officiel de Béninois du Monde">
               <Image src="/images/logo-hcbe.png" alt="Haut Conseil des Béninois de l'Extérieur" width={240} height={85} className="h-auto w-[240px]" />
             </Link>
@@ -338,13 +339,13 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
 
 export function SectionTitle({ pre, em, href }: { pre: string; em: string; href?: string }) {
   return (
-    <div className="mb-5 flex items-baseline justify-between border-b-2 border-line pb-2">
-      <h2 className="section-title text-lg text-ink">
-        {pre} <em>{em}</em>
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+      <h2 className="section-title text-2xl sm:text-3xl">
+        {pre} <em>{typo(em)}</em>
       </h2>
       {href && (
-        <Link href={href} className="whitespace-nowrap text-sm font-semibold text-primary hover:underline">
-          Tout voir →
+        <Link href={href} className="inline-flex min-h-11 items-center whitespace-nowrap font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
+          Tout voir
         </Link>
       )}
     </div>
@@ -353,24 +354,21 @@ export function SectionTitle({ pre, em, href }: { pre: string; em: string; href?
 
 export function AlertsBox({ keywords = [] }: { keywords?: string[] }) {
   return (
-    <div className="border-2 border-primary p-4">
-      <h3 className="section-title text-sm">
-        Gérer mes <em>alertes</em>
+    <div className="bg-primary-faint p-6">
+      <h3 className="section-title text-xl">
+        Être <em>prévenu</em>
       </h3>
-      <p className="mt-2 text-sm text-ink-2">
+      <p className="mt-2 text-ink-2">
         Recevez par e-mail les offres, articles et événements qui correspondent à vos mots-clés.
       </p>
       <div className="mt-3 flex flex-wrap gap-2 empty:hidden">
         {keywords.map((k) => (
-          <span
-            key={k}
-            className="whitespace-nowrap rounded-full bg-primary-light px-3 py-1 text-xs font-semibold text-primary-dark"
-          >
+          <span key={k} className="whitespace-nowrap rounded-full bg-paper px-3 py-1 text-sm font-semibold text-primary-dark">
             {k}
           </span>
         ))}
       </div>
-      <Link href="/compte/alertes" className="mt-4 block w-full rounded bg-primary py-2 text-center text-sm font-bold text-white hover:bg-primary-dark">
+      <Link href="/compte/alertes" className="mt-4 block w-full rounded bg-primary px-4 py-3 text-center text-[0.95rem] font-bold text-white hover:bg-primary-dark">
         Créer une alerte
       </Link>
     </div>
@@ -384,7 +382,7 @@ export function KeywordChips({ keywords }: { keywords: string[] }) {
         <Link
           key={k}
           href={keywordHref(slugify(k))}
-          className="whitespace-nowrap rounded-full bg-primary-light px-3 py-1 text-xs font-semibold text-primary-dark hover:bg-primary hover:text-white"
+          className="whitespace-nowrap rounded-full bg-primary-light px-3.5 py-1.5 text-sm font-semibold text-primary-dark hover:bg-primary hover:text-white"
         >
           {k}
         </Link>
@@ -393,13 +391,12 @@ export function KeywordChips({ keywords }: { keywords: string[] }) {
   );
 }
 
-/* Commutateur FR | EN pour les rubriques traduites (Racines / Roots).
-   Posé sur fond vert profond (bandeau de rubrique). */
+/* Commutateur FR | EN pour les rubriques traduites (Racines / Roots), posé sur le bandeau. */
 export function LangSwitch({ fr, en, current }: { fr: string; en: string; current: "fr" | "en" }) {
-  const on = "bg-accent px-3 py-1.5 text-ink";
-  const off = "px-3 py-1.5 text-white/85 hover:text-accent";
+  const on = "bg-current/15 px-4 py-2.5";
+  const off = "px-4 py-2.5 underline decoration-2 underline-offset-4 hover:no-underline";
   return (
-    <span className="inline-flex items-center overflow-hidden rounded border-2 border-white/50 text-xs font-extrabold uppercase tracking-wide">
+    <span className="inline-flex items-center overflow-hidden rounded border-2 border-current/60 text-[0.95rem] font-bold">
       <Link href={fr} lang="fr" aria-current={current === "fr" ? "page" : undefined} className={current === "fr" ? on : off}>
         FR
       </Link>
@@ -410,64 +407,29 @@ export function LangSwitch({ fr, en, current }: { fr: string; en: string; curren
   );
 }
 
-/* Bandeau de rubrique vert profond, partagé par les pages de section. */
+/* Bandeau de rubrique. Vert profond partout ; jaune pour Mémoire & racines, comme sur l'accueil. */
 export function PageBanner({
   pre,
   em,
   desc,
+  ton = "vert",
   children,
 }: {
   pre: string;
   em: string;
-  desc: string;
+  desc?: string;
+  ton?: "vert" | "jaune";
   children?: React.ReactNode;
 }) {
+  const jaune = ton === "jaune";
   return (
-    <div className="wax-bg bg-primary-darker py-8 text-white">
-      <div className="mx-auto max-w-6xl px-4">
-        <h1 className="section-title text-2xl md:text-3xl">
-          {pre} <em className="!text-accent">{em}</em>
+    <div className={jaune ? "wax-bg-jaune bg-accent text-ink" : "wax-bg bg-primary-darker text-white"}>
+      <div className="mx-auto max-w-6xl px-4 py-9 sm:py-12 lg:py-14">
+        <h1 className="section-title text-4xl sm:text-5xl">
+          {typo(pre)} <em className={jaune ? "!text-primary-darker" : "!text-accent"}>{typo(em)}</em>
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-white/80">{desc}</p>
-        {children && <div className="mt-4 flex flex-wrap gap-3">{children}</div>}
-      </div>
-    </div>
-  );
-}
-
-/* Barre filtres standard sous le bandeau (CDC §7.1). */
-export function FilterBar({
-  placeholder,
-  selects,
-}: {
-  placeholder: string;
-  selects: { label: string; options: string[] }[];
-}) {
-  return (
-    <div className="border-b border-line bg-paper-2">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
-        <input
-          type="search"
-          placeholder={placeholder}
-          className="w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none sm:w-64"
-        />
-        {selects.map((s) => (
-          <select
-            key={s.label}
-            aria-label={s.label}
-            className="rounded border border-line bg-paper px-3 py-2 text-sm"
-          >
-            {s.options.map((o) => (
-              <option key={o}>{o}</option>
-            ))}
-          </select>
-        ))}
-        <button className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">
-          Rechercher
-        </button>
-        <button className="ml-auto whitespace-nowrap text-sm font-bold uppercase text-primary hover:underline">
-          Voir sur la carte
-        </button>
+        {desc && <p className={`mt-4 max-w-2xl text-pretty text-lg leading-relaxed ${jaune ? "" : "text-white/90"}`}>{desc}</p>}
+        {children && <div className="mt-6 flex flex-wrap items-center gap-3">{children}</div>}
       </div>
     </div>
   );

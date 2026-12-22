@@ -39,7 +39,7 @@ export default async function PayerPage({ searchParams }: { searchParams: Promis
         <KkiapayCheckout publicKey={kkia.publicKey} sandbox={!m.live} amountXof={m.amount} membershipId={m.id} email={m.user.email} name={m.user.profile?.displayName ?? ""} />
         {!m.live && <p className="mt-4 rounded border border-accent bg-accent-light px-3 py-2 text-xs">Mode test KKiaPay (sandbox) : aucun argent réel n&apos;est débité. Numéro de test MTN Bénin : 22961000000.</p>}
       </section>
-      <p className="text-sm"><Link href="/compte/adhesion" className="font-semibold text-primary hover:underline">← Revenir sans payer</Link></p>
+      <p className="text-sm"><Link href="/compte/adhesion" className="font-semibold text-primary hover:underline">Revenir sans payer</Link></p>
     </div>
   );
 }

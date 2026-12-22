@@ -29,7 +29,7 @@ export default async function ProfilComptePage() {
         </div>
         <Link
           href={`/communaute/membres/${profile.slug}`}
-          className="whitespace-nowrap rounded border-2 border-primary px-4 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white"
+          className="whitespace-nowrap rounded border-2 border-primary px-5 py-2.5 text-[0.95rem] font-bold text-primary hover:bg-primary hover:text-white"
         >
           Voir mon profil comme visiteur
         </Link>

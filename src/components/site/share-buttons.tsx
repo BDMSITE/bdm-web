@@ -18,7 +18,8 @@ export function ShareButtons({ url, title, compact = false }: { url: string; tit
   const wa = `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`;
   const fb = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
   const li = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
-  const btn = "inline-flex items-center gap-1.5 rounded border border-line px-2.5 py-1.5 text-xs font-bold text-ink-2 hover:border-primary hover:text-primary";
+  /* Couleur du texte courant : lisible sur fond blanc comme sur bandeau vert. */
+  const btn = "inline-flex min-h-10 items-center gap-1.5 rounded border border-current/35 px-3 text-sm font-semibold hover:bg-current/10";
 
   async function natif() {
     try {
@@ -40,7 +41,7 @@ export function ShareButtons({ url, title, compact = false }: { url: string; tit
 
   return (
     <div className="flex flex-wrap items-center gap-2" aria-label="Partager">
-      <a href={wa} target="_blank" rel="noopener noreferrer" className={`${btn} border-[#25D366] text-[#128C7E] hover:bg-[#25D366] hover:text-white`}>
+      <a href={wa} target="_blank" rel="noopener noreferrer" className={btn}>
         {WA} WhatsApp
       </a>
       {!compact && (

@@ -45,7 +45,7 @@ export default async function SecuritePage({ searchParams }: { searchParams: Pro
               <span className="whitespace-nowrap rounded bg-primary-light px-3 py-1 text-xs font-bold text-primary-dark">Activée</span>
             ) : hasPassword ? (
               <form action={startTwoFactorAction}>
-                <button type="submit" className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Activer</button>
+                <button type="submit" className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Activer</button>
               </form>
             ) : (
               <span className="whitespace-nowrap rounded border border-line px-3 py-1 text-xs font-semibold text-ink-2">Mot de passe requis</span>

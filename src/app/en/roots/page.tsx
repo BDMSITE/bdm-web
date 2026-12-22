@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SiteHeader, SiteFooter, SectionTitle, AdSlot, LangSwitch } from "@/components/site/chrome";
+import { SiteHeader, SiteFooter, SectionTitle, AdSlot, LangSwitch, PageBanner } from "@/components/site/chrome";
 import { EmptyState } from "@/components/site/content";
 import { listContents } from "@/lib/content";
 import { contentHref } from "@/lib/routes";
@@ -31,43 +31,30 @@ export default async function RootsPage() {
     <div lang="en">
       <SiteHeader />
 
-      <div className="wax-bg bg-primary-darker py-10 text-white">
-        <div className="mx-auto max-w-6xl px-4">
-          <h1 className="section-title text-2xl md:text-3xl">
-            Your Beninese <em className="!text-accent">roots</em>
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/85">
-            Benin has opened a path to nationality for people of African descent. From the memorial
-            sites of the slave trade to a diaspora network: this is where the journey home begins.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link
-              href="/en/join"
-              className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark"
-            >
-              Join the network
-            </Link>
-            <Link href="/en/community" className="whitespace-nowrap rounded border border-white/40 px-4 py-2 text-sm font-bold text-white hover:bg-white/10">
-              The community
-            </Link>
-            <LangSwitch fr="/memoire" en="/en/roots" current="en" />
-          </div>
-        </div>
-      </div>
+      <PageBanner
+        ton="jaune"
+        pre="Your Beninese"
+        em="roots"
+        desc="Benin has opened a path to nationality for people of African descent. From the memorial sites of the slave trade to a diaspora network: this is where the journey home begins."
+      >
+        <Link href="/en/join" className="rounded bg-primary-darker px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Join the network</Link>
+        <Link href="/en/community" className="rounded border-2 border-ink px-5 py-2.5 text-[0.95rem] font-bold hover:bg-ink hover:text-white">The community</Link>
+        <LangSwitch fr="/memoire" en="/en/roots" current="en" />
+      </PageBanner>
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-10">
             <section>
               <SectionTitle pre="Becoming a citizen: the" em="pathway" />
-              <p className="text-sm leading-relaxed text-ink-2">
+              <p className="leading-relaxed text-ink-2">
                 Under <strong>Law No. 2024-31</strong>, Benin recognises the nationality of people of
                 African descent whose ancestor was deported through the slave trade. Applications
                 are made online through the official portal of the Beninese State.
               </p>
               <ol className="mt-5 grid gap-4 sm:grid-cols-2">
                 {STEPS.map((s, i) => (
-                  <li key={s.t} className="card-soft border border-line bg-paper p-4">
+                  <li key={s.t} className="bg-paper-2 p-5">
                     <span aria-hidden className="font-script text-3xl leading-none text-primary">
                       {i + 1}
                     </span>
@@ -94,7 +81,7 @@ export default async function RootsPage() {
               ) : (
                 <div className="grid gap-4 sm:grid-cols-3">
                   {places.items.map((p) => (
-                    <article key={p.id} className="card-soft border border-line bg-paper p-3">
+                    <article key={p.id} className="bg-paper-2 p-5">
                       <p className="card-location">{[p.city, p.country].filter(Boolean).join(" · ")}</p>
                       <h3 className="mt-1 font-bold leading-tight">
                         <Link href={contentHref(p.type, p.slug)} className="hover:text-primary">{p.title}</Link>
@@ -112,12 +99,12 @@ export default async function RootsPage() {
                 { t: "Memory & roots", d: "The French section: memorial sites, library and practical guides.", i: ScrollText, href: "/memoire" },
                 { t: "A living network", d: "Members, associations and events of the Beninese diaspora.", i: Users, href: "/communaute" },
               ].map((b) => (
-                <article key={b.t} className="border border-line p-5">
+                <article key={b.t} className="bg-paper-2 p-6">
                   <b.i aria-hidden className="h-7 w-7 text-primary" strokeWidth={2.2} />
                   <h2 className="mt-2 font-display text-lg font-bold">{b.t}</h2>
                   <p className="mt-1 text-sm text-ink-2">{b.d}</p>
-                  <Link href={b.href} className="mt-3 inline-block whitespace-nowrap text-sm font-bold uppercase text-primary hover:underline">
-                    Explore →
+                  <Link href={b.href} className="mt-3 inline-block whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
+                    Explore
                   </Link>
                 </article>
               ))}
@@ -125,15 +112,15 @@ export default async function RootsPage() {
           </div>
 
           <aside className="space-y-8">
-            <div className="border-2 border-primary p-4">
-              <h3 className="section-title text-sm">
+            <div className="bg-primary-faint p-6">
+              <h3 className="section-title text-xl">
                 Get in <em>touch</em>
               </h3>
               <p className="mt-2 text-sm text-ink-2">
                 Questions about the site or the network? Write to us through the contact form —
                 your e-mail address is never displayed.
               </p>
-              <Link href="/contact" className="mt-3 block w-full rounded bg-primary py-2 text-center text-sm font-bold text-white hover:bg-primary-dark">
+              <Link href="/contact" className="mt-3 block w-full rounded bg-primary px-4 py-3 text-center text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Contact form
               </Link>
             </div>

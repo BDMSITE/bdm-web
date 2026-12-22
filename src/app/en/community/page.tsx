@@ -36,7 +36,7 @@ export default async function CommunityPage() {
         em="community"
         desc="Members, companies, associations, artists: four directories filled in by the members themselves, in every country where Beninese people live. Free to join; publications are reviewed before going live."
       >
-        <Link href="/en/join" className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">Create my free profile</Link>
+        <Link href="/en/join" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">Create my free profile</Link>
         <LangSwitch fr="/communaute" en="/en/community" current="en" />
       </PageBanner>
       <main className="mx-auto max-w-6xl px-4 py-8">
@@ -52,7 +52,7 @@ export default async function CommunityPage() {
                       <span className="font-display text-2xl font-black text-primary">{t.n.toLocaleString("en")}</span>
                     </div>
                     <p className="mt-1 text-sm text-ink-2">{t.desc}</p>
-                    <span className="mt-3 text-xs font-bold uppercase text-primary">Open the directory (French) →</span>
+                    <span className="mt-3 text-xs font-bold text-primary">Open the directory (French)</span>
                   </Link>
                 ))}
               </div>
@@ -62,24 +62,24 @@ export default async function CommunityPage() {
               <p className="text-sm text-ink-2">
                 Each country page gathers members, events, good addresses, job offers and useful contacts. {pays.length} countr{pays.length > 1 ? "ies" : "y"} so far.
               </p>
-              <Link href="/pays" className="mt-3 inline-block rounded border-2 border-primary px-4 py-2 text-sm font-bold uppercase text-primary hover:bg-primary hover:text-white">Choose a country</Link>
+              <Link href="/pays" className="mt-3 inline-block rounded border-2 border-primary px-5 py-2.5 text-[0.95rem] font-bold text-primary hover:bg-primary hover:text-white">Choose a country</Link>
             </section>
             <section>
               <SectionTitle pre="Skills for" em="Benin" href="/communaute/competences" />
               <p className="text-sm text-ink-2">Mentoring, short assignments, remote advice: members offer their expertise to projects in Benin, after review by the HCBE. Project leaders in Benin can describe what they need.</p>
-              <Link href="/communaute/competences" className="mt-3 inline-block text-sm font-bold uppercase text-primary hover:underline">Skills of the diaspora (French) →</Link>
+              <Link href="/communaute/competences" className="mt-3 inline-block text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Skills of the diaspora (French)</Link>
             </section>
             <section>
               <SectionTitle pre="People of" em="African descent" href="/en/roots" />
               <p className="text-sm text-ink-2">Benin has opened a path to nationality for people of African descent. Memorial sites, the official procedure and a network to help you come home.</p>
-              <Link href="/en/roots" className="mt-3 inline-block text-sm font-bold uppercase text-primary hover:underline">Your Beninese roots →</Link>
+              <Link href="/en/roots" className="mt-3 inline-block text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Your Beninese roots</Link>
             </section>
           </div>
           <aside className="space-y-8">
-            <div className="border-2 border-primary bg-primary-faint p-4 text-center">
+            <div className="bg-primary-faint p-6 text-center">
               <p className="font-display text-lg font-bold">Join, then publish</p>
               <p className="mt-1 text-sm text-ink-2">Free profile, visible in the directory, publications reviewed by the team.</p>
-              <Link href="/en/join" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">Sign up</Link>
+              <Link href="/en/join" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Sign up</Link>
             </div>
             <p className="text-xs text-muted">The member area and most pages are in French. Sign-up and sign-in are available in English.</p>
             <AdSlot slot="SIDE" section="communaute" />

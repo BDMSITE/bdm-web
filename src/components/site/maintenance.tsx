@@ -8,8 +8,8 @@ export function MaintenancePage({ message }: { message: string }) {
   return (
     <main className="flex min-h-[80vh] flex-col items-center justify-center px-6 py-16 text-center">
       <meta name="robots" content="noindex" />
-      <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-primary">Béninois du Monde</p>
-      <h1 className="section-title mt-4 text-3xl md:text-4xl">
+      <p className="text-sm font-semibold text-primary">Béninois du Monde</p>
+      <h1 className="section-title mt-4 text-4xl sm:text-5xl">
         Site en <em>maintenance</em>
       </h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-2">{message}</p>

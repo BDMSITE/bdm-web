@@ -54,7 +54,7 @@ async function subscribeAction(formData: FormData) {
   redirect("/newsletter?envoye=1");
 }
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
 export default async function NewsletterPage({ searchParams }: { searchParams: Promise<{ envoye?: string; erreur?: string; confirme?: string; desinscrit?: string }> }) {
   const sp = await searchParams;
@@ -85,7 +85,7 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
                 <p className="text-lg font-bold text-primary-dark">{message.t}</p>
                 <p className="mt-1 text-sm text-ink-2">{message.d}</p>
                 {!sp.desinscrit && (
-                  <Link href="/" className="mt-4 inline-block text-sm font-bold text-primary hover:underline">Retour à l&apos;accueil →</Link>
+                  <Link href="/" className="mt-4 inline-block text-sm font-bold text-primary hover:underline">Retour à l&apos;accueil</Link>
                 )}
               </div>
             ) : null}
@@ -105,7 +105,7 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
                   J&apos;accepte de recevoir la lettre de Béninois du Monde. Mon adresse n&apos;est utilisée que pour cet envoi. *
                 </label>
                 <Turnstile siteKey={turnstileSiteKey} />
-                <button type="submit" className="rounded bg-primary px-6 py-2.5 text-sm font-bold uppercase text-white hover:bg-primary-dark">
+                <button type="submit" className="rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                   Je m&apos;abonne
                 </button>
                 <p className="text-xs text-muted">

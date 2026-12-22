@@ -26,7 +26,7 @@ const T = {
   },
 };
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
 
 export function InscriptionForm({ turnstileSiteKey = "", lang = "fr" }: { turnstileSiteKey?: string; lang?: "fr" | "en" }) {
   const [state, action, pending] = useActionState<RegisterState, FormData>(registerAction, {});
@@ -38,7 +38,7 @@ export function InscriptionForm({ turnstileSiteKey = "", lang = "fr" }: { turnst
     <form action={action} noValidate>
       <input type="hidden" name="accountType" value="MEMBER" />
       <input type="hidden" name="lang" value={lang} />
-      <h2 className="section-title mb-4 border-b-2 border-line pb-2 text-lg">
+      <h2 className="section-title mb-5 text-2xl">
         {t.titre[0]} <em>{t.titre[1]}</em>
       </h2>
       <div className="space-y-5 border border-line p-5">
@@ -102,7 +102,7 @@ export function InscriptionForm({ turnstileSiteKey = "", lang = "fr" }: { turnst
           <button
             type="submit"
             disabled={pending}
-            className="whitespace-nowrap rounded bg-primary px-6 py-2.5 text-sm font-bold uppercase text-white hover:bg-primary-dark disabled:opacity-60"
+            className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60"
           >
             {pending ? t.creation : t.creer}
           </button>

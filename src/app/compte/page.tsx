@@ -52,15 +52,15 @@ export default async function ComptePage({ searchParams }: { searchParams: Promi
       </div>
 
       {adhesion === null && (
-        <aside className="flex flex-wrap items-center gap-4 border-l-4 border-accent bg-accent-light p-4">
-          <p className="min-w-0 flex-1 text-sm"><strong>Soutenez le HCBE.</strong> Votre compte est gratuit et le reste ; l&apos;adhésion annuelle (facultative) ajoute le badge « Membre HCBE » et quelques avantages réservés. Paiement Mobile Money ou carte.</p>
-          <Link href="/compte/adhesion" className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Découvrir l&apos;adhésion</Link>
+        <aside className="flex flex-wrap items-center gap-4 bg-accent-light p-5">
+          <p className="min-w-0 flex-1 basis-64"><strong>Soutenez le HCBE.</strong> Votre compte est gratuit et le reste ; l&apos;adhésion annuelle (facultative) ajoute le badge « Membre HCBE » et quelques avantages réservés. Paiement Mobile Money ou carte.</p>
+          <Link href="/compte/adhesion" className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Découvrir l&apos;adhésion</Link>
         </aside>
       )}
       {adhesion && joursAdhesion <= RAPPEL_JOURS && (
-        <aside className="flex flex-wrap items-center gap-4 border-l-4 border-primary bg-primary-faint p-4">
-          <p className="min-w-0 flex-1 text-sm">Votre adhésion HCBE se termine le <strong>{fmtEcheance(adhesion.endsAt)}</strong>. Aucun prélèvement automatique : renouvelez quand vous voulez.</p>
-          <Link href="/compte/adhesion" className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Renouveler</Link>
+        <aside className="flex flex-wrap items-center gap-4 bg-primary-faint p-5">
+          <p className="min-w-0 flex-1 basis-64">Votre adhésion HCBE se termine le <strong>{fmtEcheance(adhesion.endsAt)}</strong>. Aucun prélèvement automatique : renouvelez quand vous voulez.</p>
+          <Link href="/compte/adhesion" className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Renouveler</Link>
         </aside>
       )}
 
@@ -70,7 +70,7 @@ export default async function ComptePage({ searchParams }: { searchParams: Promi
           { n: nbAlerts, l: `alerte${nbAlerts > 1 ? "s" : ""} active${nbAlerts > 1 ? "s" : ""}`, href: "/compte/alertes" },
           { n: nbMessages, l: `message${nbMessages > 1 ? "s" : ""} non lu${nbMessages > 1 ? "s" : ""}`, href: "/compte/messages" },
         ].map((s) => (
-          <Link key={s.l} href={s.href} className="border border-line p-4 hover:border-primary">
+          <Link key={s.l} href={s.href} className="bg-paper-2 p-5 transition-colors hover:bg-primary-faint">
             <span className="font-display text-3xl font-extrabold text-primary">{s.n}</span>
             <p className="text-sm text-ink-2">{s.l}</p>
           </Link>
@@ -78,7 +78,7 @@ export default async function ComptePage({ searchParams }: { searchParams: Promi
       </section>
 
       <section>
-        <h2 className="section-title mb-4 border-b-2 border-line pb-2 text-lg">
+        <h2 className="section-title mb-5 text-2xl">
           Mes <em>publications</em>
         </h2>
         {contents.length === 0 ? (
@@ -91,14 +91,14 @@ export default async function ComptePage({ searchParams }: { searchParams: Promi
               const st = STATUS[c.status] ?? { label: c.status, ok: false };
               return (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 p-4">
-                  <span className="whitespace-nowrap rounded bg-primary-light px-2 py-0.5 text-xs font-bold uppercase text-primary-dark">
+                  <span className="whitespace-nowrap rounded bg-primary-light px-2 py-0.5 text-xs font-bold text-primary-dark">
                     {CONTENT_LABEL[c.type]}
                   </span>
                   <p className="min-w-0 flex-1 font-bold">{c.title}</p>
                   <span className={`whitespace-nowrap rounded px-2 py-0.5 text-xs font-bold ${st.ok ? "bg-primary-light text-primary-dark" : "bg-accent-light text-ink"}`}>
                     {st.label}
                   </span>
-                  <Link href="/compte/publications" className="whitespace-nowrap text-xs font-bold uppercase text-primary hover:underline">
+                  <Link href="/compte/publications" className="whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
                     Gérer
                   </Link>
                 </li>
@@ -106,14 +106,14 @@ export default async function ComptePage({ searchParams }: { searchParams: Promi
             })}
           </ul>
         )}
-        <Link href="/publier" className="mt-4 inline-block rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">
-          + Publier un contenu
+        <Link href="/publier" className="mt-4 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
+          Publier un contenu
         </Link>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <div className="border border-line p-5">
-          <h2 className="section-title text-base">
+        <div className="bg-paper-2 p-6">
+          <h2 className="section-title text-2xl">
             Mes <em>alertes</em>
           </h2>
           {alerts.length === 0 ? (
@@ -127,12 +127,12 @@ export default async function ComptePage({ searchParams }: { searchParams: Promi
               ))}
             </div>
           )}
-          <Link href="/compte/alertes" className="mt-3 inline-block text-xs font-bold uppercase text-primary hover:underline">
-            Gérer mes alertes →
+          <Link href="/compte/alertes" className="mt-3 inline-block text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
+            Gérer mes alertes
           </Link>
         </div>
-        <div className="border border-line bg-paper-2 p-5">
-          <h2 className="section-title text-base">
+        <div className="bg-paper-2 p-6">
+          <h2 className="section-title text-2xl">
             Mon <em>profil public</em>
           </h2>
           <p className="mt-3 text-sm text-ink-2">
@@ -147,8 +147,8 @@ export default async function ComptePage({ searchParams }: { searchParams: Promi
               "Profil non créé."
             )}
           </p>
-          <Link href="/compte/profil" className="mt-3 inline-block text-xs font-bold uppercase text-primary hover:underline">
-            Modifier mon profil →
+          <Link href="/compte/profil" className="mt-3 inline-block text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
+            Modifier mon profil
           </Link>
         </div>
       </section>

@@ -51,7 +51,7 @@ export default async function CvPage() {
       <p className="text-sm text-ink-2">
         {nbCandidatures === 0 ? "Aucune candidature envoyée" : `${nbCandidatures} candidature${nbCandidatures > 1 ? "s" : ""} envoyée${nbCandidatures > 1 ? "s" : ""}`}
         {" — "}
-        <Link href="/compte/candidatures" className="font-bold text-primary hover:underline">voir mes candidatures →</Link>
+        <Link href="/compte/candidatures" className="font-bold text-primary hover:underline">voir mes candidatures</Link>
       </p>
     </div>
   );

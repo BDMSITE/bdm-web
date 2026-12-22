@@ -12,11 +12,11 @@ export const metadata: Metadata = { title: "Communauté" };
 /* Accueil communauté (CDC §7.5) : quatre annuaires, compteurs réels et
    derniers inscrits en base. Jamais de nom ni de chiffre inventé. */
 
-const TYPES: { type: AccountType; pre: string; em: string; href: string; cta: string }[] = [
-  { type: "MEMBER", pre: "Membres", em: "", href: "/communaute/membres", cta: "Tout l'annuaire" },
-  { type: "COMPANY", pre: "Entreprises", em: "", href: "/communaute/entreprises", cta: "Toutes les entreprises" },
-  { type: "ASSOCIATION", pre: "Associations", em: "", href: "/communaute/associations", cta: "Toutes les associations" },
-  { type: "ARTIST", pre: "Artistes &", em: "groupes", href: "/communaute/artistes", cta: "Tous les artistes" },
+const TYPES: { type: AccountType; pre: string; em: string; href: string; cta: string; vide: string }[] = [
+  { type: "MEMBER", pre: "Membres", em: "", href: "/communaute/membres", cta: "Tout l'annuaire", vide: "Personne n'est encore visible dans l'annuaire." },
+  { type: "COMPANY", pre: "Entreprises", em: "", href: "/communaute/entreprises", cta: "Toutes les entreprises", vide: "Vous dirigez une entreprise ? Elle peut être la première." },
+  { type: "ASSOCIATION", pre: "Associations", em: "", href: "/communaute/associations", cta: "Toutes les associations", vide: "Votre association peut être la première de l'annuaire." },
+  { type: "ARTIST", pre: "Artistes &", em: "groupes", href: "/communaute/artistes", cta: "Tous les artistes", vide: "Artiste ou groupe ? Ouvrez la page des artistes." },
 ];
 
 export default async function CommunautePage() {
@@ -42,7 +42,7 @@ export default async function CommunautePage() {
         em="communauté"
         desc="Membres, entreprises, associations, artistes : quatre annuaires alimentés par les inscrits eux-mêmes. Inscription gratuite, publication après relecture."
       >
-        <Link href="/inscription" className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">
+        <Link href="/inscription" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">
           Créer mon profil gratuit
         </Link>
         <LangSwitch fr="/communaute" en="/en/community" current="fr" />
@@ -53,30 +53,32 @@ export default async function CommunautePage() {
           <div className="space-y-10">
             <div className="grid gap-4 sm:grid-cols-2">
               {tuiles.map((t) => (
-                <section key={t.type} className="flex flex-col border border-line p-5">
-                  <div className="flex items-baseline justify-between border-b-2 border-line pb-2">
-                    <h2 className="section-title text-base">
-                      {t.pre} {t.em && <em>{t.em}</em>}
-                    </h2>
-                    <span className="font-display text-2xl font-black text-primary">{t.n.toLocaleString("fr-FR")}</span>
-                  </div>
+                <section key={t.type} className="flex flex-col bg-paper-2 p-6">
+                  <h2 className="section-title text-2xl">
+                    {t.pre} {t.em && <em>{t.em}</em>}
+                  </h2>
                   {t.derniers.length === 0 ? (
-                    <p className="mt-3 text-sm text-muted">Aucune fiche publiée pour l&apos;instant.</p>
+                    <p className="mt-2 leading-relaxed text-ink-2">{t.vide}</p>
                   ) : (
-                    <ul className="mt-3 space-y-2 text-sm">
-                      {t.derniers.map((p) => (
-                        <li key={p.id} className="flex items-center gap-2.5">
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-light text-xs font-bold text-primary-dark">
-                            {p.displayName[0]}
-                          </span>
-                          <Link href={profileHref(p.slug)} className="min-w-0 truncate font-semibold hover:text-primary">{p.displayName}</Link>
-                          <span className="ml-auto shrink-0 text-xs text-muted">{[p.city, p.country].filter(Boolean).join(" · ")}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <>
+                      <p className="mt-1 text-ink-2">{t.n.toLocaleString("fr-FR")} fiche{t.n > 1 ? "s" : ""}, dont les plus récentes :</p>
+                      <ul className="mt-4 space-y-3">
+                        {t.derniers.map((p) => (
+                          <li key={p.id} className="flex items-center gap-3">
+                            <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-light font-display font-bold text-primary-dark">
+                              {p.displayName[0]}
+                            </span>
+                            <span className="min-w-0">
+                              <Link href={profileHref(p.slug)} className="block truncate font-bold hover:text-primary">{p.displayName}</Link>
+                              <span className="block truncate text-sm text-muted">{[p.city, p.country].filter(Boolean).join(", ")}</span>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
                   )}
-                  <Link href={t.href} className="mt-auto inline-block pt-4 text-sm font-bold uppercase text-primary hover:underline">
-                    {t.cta} →
+                  <Link href={t.derniers.length === 0 ? "/inscription" : t.href} className="mt-auto inline-flex min-h-11 items-center self-start pt-4 font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
+                    {t.derniers.length === 0 ? "S'inscrire gratuitement" : t.cta}
                   </Link>
                 </section>
               ))}
@@ -92,25 +94,25 @@ export default async function CommunautePage() {
           </div>
 
           <aside className="space-y-8">
-            <div className="border-2 border-primary bg-primary-faint p-4 text-center">
+            <div className="bg-primary-faint p-6 text-center">
               <p className="font-display text-lg font-bold">Inscrivez-vous, publiez</p>
               <p className="mt-1 text-sm text-ink-2">Profil gratuit, visible dans l&apos;annuaire, publication de vos contenus après relecture.</p>
-              <Link href="/inscription" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+              <Link href="/inscription" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Je m&apos;inscris
               </Link>
             </div>
-            <div className="border border-line bg-paper-2 p-4">
-              <h3 className="section-title text-sm">La diaspora <em>par pays</em></h3>
+            <div className="bg-paper-2 p-6">
+              <h3 className="section-title text-xl">La diaspora <em>par pays</em></h3>
               <p className="mt-2 text-sm text-ink-2">Membres, événements, adresses et offres de chaque pays, avec les contacts utiles.</p>
-              <Link href="/pays" className="mt-3 inline-block whitespace-nowrap text-sm font-bold uppercase text-primary hover:underline">
-                Choisir mon pays →
+              <Link href="/pays" className="mt-3 inline-block whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
+                Choisir mon pays
               </Link>
             </div>
-            <div className="border border-line bg-paper-2 p-4">
-              <h3 className="section-title text-sm">Compétences de la <em>diaspora</em></h3>
+            <div className="bg-paper-2 p-6">
+              <h3 className="section-title text-xl">Compétences de la <em>diaspora</em></h3>
               <p className="mt-2 text-sm text-ink-2">L&apos;initiative du HCBE pour mobiliser les expertises de l&apos;extérieur au service de projets au Bénin.</p>
-              <Link href="/communaute/competences" className="mt-3 inline-block whitespace-nowrap text-sm font-bold uppercase text-primary hover:underline">
-                En savoir plus →
+              <Link href="/communaute/competences" className="mt-3 inline-block whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
+                En savoir plus
               </Link>
             </div>
             <AdSlot slot="SIDE" section="communaute" />

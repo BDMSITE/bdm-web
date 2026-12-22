@@ -22,7 +22,7 @@ export function DeleteAccountForm() {
 
       <label htmlFor="del-password" className="mt-4 block text-sm font-bold">Votre mot de passe (si votre compte en a un)</label>
       <div className="mt-1 sm:w-64">
-        <PasswordInput id="del-password" name="password" autoComplete="current-password" className="w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-danger focus:outline-none" />
+        <PasswordInput id="del-password" name="password" autoComplete="current-password" className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-danger focus:outline-none" />
       </div>
       <label htmlFor="confirm" className="mt-4 block text-sm font-bold">
         Pour confirmer, tapez <span className="font-mono">SUPPRIMER</span>
@@ -33,7 +33,7 @@ export function DeleteAccountForm() {
           name="confirm"
           required
           autoComplete="off"
-          className="w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-danger focus:outline-none sm:w-64"
+          className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-danger focus:outline-none sm:w-64"
         />
         <button type="submit" disabled={pending} className="whitespace-nowrap rounded bg-danger px-4 py-2 text-sm font-bold text-white hover:opacity-90 disabled:opacity-60">
           <Trash2 aria-hidden className="mr-1.5 inline h-4 w-4" /> {pending ? "Suppression…" : "Supprimer définitivement"}

@@ -5,7 +5,7 @@ import { saveHostingAction, withdrawHostingAction, type MemberServiceState } fro
 import { HOSTING_KINDS, HOSTING_AUDIENCES } from "@/lib/competences";
 import { LieuFields } from "@/components/site/lieu-fields";
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
 type Values = { kind: string; audience: string[]; city: string; country: string; capacity: string; duration: string; conditions: string };
 
@@ -55,7 +55,7 @@ export function HostingForm({ values, exists }: { values: Values; exists: boolea
           <input type="checkbox" name="charter" required className="mt-0.5 h-4 w-4 accent-primary" />
           J&apos;accepte la charte de l&apos;accueil : le HCBE vérifie ma fiche, la mise en relation passe par la messagerie du site, chacun reste responsable de l&apos;accueil qu&apos;il propose ou accepte. Mon adresse exacte et mon e-mail ne sont jamais publiés. *
         </label>
-        <button type="submit" disabled={pending} className="rounded bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+        <button type="submit" disabled={pending} className="rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
           {pending ? "Envoi…" : exists ? "Mettre à jour ma fiche" : "Envoyer ma fiche au HCBE"}
         </button>
       </form>

@@ -56,7 +56,7 @@ export default async function AdhesionPage({ searchParams }: { searchParams: Pro
       {sp.etat === "refuse" && <p role="alert" className="rounded border border-danger bg-danger-light px-3 py-2.5 text-sm text-danger">Le paiement n&apos;a pas abouti (refusé ou abandonné). Rien n&apos;a été débité : vous pouvez réessayer.</p>}
 
       {active ? (
-        <section className="border-2 border-primary bg-primary-faint p-5">
+        <section className="bg-primary-faint p-6">
           <div className="flex flex-wrap items-center gap-3">
             <BadgeCheck aria-hidden className="h-8 w-8 text-primary" />
             <div className="min-w-0 flex-1">
@@ -80,7 +80,7 @@ export default async function AdhesionPage({ searchParams }: { searchParams: Pro
       )}
 
       <section className="border border-line p-5">
-        <h2 className="section-title text-base">{active ? "Renouveler" : "Adhérer"} <em>pour 12 mois</em></h2>
+        <h2 className="section-title text-2xl">{active ? "Renouveler" : "Adhérer"} <em>pour 12 mois</em></h2>
         <p className="mt-2 text-sm text-ink-2">
           Prix affichés {devise === "XOF" ? "en francs CFA" : devise === "EUR" ? "en euros" : devise === "USD" ? "en dollars US" : "en dollars canadiens"}
           {profile?.country ? ` (${profile.country})` : ""}.{" "}
@@ -131,7 +131,7 @@ export default async function AdhesionPage({ searchParams }: { searchParams: Pro
 
       {historique.length > 0 && (
         <section className="border border-line p-5">
-          <h2 className="section-title text-base">Mes <em>adhésions</em></h2>
+          <h2 className="section-title text-2xl">Mes <em>adhésions</em></h2>
           <ul className="mt-3 divide-y divide-line text-sm">
             {historique.map((h) => (
               <li key={h.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">

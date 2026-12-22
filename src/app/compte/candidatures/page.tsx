@@ -50,7 +50,7 @@ export default async function CandidaturesPage() {
           </p>
           <div className="overflow-x-auto border border-line">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-paper-2 text-left text-xs font-bold uppercase tracking-wider text-ink-2">
+              <thead className="bg-paper-2 text-left text-sm font-semibold text-ink-2">
                 <tr>
                   <th className="px-4 py-2.5">Offre</th>
                   <th className="px-4 py-2.5">Recruteur</th>
@@ -75,7 +75,7 @@ export default async function CandidaturesPage() {
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-right">
                         {a.content.status === "PUBLISHED" ? (
-                          <Link href={contentHref(a.content.type, a.content.slug)} className="text-xs font-bold uppercase text-primary hover:underline">
+                          <Link href={contentHref(a.content.type, a.content.slug)} className="text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
                             Voir l&apos;offre
                           </Link>
                         ) : (
@@ -94,7 +94,7 @@ export default async function CandidaturesPage() {
       <p className="text-xs text-muted">
         « Transmise » : le recruteur a reçu votre candidature. Votre e-mail n&apos;est jamais communiqué sans votre action.
       </p>
-      <Link href="/emploi" className="inline-block rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+      <Link href="/emploi" className="inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
         Voir les offres du moment
       </Link>
     </div>

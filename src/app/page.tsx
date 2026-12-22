@@ -10,14 +10,13 @@ import { auth } from "@/lib/auth";
 import { listContents, mapData, siteCounts } from "@/lib/content";
 import { db } from "@/lib/db";
 import { contentHref, profileHref } from "@/lib/routes";
+import { typo } from "@/lib/typo";
 
 /* Accueil (CDC §7.2). Ordre : la fresque, puis ce qui est vivant (mémoire, entraide,
    magazine), puis les rubriques qui ont du contenu, la carte, et un seul bloc pour
    toutes les rubriques encore vides. Tout est lu en base, aucun chiffre inventé. */
 
 const BOUTON = "inline-flex min-h-12 items-center justify-center rounded px-6 font-bold transition-colors";
-/* Espace insécable devant « : ; ! ? » : pas de signe seul en début de ligne. */
-const typo = (s: string) => s.replace(/ ([:;!?»])/g, "\u00a0$1");
 const LIEN = "inline-flex min-h-11 items-center gap-2 font-bold underline decoration-2 underline-offset-4";
 
 export default async function Home() {
@@ -209,7 +208,7 @@ export default async function Home() {
               <section key={r.href}>
                 <SectionTitle pre={r.pre} em={r.em} href={r.href} />
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {r.items.map((o) => <ContentCard key={o.id} item={o} compact={!o.cover} />)}
+                  {r.items.map((o) => <ContentCard key={o.id} item={o} compact={!o.cover} label={false} />)}
                 </div>
               </section>
             ))}
@@ -218,7 +217,7 @@ export default async function Home() {
                 <SectionTitle pre="Compétences de la" em="diaspora" href="/communaute/competences" />
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {experts.map((p) => (
-                    <article key={p.id} className="card-soft border border-line bg-paper p-4">
+                    <article key={p.id} className="bg-paper-2 p-5">
                       <p className="font-bold leading-tight"><Link href={profileHref(p.slug)} className="hover:text-primary">{p.displayName}</Link></p>
                       <p className="text-sm text-ink-2">{p.expertDomain}{p.headline ? ` · ${p.headline}` : ""}</p>
                       <p className="card-location mt-1">{[p.city, p.country].filter(Boolean).join(" · ")}</p>

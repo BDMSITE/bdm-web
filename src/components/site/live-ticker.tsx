@@ -44,7 +44,7 @@ export async function LiveTicker() {
   if (items.length === 0) return null;
   return (
     <div className="bdm-ticker flex items-stretch overflow-hidden bg-primary-darker text-white">
-      <span className="z-10 flex shrink-0 items-center gap-2 bg-accent px-3 py-1.5 text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-ink sm:px-4">
+      <span className="z-10 flex shrink-0 items-center gap-2 bg-accent px-3 py-1.5 text-[0.68rem] font-extrabold tracking-[0.12em] text-ink sm:px-4">
         <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-primary" />
         En direct
       </span>

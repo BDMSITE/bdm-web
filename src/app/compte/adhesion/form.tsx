@@ -37,7 +37,7 @@ export function AdhesionForm({ tarifs, renouvellement, viaStripe = false, verifi
           <span>Je déclare sur l&apos;honneur avoir 20 ans ou moins, ou être étudiant·e. Le HCBE peut demander un justificatif.</span>
         </label>
       )}
-      <button type="submit" disabled={pending} className="rounded bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+      <button type="submit" disabled={pending} className="rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
         {pending ? "Préparation du paiement…" : renouvellement ? "Renouveler mon adhésion" : "Adhérer et payer"}
       </button>
       <p className="text-xs text-muted">{viaStripe ? "Vous serez dirigé·e vers la page de paiement sécurisée Stripe (carte bancaire)." : "La fenêtre de paiement sécurisée KKiaPay s'ouvrira à l'étape suivante (Mobile Money, carte ou wallet)."} Aucun renouvellement automatique.</p>

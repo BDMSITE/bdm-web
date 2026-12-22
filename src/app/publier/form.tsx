@@ -27,7 +27,7 @@ const HELP_KINDS = [
 
 type PublishType = (typeof TYPES)[number]["value"];
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
 
 export function PublierForm({ typeInitial }: { typeInitial?: string }) {
   const [state, action, pending] = useActionState<PublishState, FormData>(publishAction, {});
@@ -38,7 +38,7 @@ export function PublierForm({ typeInitial }: { typeInitial?: string }) {
 
   return (
     <form action={action} noValidate>
-      <h2 className="section-title mb-4 border-b-2 border-line pb-2 text-lg">
+      <h2 className="section-title mb-5 text-2xl">
         1. Que voulez-vous <em>publier ?</em>
       </h2>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -61,7 +61,7 @@ export function PublierForm({ typeInitial }: { typeInitial?: string }) {
         ))}
       </div>
 
-      <h2 className="section-title mb-4 mt-10 border-b-2 border-line pb-2 text-lg">
+      <h2 className="section-title mb-5 mt-10 text-2xl">
         2. Votre <em>contenu</em>
       </h2>
       <div className="space-y-5 border border-line p-5">
@@ -207,7 +207,7 @@ export function PublierForm({ typeInitial }: { typeInitial?: string }) {
           <button
             type="submit"
             disabled={pending}
-            className="whitespace-nowrap rounded bg-primary px-6 py-2.5 text-sm font-bold uppercase text-white hover:bg-primary-dark disabled:opacity-60"
+            className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60"
           >
             {pending ? "Envoi…" : "Soumettre à la modération"}
           </button>

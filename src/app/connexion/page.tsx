@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { PasswordInput } from "@/components/site/password-input";
 import type { Metadata } from "next";
 import { SiteHeader, SiteFooter } from "@/components/site/chrome";
@@ -38,8 +39,8 @@ export default async function ConnexionPage({
       <main className="mx-auto grid max-w-4xl gap-8 px-4 py-12 md:grid-cols-2">
         <section className="border border-line p-6">
           <div className="flex items-center justify-between gap-3">
-            <h1 className="section-title text-xl">Se <em>connecter</em></h1>
-            <Link href="/en/sign-in" lang="en" className="text-xs font-bold uppercase text-primary hover:underline">English</Link>
+            <h1 className="section-title text-2xl">Se <em>connecter</em></h1>
+            <Link href="/en/sign-in" lang="en" className="text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">English</Link>
           </div>
 
           {message && (
@@ -65,12 +66,12 @@ export default async function ConnexionPage({
               <label htmlFor="pass" className="mb-1 block text-sm font-bold">Mot de passe</label>
               <PasswordInput id="pass" name="password" required autoComplete="current-password" className={INPUT} />
             </div>
-            <button type="submit" className="w-full rounded bg-primary py-2.5 text-sm font-bold uppercase text-white hover:bg-primary-dark">
+            <button type="submit" className="w-full rounded bg-primary py-3 text-base font-bold text-white hover:bg-primary-dark">
               Connexion
             </button>
           </form>
 
-          <div className="my-5 flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-muted">
+          <div className="my-5 flex items-center gap-3 text-sm font-semibold text-muted">
             <span className="h-px flex-1 bg-line" /> ou <span className="h-px flex-1 bg-line" />
           </div>
 
@@ -79,22 +80,22 @@ export default async function ConnexionPage({
               Sans mot de passe : recevoir un lien de connexion
             </label>
             <input id="email-magic" name="email" type="email" required autoComplete="email" placeholder="votre@email.com" className={INPUT} />
-            <button type="submit" className="w-full rounded border-2 border-line py-2.5 text-sm font-bold text-ink-2 hover:border-primary hover:text-primary">
+            <button type="submit" className="w-full rounded border-2 border-line py-3 text-base font-bold text-ink-2 hover:border-primary hover:text-primary">
               Recevoir un lien magique par e-mail
             </button>
             <p className="text-xs text-muted">Mot de passe oublié ? Le lien magique vous connecte sans le saisir.</p>
           </form>
         </section>
 
-        <section className="border-2 border-primary bg-primary-faint p-6">
-          <h2 className="section-title text-xl">Pas encore <em>membre ?</em></h2>
+        <section className="bg-primary-faint p-6">
+          <h2 className="section-title text-2xl">Pas encore <em>membre ?</em></h2>
           <p className="mt-3 text-sm text-ink-2">L&apos;inscription est gratuite et ouverte à tous : particuliers, entreprises, associations, artistes.</p>
           <ul className="mt-4 space-y-2 text-sm">
             {["Profil dans l'annuaire mondial", "Publication directe : articles, offres, événements, annonces", "Alertes e-mail sur vos mots-clés", "CV visible des recruteurs si vous le souhaitez", "Bons plans et réductions partenaires"].map((b) => (
-              <li key={b} className="flex gap-2"><span aria-hidden className="font-bold text-primary">✓</span>{b}</li>
+              <li key={b} className="flex gap-2"><Check aria-hidden className="mt-0.5 h-4.5 w-4.5 shrink-0 text-primary" strokeWidth={3} />{b}</li>
             ))}
           </ul>
-          <Link href="/inscription" className="mt-5 inline-block rounded bg-primary px-6 py-2.5 text-sm font-bold uppercase text-white hover:bg-primary-dark">
+          <Link href="/inscription" className="mt-5 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
             Créer mon compte gratuit
           </Link>
         </section>

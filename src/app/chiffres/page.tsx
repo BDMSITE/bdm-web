@@ -68,9 +68,9 @@ export default async function ChiffresPage() {
                 { l: "Experts validés", n: experts, href: "/communaute/competences" },
                 { l: "Fiches d'accueil", n: accueil, href: "/pratique/accueil" },
               ].map((c) => (
-                <Link key={c.l} href={c.href} className="border border-line p-4 hover:border-primary hover:bg-primary-faint">
+                <Link key={c.l} href={c.href} className="bg-paper-2 p-5 transition-colors hover:bg-primary-faint">
                   <p className="font-display text-3xl font-black text-primary">{c.n.toLocaleString("fr-FR")}</p>
-                  <p className="text-xs font-bold uppercase tracking-wider text-ink-2">{c.l}</p>
+                  <p className="text-sm font-semibold text-ink-2">{c.l}</p>
                 </Link>
               ))}
             </section>
@@ -97,10 +97,10 @@ export default async function ChiffresPage() {
             </section>
           </div>
           <aside className="space-y-8">
-            <div className="border-2 border-primary p-4 text-sm">
-              <h3 className="section-title text-sm">Presse et <em>partenaires</em></h3>
+            <div className="bg-primary-faint p-6 text-sm">
+              <h3 className="section-title text-xl">Presse et <em>partenaires</em></h3>
               <p className="mt-2 text-ink-2">Ces chiffres se mettent à jour toutes les heures. Pour un dossier détaillé ou une interview, écrivez-nous.</p>
-              <Link href="/contact?sujet=Presse" className="mt-3 inline-block w-full rounded bg-primary py-2 text-center text-sm font-bold text-white hover:bg-primary-dark">Nous écrire</Link>
+              <Link href="/contact?sujet=Presse" className="mt-3 inline-block w-full rounded bg-primary px-4 py-3 text-center text-[0.95rem] font-bold text-white hover:bg-primary-dark">Nous écrire</Link>
             </div>
             <AdSlot slot="SIDE" section="communaute" />
           </aside>

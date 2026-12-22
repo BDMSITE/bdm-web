@@ -28,12 +28,12 @@ export default async function EditPublicationPage({ params }: { params: Promise<
   return (
     <div className="space-y-6">
       <p className="text-sm">
-        <Link href="/compte/publications" className="font-bold text-primary hover:underline">← Mes publications</Link>
+        <Link href="/compte/publications" className="font-bold text-primary hover:underline">Mes publications</Link>
       </p>
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted">{CONTENT_LABEL[content.type]}</p>
+          <p className="text-sm font-semibold text-muted">{CONTENT_LABEL[content.type]}</p>
           <h1 className="font-display mt-1 text-2xl font-extrabold">{content.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-2">
             <StatusBadge status={content.status} />
@@ -42,7 +42,7 @@ export default async function EditPublicationPage({ params }: { params: Promise<
           </p>
         </div>
         {content.status === "PUBLISHED" && (
-          <Link href={contentHref(content.type, content.slug)} className="whitespace-nowrap rounded border-2 border-primary px-4 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white">
+          <Link href={contentHref(content.type, content.slug)} className="whitespace-nowrap rounded border-2 border-primary px-5 py-2.5 text-[0.95rem] font-bold text-primary hover:bg-primary hover:text-white">
             Voir la fiche
           </Link>
         )}
@@ -75,7 +75,7 @@ export default async function EditPublicationPage({ params }: { params: Promise<
       />
 
       {content.type === "HELP_REQUEST" && content.status !== "ARCHIVED" && (
-        <section className="border-2 border-primary p-5">
+        <section className="bg-primary-faint p-6">
           <h2 className="font-display text-lg font-bold">Votre demande d&apos;entraide est résolue ?</h2>
           <p className="mt-1 text-sm text-ink-2">Dites-le : la demande est retirée de la rubrique et les volontaires ne sont plus sollicités.</p>
           <div className="mt-3"><ResolveHelpButton id={content.id} /></div>

@@ -32,13 +32,15 @@ export type SectionConfig = {
   helpKinds?: boolean;
   publishLabel: string;
   empty: { title: string; text: string };
-  cols?: 2 | 3;
+  cols?: 1 | 2;
+  ton?: "vert" | "jaune";
 };
 
 export type SectionSearch = Promise<{ q?: string; pays?: string; cat?: string; contrat?: string; mot?: string; aide?: string; page?: string }>;
 const PAR_PAGE = 30;
 
-const SELECT = "rounded border border-line bg-paper px-3 py-2 text-sm";
+const CHAMP = "h-12 rounded border border-line bg-paper px-3.5 text-base focus:border-primary focus:outline-none";
+const SELECT = `${CHAMP} min-w-[40%] flex-1 sm:min-w-0 sm:flex-none`;
 
 export async function SectionListPage({ config, searchParams }: { config: SectionConfig; searchParams: SectionSearch }) {
   const sp = await searchParams;
@@ -50,6 +52,7 @@ export async function SectionListPage({ config, searchParams }: { config: Sectio
     config.categoriesFrom ? listCategories(config.categoriesFrom) : Promise.resolve([] as string[]),
     config.contractTypes ? listContractTypes() : Promise.resolve([] as string[]),
   ]);
+  const typePublie = config.types.includes("JOB") ? "JOB" : config.types.at(-1);
   const filtre = Boolean(sp.q || sp.pays || sp.cat || sp.contrat || sp.mot || aide);
   const lienAide = (kind?: string) => {
     const u = new URLSearchParams();
@@ -61,8 +64,8 @@ export async function SectionListPage({ config, searchParams }: { config: Sectio
   return (
     <>
       <SiteHeader />
-      <PageBanner pre={config.pre} em={config.em} desc={config.desc}>
-        <Link href="/publier" className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">
+      <PageBanner pre={config.pre} em={config.em} desc={config.desc} ton={config.ton}>
+        <Link href={`/publier?type=${typePublie}`} className="inline-flex min-h-12 items-center rounded bg-accent px-6 font-bold text-ink hover:bg-accent-dark">
           {config.publishLabel}
         </Link>
       </PageBanner>
@@ -73,12 +76,12 @@ export async function SectionListPage({ config, searchParams }: { config: Sectio
             {([undefined, "NEED", "OFFER"] as const).map((k) => {
               const actif = (aide ?? undefined) === k;
               return (
-                <Link key={k ?? "tout"} href={lienAide(k)} aria-current={actif ? "page" : undefined} className={`-mb-px border-b-2 px-3 py-2 text-sm font-bold ${actif ? "border-primary text-primary" : "border-transparent text-ink-2 hover:text-primary"}`}>
+                <Link key={k ?? "tout"} href={lienAide(k)} aria-current={actif ? "page" : undefined} className={`-mb-px flex min-h-12 items-center border-b-4 px-3 font-bold ${actif ? "border-accent text-primary-dark" : "border-transparent text-ink-2 hover:text-primary"}`}>
                   {k === "NEED" ? "Besoins d'aide" : k === "OFFER" ? "Offres d'aide" : "Tout"}
                 </Link>
               );
             })}
-            <Link href="/compte/alertes#entraide" className="ml-auto whitespace-nowrap py-2 text-xs font-bold uppercase text-primary hover:underline">Devenir volontaire dans ma ville</Link>
+            <Link href="/compte/alertes#entraide" className="ml-auto whitespace-nowrap py-2 text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Devenir volontaire dans ma ville</Link>
           </div>
         </nav>
       )}
@@ -86,7 +89,7 @@ export async function SectionListPage({ config, searchParams }: { config: Sectio
       <form action={config.section} className="border-b border-line bg-paper-2">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
           {aide && <input type="hidden" name="aide" value={aide} />}
-          <input type="search" name="q" aria-label="Rechercher" defaultValue={sp.q ?? ""} placeholder={config.placeholder} className="w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none sm:w-64" />
+          <input type="search" name="q" aria-label="Rechercher" defaultValue={sp.q ?? ""} placeholder={config.placeholder} className={`${CHAMP} w-full sm:w-72`} />
           {countries.length > 0 && (
             <select name="pays" defaultValue={sp.pays ?? ""} aria-label="Pays" className={SELECT}>
               <option value="">Tous les pays</option>
@@ -105,23 +108,23 @@ export async function SectionListPage({ config, searchParams }: { config: Sectio
               {contrats.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           )}
-          <button className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Rechercher</button>
-          <Link href="/#carte" className="ml-auto whitespace-nowrap text-sm font-bold uppercase text-primary hover:underline">Voir sur la carte</Link>
+          <button className="h-12 w-full rounded sm:w-auto bg-primary px-6 font-bold text-white hover:bg-primary-dark">Rechercher</button>
+          <Link href="/#carte" className="ml-auto whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Voir sur la carte</Link>
         </div>
       </form>
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         <AdSlot slot="TOP" section={config.section.replace(/^\//, "")} className="mb-8" />
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div>
-            <p className="mb-5 text-sm text-muted">
+          <div className="min-w-0">
+            <p className="mb-4 text-ink-2">
               <strong className="text-ink">{total}</strong> {total > 1 ? "résultats" : "résultat"}
-              {filtre && <> — <Link href={config.section} className="font-bold text-primary hover:underline">tout afficher</Link></>}
+              {filtre && <>, <Link href={config.section} className="font-bold text-primary underline underline-offset-4">tout afficher</Link></>}
             </p>
             <ContentList
               items={items}
               cols={config.cols}
-              empty={filtre ? { title: "Rien ne correspond à ces critères", text: "Essayez d'autres mots ou retirez un filtre.", href: config.section, cta: "Tout afficher" } : { ...config.empty, href: "/publier", cta: config.publishLabel }}
+              empty={filtre ? { title: "Rien ne correspond à ces critères", text: "Essayez d'autres mots ou retirez un filtre.", href: config.section, cta: "Tout afficher" } : { ...config.empty, href: `/publier?type=${typePublie}`, cta: config.publishLabel }}
             />
             <Pagination page={page} total={total} perPage={PAR_PAGE} href={pageHref(config.section, { q: sp.q, pays: sp.pays, cat: sp.cat, contrat: sp.contrat, mot: sp.mot, aide })} />
           </div>
@@ -180,14 +183,14 @@ export async function ContentDetailPage({ slug, types }: { slug: string; types: 
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <main className="mx-auto max-w-6xl px-4 py-8 lg:py-12">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
           <ContentDetail item={item} related={related} viewer={viewer} rsvpCount={rsvpCount} participants={participants} recommendations={recommendations} myReco={myReco} codeReserve={codeReserve} />
           <aside className="space-y-8">
-            <AdSlot slot="SIDE" section={SECTION[item.type].replace(/^\//, "")} />
             <AlertsBox />
-            <Link href={SECTION[item.type]} className="block border border-line p-4 text-sm font-bold text-primary hover:underline">
-              ← Tous les contenus « {CONTENT_LABEL[item.type]} »
+            <AdSlot slot="SIDE" section={SECTION[item.type].replace(/^\//, "")} />
+            <Link href={SECTION[item.type]} className="inline-flex min-h-11 items-center font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
+              Retour à la rubrique
             </Link>
           </aside>
         </div>

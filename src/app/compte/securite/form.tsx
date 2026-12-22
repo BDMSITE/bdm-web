@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { PasswordInput } from "@/components/site/password-input";
 import { changePasswordAction, setPasswordAction, type ActionState } from "@/lib/actions/compte";
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
 export function PasswordForm() {
   const [state, action, pending] = useActionState<ActionState, FormData>(changePasswordAction, {});
@@ -22,20 +22,20 @@ export function PasswordForm() {
 
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         <div>
-          <label htmlFor="current" className="mb-1 block text-xs font-bold uppercase tracking-wider text-muted">Mot de passe actuel</label>
+          <label htmlFor="current" className="mb-1 block text-sm font-semibold text-muted">Mot de passe actuel</label>
           <PasswordInput id="current" name="current" required autoComplete="current-password" className={INPUT} />
         </div>
         <div>
-          <label htmlFor="next" className="mb-1 block text-xs font-bold uppercase tracking-wider text-muted">Nouveau mot de passe</label>
+          <label htmlFor="next" className="mb-1 block text-sm font-semibold text-muted">Nouveau mot de passe</label>
           <PasswordInput id="next" name="next" required minLength={8} autoComplete="new-password" className={INPUT} />
         </div>
         <div>
-          <label htmlFor="confirm" className="mb-1 block text-xs font-bold uppercase tracking-wider text-muted">Confirmer</label>
+          <label htmlFor="confirm" className="mb-1 block text-sm font-semibold text-muted">Confirmer</label>
           <PasswordInput id="confirm" name="confirm" required minLength={8} autoComplete="new-password" className={INPUT} />
         </div>
       </div>
       <p className="mt-2 text-xs text-muted">8 caractères minimum.</p>
-      <button type="submit" disabled={pending} className="mt-4 rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+      <button type="submit" disabled={pending} className="mt-4 rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
         {pending ? "Mise à jour…" : "Mettre à jour"}
       </button>
     </form>
@@ -62,7 +62,7 @@ export function SetPasswordForm() {
             <PasswordInput id="set-confirm" name="confirm" required autoComplete="new-password" className={INPUT} />
           </div>
           <div className="sm:col-span-2">
-            <button type="submit" disabled={pending} className="rounded bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">{pending ? "Enregistrement…" : "Enregistrer"}</button>
+            <button type="submit" disabled={pending} className="rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">{pending ? "Enregistrement…" : "Enregistrer"}</button>
           </div>
         </div>
       )}

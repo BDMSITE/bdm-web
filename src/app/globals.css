@@ -108,21 +108,21 @@ body {
   top: 1rem;
 }
 
-/* Titre de section façon modèle : "ÉVÉNEMENTS à venir" — capitales
-   + le mot mis en avant en manuscrite verte (signature visuelle RDM). */
+/* Titres : une phrase normale (pas de capitales) et le mot mis en avant en
+   manuscrite verte, signature visuelle du site. */
 .section-title {
   font-family: var(--font-display), "Avenir Next", "Helvetica Neue", sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 .section-title em {
   font-style: normal;
   font-family: var(--font-script), "Segoe Script", cursive;
-  text-transform: none;
   letter-spacing: 0;
-  font-size: 1.45em;
-  line-height: 1;
+  font-size: 1.3em;
+  line-height: 0.8;
   font-weight: 700;
   color: var(--green-700);
 }
@@ -196,11 +196,10 @@ html:has(.menu-mobile[open]) { overflow: hidden; }
   .bdm-ticker-track { animation: none; }
 }
 
-/* Lieu en petites capitales sur les cartes de contenu */
+/* Lieu et repères sous un titre de contenu */
 .card-location {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.72rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
   color: var(--muted);
   font-weight: 600;
 }

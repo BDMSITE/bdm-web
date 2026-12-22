@@ -118,15 +118,15 @@ export function Crumbs() {
 
   return (
     <nav aria-label="Fil d'Ariane" className="border-b border-line bg-paper-2">
-      <ol className="flex w-full flex-wrap items-center gap-x-2 gap-y-0.5 px-6 py-2 text-[0.7rem] font-semibold uppercase tracking-wider text-muted">
+      <ol className="flex min-h-11 w-full flex-wrap items-center gap-x-2 gap-y-0.5 py-2 pl-4 pr-36 text-sm font-semibold text-muted sm:pl-6">
         <li>
           <Link href="/" className="whitespace-nowrap hover:text-primary">Accueil</Link>
         </li>
         {crumbs.map((c, i) => (
-          <li key={c.href} className="flex items-center gap-x-2">
+          <li key={c.href} className={`items-center gap-x-2 ${i > 0 && i === crumbs.length - 1 ? "hidden sm:flex" : "flex"}`}>
             <span aria-hidden>›</span>
             {i === crumbs.length - 1 ? (
-              <span aria-current="page" className="whitespace-nowrap font-bold text-primary">{c.label}</span>
+              <span aria-current="page" className="font-bold text-primary-dark">{c.label}</span>
             ) : c.clickable ? (
               <Link href={c.href} className="whitespace-nowrap hover:text-primary">{c.label}</Link>
             ) : (

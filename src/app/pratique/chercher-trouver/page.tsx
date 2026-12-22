@@ -24,7 +24,6 @@ const CONFIG: SectionConfig = {
     title: "Aucune demande en cours",
     text: "Les besoins et les offres d'aide des membres apparaîtront ici dès leur relecture.",
   },
-  cols: 2,
 };
 
 export default function Page({ searchParams }: { searchParams: SectionSearch }) {

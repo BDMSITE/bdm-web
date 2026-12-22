@@ -68,7 +68,7 @@ export function KkiapayCheckout({ publicKey, sandbox, amountXof, membershipId, e
       {etat === "refuse" && <p role="alert" className="rounded border border-danger bg-danger-light px-3 py-2.5 text-sm text-danger">Cette transaction n&apos;a pas pu être validée. Si vous avez été débité·e, écrivez au HCBE avec l&apos;heure du paiement : nous l&apos;activerons à la main.</p>}
       {etat === "erreur" && <p role="alert" className="rounded border border-danger bg-danger-light px-3 py-2.5 text-sm text-danger">Le paiement n&apos;a pas abouti (refusé ou abandonné). Rien n&apos;a été débité : vous pouvez réessayer.</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={ouvrir} disabled={!ready || etat === "verif" || etat === "attente"} className="rounded bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+        <button type="button" onClick={ouvrir} disabled={!ready || etat === "verif" || etat === "attente"} className="rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
           {etat === "verif" ? "Vérification du paiement…" : ready ? (etat === "erreur" || etat === "refuse" ? "Réessayer" : "Payer maintenant") : "Chargement du paiement…"}
         </button>
         <a href={`/compte/adhesion/retour?m=${membershipId}`} className="text-sm font-semibold text-primary hover:underline">Déjà payé ? Vérifier</a>

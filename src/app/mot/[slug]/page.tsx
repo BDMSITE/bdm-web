@@ -40,7 +40,7 @@ export default async function MotClePage({ params }: Props) {
         em={keyword.name}
         desc="Tous les contenus et membres liés à ce mot-clé. Créez une alerte pour recevoir chaque nouveauté par e-mail."
       >
-        <Link href="/compte/alertes" className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">
+        <Link href="/compte/alertes" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">
           Créer une alerte sur ce mot-clé
         </Link>
       </PageBanner>
@@ -62,13 +62,13 @@ export default async function MotClePage({ params }: Props) {
             <section>
               <SectionTitle pre="Membres" em={`(${profiles.total})`} href={profiles.total > 0 ? `/communaute/membres?q=${encodeURIComponent(keyword.name)}` : undefined} />
               {profiles.items.length === 0 ? (
-                <p className="border border-dashed border-line bg-paper-2 p-6 text-center text-sm text-ink-2">
+                <p className="bg-paper-2 p-6 text-center text-sm text-ink-2">
                   Aucun membre de l&apos;annuaire ne porte ce mot-clé pour l&apos;instant.
                 </p>
               ) : (
                 <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {profiles.items.map((m) => (
-                    <li key={m.id} className="flex items-center gap-3 border border-line p-3 hover:border-primary hover:bg-primary-faint">
+                    <li key={m.id} className="flex items-center gap-3 bg-paper-2 p-4 transition-colors hover:bg-primary-faint">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-light font-display font-bold text-primary-dark">
                         {m.displayName[0]}
                       </span>
@@ -86,8 +86,8 @@ export default async function MotClePage({ params }: Props) {
           <aside className="space-y-8">
             <AlertsBox keywords={[keyword.name]} />
             {proches.length > 0 && (
-              <div className="border-2 border-primary p-4">
-                <h3 className="section-title text-sm">Mots-clés <em>proches</em></h3>
+              <div className="bg-primary-faint p-6">
+                <h3 className="section-title text-xl">Mots-clés <em>proches</em></h3>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {proches.map((k) => (
                     <Link key={k.id} href={`/mot/${k.slug}`} className="rounded-full bg-primary-light px-3 py-1 text-xs font-semibold text-primary-dark hover:bg-primary hover:text-white">

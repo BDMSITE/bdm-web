@@ -23,7 +23,7 @@ export default function AnnonceursPage() {
         em="partenaires"
         desc="Touchez la diaspora béninoise et le Bénin : Béninois du Monde propose des emplacements publicitaires et des partenariats de contenu."
       >
-        <Link href="/contact" className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">
+        <Link href="/contact" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">
           Demander les tarifs
         </Link>
       </PageBanner>
@@ -47,17 +47,17 @@ export default function AnnonceursPage() {
 
         <section>
           <SectionTitle pre="Qui" em="lit ?" />
-          <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
+          <p className="max-w-3xl leading-relaxed text-ink-2">
             Béninois du Monde s&apos;adresse aux Béninois de l&apos;extérieur, aux Béninois du pays et aux afrodescendants
             en quête de leurs racines. Les chiffres d&apos;audience du site seront communiqués sur demande, à partir de
             la mesure d&apos;audience réelle.
           </p>
         </section>
 
-        <section className="border-2 border-primary p-6 text-center">
+        <section className="bg-primary-faint p-6 text-center">
           <h2 className="font-display text-xl font-bold">Réserver une campagne</h2>
           <p className="mx-auto mt-1 max-w-xl text-sm text-ink-2">Écrivez-nous en précisant votre activité et vos objectifs : la régie vous répond avec les tarifs, les disponibilités et met votre campagne en ligne pour vous.</p>
-          <Link href="/contact" className="mt-4 inline-block rounded bg-primary px-6 py-2.5 text-sm font-bold uppercase text-white hover:bg-primary-dark">
+          <Link href="/contact" className="mt-4 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
             Nous contacter
           </Link>
         </section>

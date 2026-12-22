@@ -11,7 +11,7 @@ import { HELP_CATEGORIES, HELP_KIND_LABEL } from "@/lib/entraide";
    pré-remplis. Le type ne change pas. Un contenu en ligne ou refusé repasse
    en modération après enregistrement. */
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
 
 export type PublicationFormValues = {
   title: string;
@@ -197,7 +197,7 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
         <button
           type="submit"
           disabled={pending}
-          className="whitespace-nowrap rounded bg-primary px-6 py-2.5 text-sm font-bold uppercase text-white hover:bg-primary-dark disabled:opacity-60"
+          className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60"
         >
           {pending ? "Enregistrement…" : "Enregistrer"}
         </button>
@@ -222,7 +222,7 @@ export function WithdrawButton({ id, compact = false }: { id: string; compact?: 
         <button
           type="button"
           onClick={() => setConfirm(true)}
-          className={compact ? "text-xs font-bold uppercase text-ink-2 hover:text-primary hover:underline" : "whitespace-nowrap rounded border-2 border-line px-4 py-2 text-sm font-bold text-ink hover:border-primary hover:text-primary"}
+          className={compact ? "text-xs font-bold text-ink-2 hover:text-primary hover:underline" : "whitespace-nowrap rounded border-2 border-line px-4 py-2 text-sm font-bold text-ink hover:border-primary hover:text-primary"}
         >
           Retirer{compact ? "" : " de la ligne"}
         </button>
@@ -235,10 +235,10 @@ export function WithdrawButton({ id, compact = false }: { id: string; compact?: 
     <form action={action} className={`inline-flex flex-wrap items-center gap-2 ${compact ? "" : "rounded border border-line bg-paper-2 p-3"}`}>
       <input type="hidden" name="id" value={id} />
       {!compact && <span className="text-sm text-ink-2">Le contenu ne sera plus visible sur le site. Vous pourrez le republier.</span>}
-      <button type="submit" disabled={pending} className="whitespace-nowrap rounded bg-primary px-3 py-1.5 text-xs font-bold uppercase text-white hover:bg-primary-dark disabled:opacity-60">
+      <button type="submit" disabled={pending} className="whitespace-nowrap rounded bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary-dark disabled:opacity-60">
         {pending ? "Retrait…" : "Confirmer le retrait"}
       </button>
-      <button type="button" onClick={() => setConfirm(false)} className="text-xs font-bold uppercase text-ink-2 hover:underline">
+      <button type="button" onClick={() => setConfirm(false)} className="text-xs font-bold text-ink-2 hover:underline">
         Annuler
       </button>
       {state.error && <span role="alert" className="text-xs text-danger">{state.error}</span>}
@@ -255,7 +255,7 @@ export function RepublishButton({ id, compact = false }: { id: string; compact?:
       <button
         type="submit"
         disabled={pending}
-        className={compact ? "text-xs font-bold uppercase text-primary hover:underline disabled:opacity-60" : "whitespace-nowrap rounded border-2 border-primary px-4 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white disabled:opacity-60"}
+        className={compact ? "text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark disabled:opacity-60" : "whitespace-nowrap rounded border-2 border-primary px-5 py-2.5 text-[0.95rem] font-bold text-primary hover:bg-primary hover:text-white disabled:opacity-60"}
       >
         {pending ? "Envoi…" : "Republier"}
       </button>
@@ -272,7 +272,7 @@ export function ResolveHelpButton({ id }: { id: string }) {
   return (
     <form action={action} className="flex flex-wrap items-center gap-3">
       <input type="hidden" name="id" value={id} />
-      <button type="submit" disabled={pending} className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+      <button type="submit" disabled={pending} className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
         {pending ? "Enregistrement…" : "C'est résolu, merci !"}
       </button>
       <span className="text-sm text-ink-2">La demande quitte la rubrique Entraide ; vous pourrez la republier si besoin.</span>

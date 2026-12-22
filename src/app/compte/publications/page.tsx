@@ -35,7 +35,7 @@ export default async function PublicationsPage({ searchParams }: { searchParams:
           <h1 className="font-display text-2xl font-extrabold">Mes publications</h1>
           <p className="mt-1 text-sm text-ink-2">Tout ce que vous avez proposé sur le site, avec son statut.</p>
         </div>
-        <Link href="/publier" className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+        <Link href="/publier" className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
           + Publier
         </Link>
       </div>
@@ -54,7 +54,7 @@ export default async function PublicationsPage({ searchParams }: { searchParams:
           </p>
           <div className="overflow-x-auto border border-line">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-paper-2 text-left text-xs font-bold uppercase tracking-wider text-ink-2">
+              <thead className="bg-paper-2 text-left text-sm font-semibold text-ink-2">
                 <tr>
                   <th className="px-4 py-2.5">Contenu</th>
                   <th className="px-4 py-2.5">Type</th>
@@ -85,11 +85,11 @@ export default async function PublicationsPage({ searchParams }: { searchParams:
                     <td className="whitespace-nowrap px-4 py-3 text-right">
                       <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
                         {c.status === "PUBLISHED" && (
-                          <Link href={contentHref(c.type, c.slug)} className="text-xs font-bold uppercase text-primary hover:underline">
+                          <Link href={contentHref(c.type, c.slug)} className="text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
                             Voir la fiche
                           </Link>
                         )}
-                        <Link href={`/compte/publications/${c.id}`} className="text-xs font-bold uppercase text-primary hover:underline">
+                        <Link href={`/compte/publications/${c.id}`} className="text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
                           Modifier
                         </Link>
                         {c.status === "ARCHIVED" ? <RepublishButton id={c.id} compact /> : <WithdrawButton id={c.id} compact />}

@@ -17,7 +17,6 @@ const CONFIG: SectionConfig = {
     title: "Aucun bon plan pour l'instant",
     text: "Les offres partenaires seront publiées ici dès les premiers accords signés."
   },
-  cols: 2
 };
 
 export default function Page({ searchParams }: { searchParams: SectionSearch }) {

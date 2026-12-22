@@ -26,10 +26,10 @@ export default async function RetourPage() {
         em="retour au pays"
         desc="Témoignages, informations pratiques et offres au Bénin : tout ce que la communauté publie pour préparer un retour."
       >
-        <Link href="/publier" className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">
+        <Link href="/publier" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">
           Raconter mon retour
         </Link>
-        <Link href="/emploi" className="whitespace-nowrap rounded border-2 border-white/60 px-4 py-2 text-sm font-bold text-white hover:border-accent hover:text-accent">
+        <Link href="/emploi" className="whitespace-nowrap rounded border-2 border-white/70 px-5 py-2.5 text-[0.95rem] font-bold text-white hover:border-accent hover:text-accent">
           Voir les offres d&apos;emploi
         </Link>
       </PageBanner>
@@ -64,13 +64,13 @@ export default async function RetourPage() {
 
           <aside className="space-y-8">
             <AlertsBox keywords={["Retour au pays"]} />
-            <div className="border border-line bg-paper-2 p-4">
-              <h3 className="section-title text-sm">Le HCBE vous <em>accompagne</em></h3>
+            <div className="bg-paper-2 p-6">
+              <h3 className="section-title text-xl">Le HCBE vous <em>accompagne</em></h3>
               <p className="mt-2 text-sm text-ink-2">
                 Pour toute question sur votre retour, le HCBE vous oriente vers les services compétents.
               </p>
-              <Link href="/hcbe" className="mt-3 inline-block whitespace-nowrap text-sm font-bold uppercase text-primary hover:underline">
-                Le HCBE →
+              <Link href="/hcbe" className="mt-3 inline-block whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
+                Le HCBE
               </Link>
             </div>
             <AdSlot slot="SIDE" section="retour-au-pays" />

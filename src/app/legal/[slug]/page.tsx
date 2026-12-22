@@ -107,12 +107,12 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
       <PageBanner pre={page.title} em={page.em} desc={page.intro} />
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="max-w-2xl space-y-6">
-          <p className="border-l-4 border-accent bg-accent-light p-4 text-sm">
+          <p className="bg-accent-light p-5">
             <strong>Version 1 du 20 octobre 2026</strong> — rédigée à partir du fonctionnement réel du site, en cours de validation par le HCBE et son conseil juridique.
           </p>
           {page.blocs.map((b, i) => (
             <section key={i}>
-              {b.h && <h2 className="section-title mt-8 text-lg">{b.h}</h2>}
+              {b.h && <h2 className="section-title mt-8 text-2xl">{b.h}</h2>}
               {b.p?.map((t, j) => <p key={j} className="mt-2 text-sm leading-relaxed text-ink">{t}</p>)}
               {b.li && (
                 <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink">
@@ -120,7 +120,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
                 </ul>
               )}
               {b.todo && (
-                <div className="mt-3 border border-dashed border-line bg-paper-2 p-3 text-sm text-ink-2">
+                <div className="mt-3 bg-paper-2 p-3 text-sm text-ink-2">
                   <span className="font-bold text-ink">À compléter par le HCBE : </span>{b.todo}
                 </div>
               )}
@@ -128,9 +128,9 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
           ))}
           <nav className="flex flex-wrap gap-4 border-t border-line pt-4 text-sm font-bold text-primary">
             {Object.entries(PAGES).filter(([k]) => k !== slug).map(([k, v]) => (
-              <Link key={k} href={`/legal/${k}`} className="hover:underline">{v.title} {v.em} →</Link>
+              <Link key={k} href={`/legal/${k}`} className="hover:underline">{v.title} {v.em}</Link>
             ))}
-            <Link href="/contact" className="hover:underline">Contact →</Link>
+            <Link href="/contact" className="hover:underline">Contact</Link>
           </nav>
         </div>
       </main>

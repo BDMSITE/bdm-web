@@ -39,14 +39,14 @@ export default async function CelebritesPage({ searchParams }: Props) {
 
       <form action="/magazine/beninois-qui-comptent" className="border-b border-line bg-paper-2">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
-          <input type="search" name="q" defaultValue={q} placeholder="Nom…" className="w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none sm:w-64" />
+          <input type="search" name="q" defaultValue={q} placeholder="Nom…" className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none sm:w-64" />
           {domaines.length > 0 && (
-            <select name="domaine" defaultValue={domaine} aria-label="Domaine" className="rounded border border-line bg-paper px-3 py-2 text-sm">
+            <select name="domaine" defaultValue={domaine} aria-label="Domaine" className="rounded border border-line bg-paper px-3.5 py-2.5 text-base">
               <option value="">Tous les domaines</option>
               {domaines.map((d) => <option key={d.domain!} value={d.domain!}>{d.domain}</option>)}
             </select>
           )}
-          <button className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Rechercher</button>
+          <button className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Rechercher</button>
         </div>
       </form>
 
@@ -77,7 +77,7 @@ export default async function CelebritesPage({ searchParams }: Props) {
                       <div className="flex aspect-square items-center justify-center bg-paper-2 font-display text-5xl font-black text-line">{p.name[0]}</div>
                     )}
                     <div className="p-4">
-                      {p.domain && <span className="text-[0.7rem] font-bold uppercase tracking-wider text-primary">{p.domain}</span>}
+                      {p.domain && <span className="text-[0.8rem] font-semibold text-primary">{p.domain}</span>}
                       <h2 className="mt-1 font-display text-lg font-bold leading-tight">{p.name}</h2>
                       {p.bio && <p className="mt-1 line-clamp-4 text-sm text-ink-2">{p.bio}</p>}
                     </div>
@@ -89,12 +89,12 @@ export default async function CelebritesPage({ searchParams }: Props) {
           </div>
 
           <aside className="space-y-8">
-            <div className="border-2 border-primary p-4">
-              <h3 className="section-title text-sm">Proposer une <em>personnalité</em></h3>
+            <div className="bg-primary-faint p-6">
+              <h3 className="section-title text-xl">Proposer une <em>personnalité</em></h3>
               <p className="mt-2 text-sm text-ink-2">
                 Un Béninois fait rayonner le pays et manque à la liste ? Écrivez à la rédaction : elle vérifie, rédige et publie.
               </p>
-              <Link href="/contact" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+              <Link href="/contact" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Proposer
               </Link>
             </div>

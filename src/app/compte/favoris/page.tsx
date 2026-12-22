@@ -64,7 +64,7 @@ export default async function FavorisPage() {
 
           {offline.length > 0 && (
             <section>
-              <h2 className="section-title mb-3 border-b-2 border-line pb-2 text-lg">Plus <em>en ligne</em></h2>
+              <h2 className="section-title mb-5 text-2xl">Plus <em>en ligne</em></h2>
               <ul className="divide-y divide-line border border-line">
                 {offline.map((f) => (
                   <li key={f.contentId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">

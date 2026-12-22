@@ -46,7 +46,10 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   `SiteHeader accueil`, `MainNav` et `MobileMenu` (`header-extras.tsx`), `MapBand fixe`, `SiteFooter fresque={false}`.
   Image `public/images/fresque-accueil.jpg` = recadrage de la fresque du pied de page. L'accueil ne diffuse plus que
   l'emplacement MID (plus de SIDE ni BOTTOM : catalogue `pub-slots.ts` à jour). `/publier?type=EVENT` présélectionne le formulaire.
-  Les autres pages publiques ont le nouvel en-tête mais gardent leur ancien gabarit. À valider avant de continuer.
+  **Étendu à tout le site public et à l'espace membre (F-165, 22/12/2026)** : listes en lignes (`ContentList`, `ContentRow`),
+  fiches (`ContentDetail`), bandeau `PageBanner` (`ton="jaune"` pour Mémoire), états vides `EmptyState`, `src/lib/typo.ts`
+  (espaces insécables), menu de l'espace membre replié sur téléphone. Aucune logique, adresse ni donnée modifiée.
+  Reste : validation de Josué et du HCBE, puis mise en ligne (avec `fix/carte-worker`, qui répare la carte).
 - Audit ancien WordPress (14/09) → décision from scratch → CDC v2 « modèle média RDM » validé
 - **62 écrans maquette** (public + espace membre 9 + admin dashboard 13 + fiches détail + 404), données d'exemple
 - Design validé par Josué : header A « institutionnel inversé » (bandeau vert + nav claire + sticky + recherche + fil d'Ariane),

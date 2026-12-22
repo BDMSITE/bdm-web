@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ChevronDown,
   LayoutDashboard,
   UserRound,
   FileText,
@@ -43,6 +45,10 @@ const MENU = [
 export function CompteSidebar({ name, meta, adhesion = false, adherent = false }: { name: string; meta: string; adhesion?: boolean; adherent?: boolean }) {
   const pathname = usePathname();
   const menu = adhesion ? MENU : MENU.filter((m) => m.href !== "/compte/adhesion");
+  /* Sur téléphone et tablette le menu est replié : la page demandée passe avant les 15 entrées. */
+  const [ouvert, setOuvert] = useState(false);
+  const estActif = (href: string) => (href === "/compte" ? pathname === "/compte" : pathname.startsWith(href));
+  const courant = menu.find((m) => estActif(m.href));
   return (
     <aside className="h-fit border border-line lg:sticky lg:top-22">
       <div className="flex items-center gap-3 border-b border-line bg-paper-2 p-4">
@@ -52,17 +58,32 @@ export function CompteSidebar({ name, meta, adhesion = false, adherent = false }
         <div className="min-w-0">
           <p className="truncate font-bold leading-tight">{name}</p>
           {meta && <p className="text-xs text-muted">{meta}</p>}
-          {adherent && <p className="mt-0.5 inline-block rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Membre HCBE</p>}
+          {adherent && <p className="mt-0.5 inline-block rounded bg-primary px-1.5 py-0.5 text-xs font-bold text-white">Membre HCBE</p>}
         </div>
       </div>
-      <nav className="p-2 text-sm">
+      <button
+        type="button"
+        aria-expanded={ouvert}
+        aria-controls="menu-compte"
+        onClick={() => setOuvert((o) => !o)}
+        className="flex min-h-12 w-full items-center gap-2.5 px-5 font-bold text-primary lg:hidden"
+      >
+        {courant?.label ?? "Mon espace"}
+        <span className="ml-auto flex items-center gap-1 text-sm">
+          {ouvert ? "Fermer" : "Changer de page"}
+          <ChevronDown aria-hidden className={`h-4 w-4 ${ouvert ? "rotate-180" : ""}`} strokeWidth={2.5} />
+        </span>
+      </button>
+      <nav id="menu-compte" aria-label="Mon espace" className={`p-2 text-[0.95rem] lg:block ${ouvert ? "border-t border-line lg:border-t-0" : "hidden"}`}>
         {menu.map((m) => {
-          const active = m.href === "/compte" ? pathname === "/compte" : pathname.startsWith(m.href);
+          const active = estActif(m.href);
           return (
             <Link
               key={m.href}
               href={m.href}
-              className={`mb-0.5 flex items-center gap-2.5 whitespace-nowrap rounded px-3 py-2 font-semibold ${
+              onClick={() => setOuvert(false)}
+              aria-current={active ? "page" : undefined}
+              className={`mb-0.5 flex items-center gap-2.5 whitespace-nowrap rounded px-3 py-2.5 font-semibold lg:py-2 ${
                 active ? "bg-primary text-white" : "text-ink-2 hover:bg-primary-faint hover:text-primary"
               }`}
             >

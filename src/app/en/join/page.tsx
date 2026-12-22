@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import { SiteHeader, SiteFooter, PageBanner, LangSwitch } from "@/components/site/chrome";
 import { InscriptionForm } from "@/app/inscription/form";
@@ -27,11 +28,11 @@ export default function JoinPage() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
           <InscriptionForm turnstileSiteKey={turnstileSiteKey} lang="en" />
           <aside className="space-y-6">
-            <div className="border-2 border-primary bg-primary-faint p-5">
-              <h3 className="section-title text-sm">Free, <em>really</em></h3>
+            <div className="bg-primary-faint p-6">
+              <h3 className="section-title text-xl">Free, <em>really</em></h3>
               <ul className="mt-3 space-y-2 text-sm">
                 {["A profile in the worldwide directory", "Publish your own content", "Email alerts on your keywords", "CV visible to recruiters if you wish", "Partner deals reserved for members"].map((b) => (
-                  <li key={b} className="flex gap-2"><span aria-hidden className="font-bold text-primary">✓</span>{b}</li>
+                  <li key={b} className="flex gap-2"><Check aria-hidden className="mt-0.5 h-4.5 w-4.5 shrink-0 text-primary" strokeWidth={3} />{b}</li>
                 ))}
               </ul>
             </div>

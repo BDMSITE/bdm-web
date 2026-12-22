@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Pagination, pageHref, pageParam } from "@/components/site/pagination";
 import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
-import { SiteHeader, SiteFooter, AdSlot, AlertsBox } from "@/components/site/chrome";
+import { SiteHeader, SiteFooter, AdSlot, AlertsBox, PageBanner } from "@/components/site/chrome";
 import { Avatar } from "@/components/site/avatar";
 import { db } from "@/lib/db";
 import { profileHref } from "@/lib/routes";
@@ -68,17 +68,11 @@ export default async function MembresPage({ searchParams }: Props) {
     <>
       <SiteHeader />
 
-      <div className="wax-bg bg-primary-darker py-8 text-white">
-        <div className="mx-auto max-w-6xl px-4">
-          <h1 className="section-title text-2xl md:text-3xl">
-            Tous les <em className="!text-accent">membres</em>
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-white/80">
-            La diaspora béninoise et les Béninois du pays, par ville et par secteur. Inscrivez-vous
-            gratuitement pour apparaître dans l&apos;annuaire et publier.
-          </p>
-        </div>
-      </div>
+      <PageBanner
+        pre="Tous les"
+        em="membres"
+        desc="La diaspora béninoise et les Béninois du pays, par ville et par secteur. Inscrivez-vous gratuitement pour apparaître dans l'annuaire et publier."
+      />
 
       <form action="/communaute/membres" className="border-b border-line bg-paper-2">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
@@ -88,27 +82,27 @@ export default async function MembresPage({ searchParams }: Props) {
             aria-label="Rechercher un membre"
             defaultValue={q}
             placeholder="Nom, profession, ville…"
-            className="w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none sm:w-64"
+            className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none sm:w-64"
           />
-          <select name="pays" defaultValue={pays} aria-label="Pays" className="rounded border border-line bg-paper px-3 py-2 text-sm">
+          <select name="pays" defaultValue={pays} aria-label="Pays" className="rounded border border-line bg-paper px-3.5 py-2.5 text-base">
             <option value="">Tous les pays</option>
             {pays_.map((p) => (
               <option key={p.country!} value={p.country!}>{p.country}</option>
             ))}
           </select>
-          <select name="secteur" defaultValue={secteur} aria-label="Secteur" className="rounded border border-line bg-paper px-3 py-2 text-sm">
+          <select name="secteur" defaultValue={secteur} aria-label="Secteur" className="rounded border border-line bg-paper px-3.5 py-2.5 text-base">
             <option value="">Tous les secteurs</option>
             {secteurs.map((s) => (
               <option key={s.slug} value={s.slug}>{s.name}</option>
             ))}
           </select>
-          <button className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+          <button className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
             Rechercher
           </button>
-          <Link href="/communaute/anciens" className="ml-auto whitespace-nowrap text-sm font-bold uppercase text-primary hover:underline">
+          <Link href="/communaute/anciens" className="ml-auto whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
             Anciens élèves &amp; promotions
           </Link>
-          <Link href="/#carte" className="whitespace-nowrap text-sm font-bold uppercase text-primary hover:underline">
+          <Link href="/#carte" className="whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
             Voir sur la carte
           </Link>
         </div>
@@ -117,22 +111,22 @@ export default async function MembresPage({ searchParams }: Props) {
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div>
-            <div className="mb-5 flex flex-wrap items-center gap-1">
+            <p className="mb-3 text-ink-2">
+              <strong className="text-ink">{total.toLocaleString("fr-FR")}</strong> membre{total > 1 ? "s" : ""}
+            </p>
+            <div className="mb-5 flex flex-wrap items-center gap-0.5">
               {ALPHA.map((l) => (
                 <Link
                   key={l}
                   href={qs({ lettre: lettre === l ? "" : l })}
                   aria-current={lettre === l ? "true" : undefined}
-                  className={`flex h-7 w-7 items-center justify-center rounded text-xs font-bold ${
+                  className={`flex h-10 w-10 items-center justify-center rounded text-base font-bold sm:w-[1.75rem] ${
                     lettre === l ? "bg-primary text-white" : "text-ink-2 hover:bg-primary hover:text-white"
                   }`}
                 >
                   {l}
                 </Link>
               ))}
-              <span className="ml-auto text-sm text-muted">
-                <strong className="text-ink">{total.toLocaleString("fr-FR")}</strong> membre{total > 1 ? "s" : ""}
-              </span>
             </div>
 
             {membres.length === 0 && (
@@ -147,7 +141,7 @@ export default async function MembresPage({ searchParams }: Props) {
                 const sectors = m.keywords.filter((k) => k.keyword.family === "SECTOR").map((k) => k.keyword.name);
                 const afro = m.keywords.some((k) => k.keyword.slug === "afrodescendants");
                 return (
-                  <article key={m.id} className="border border-line p-4 hover:border-primary hover:bg-primary-faint">
+                  <article key={m.id} className="bg-paper-2 p-5 transition-colors hover:bg-primary-faint">
                     <div className="flex items-center gap-3">
                       <Avatar name={m.displayName} photo={m.photo} />
                       <div className="min-w-0">
@@ -160,19 +154,19 @@ export default async function MembresPage({ searchParams }: Props) {
                     </div>
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {sectors.map((s) => (
-                        <span key={s} className="rounded-full border border-line bg-paper-2 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-wide text-ink-2">{s}</span>
+                        <span key={s} className="rounded-full border border-line bg-paper-2 px-2 py-0.5 text-[0.8rem] font-semibold text-ink-2">{s}</span>
                       ))}
                       {adherents.has(m.userId) && (
-                        <span className="rounded-full bg-primary-dark px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-wide text-white">Membre HCBE</span>
+                        <span className="rounded-full bg-primary-dark px-2 py-0.5 text-[0.8rem] font-semibold text-white">Membre HCBE</span>
                       )}
                       {m.cvPublished && (
-                        <span className="rounded-full bg-accent px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-wide text-ink">CV publié</span>
+                        <span className="rounded-full bg-accent px-2 py-0.5 text-[0.8rem] font-semibold text-ink">CV publié</span>
                       )}
                       {afro && (
-                        <span className="rounded-full border border-primary bg-primary-faint px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-wide text-primary-dark">Afrodescendant·e</span>
+                        <span className="rounded-full border border-primary bg-primary-faint px-2 py-0.5 text-[0.8rem] font-semibold text-primary-dark">Afrodescendant·e</span>
                       )}
                       {m._count.recommendations > 0 && (
-                        <span className="rounded-full bg-primary px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-wide text-white">{m._count.recommendations} recommandation{m._count.recommendations > 1 ? "s" : ""}</span>
+                        <span className="rounded-full bg-primary px-2 py-0.5 text-[0.8rem] font-semibold text-white">{m._count.recommendations} recommandation{m._count.recommendations > 1 ? "s" : ""}</span>
                       )}
                     </div>
                     {m.publishedCount > 0 && (
@@ -189,10 +183,10 @@ export default async function MembresPage({ searchParams }: Props) {
           </div>
 
           <aside className="space-y-8">
-            <div className="border-2 border-primary bg-primary-faint p-4 text-center">
+            <div className="bg-primary-faint p-6 text-center">
               <p className="font-display text-lg font-bold">Rejoindre la communauté</p>
               <p className="mt-1 text-sm text-ink-2">Inscrivez-vous et publiez directement vos articles, offres et événements.</p>
-              <Link href="/inscription" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+              <Link href="/inscription" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Je m&apos;inscris
               </Link>
             </div>

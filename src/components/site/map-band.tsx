@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, Search } from "lucide-react";
+import { ChevronUp, Map as MapIcon, Search } from "lucide-react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { MapData, MapPoint } from "@/lib/content";
@@ -107,14 +107,14 @@ export function MapBand({ fixe = false, data, membres, pays }: { fixe?: boolean;
   return (
     <section id={fixe ? undefined : "carte"} aria-label="Carte de la diaspora">
       {!open && (
-        <div className="flex justify-center">
+        <div className="relative">
           <button
             onClick={() => setOpen(true)}
             aria-expanded={false}
-            className="flex items-center gap-2 rounded-b-lg border border-t-0 border-line bg-paper px-5 py-2.5 text-[0.75rem] font-extrabold uppercase tracking-[0.12em] text-primary shadow-md hover:text-primary-dark"
+            className="absolute bottom-0 right-2 flex h-11 items-center gap-2 px-3 text-sm font-bold text-primary hover:text-primary-dark sm:right-4"
           >
-            <ChevronDown aria-hidden className="h-4 w-4" strokeWidth={2.5} />
-            Déplier la carte
+            <MapIcon aria-hidden className="h-4 w-4" />
+            Ouvrir la carte
           </button>
         </div>
       )}
@@ -152,7 +152,7 @@ export function MapBand({ fixe = false, data, membres, pays }: { fixe?: boolean;
             <button
               onClick={() => setOpen(false)}
               aria-expanded
-              className="flex items-center gap-2 whitespace-nowrap rounded-b-lg border border-t-0 border-line bg-paper px-5 py-2.5 text-[0.75rem] font-extrabold uppercase tracking-[0.12em] text-primary shadow-md hover:text-primary-dark"
+              className="flex h-11 items-center gap-2 whitespace-nowrap px-5 text-sm font-bold text-primary hover:text-primary-dark"
             >
               <ChevronUp aria-hidden className="h-4 w-4" strokeWidth={2.5} />
               Replier la carte

@@ -11,7 +11,7 @@ export function RecommendationsBlock({ items, profileId, contentId, retour, mine
   const n = items.length;
   return (
     <section id="recommandations" className="border border-line p-5">
-      <h2 className="section-title text-lg">
+      <h2 className="section-title text-2xl">
         {n === 0 ? "Recommandations" : <>{n} <em>recommandation{n > 1 ? "s" : ""}</em></>}
       </h2>
       {n === 0 ? (

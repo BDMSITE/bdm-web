@@ -9,7 +9,7 @@ export function SectionList({ items, compact = false }: { items: SectionItem[]; 
     <ul className={compact ? "space-y-3" : "grid gap-4 sm:grid-cols-2"}>
       {items.map((s) => (
         <li key={s.id} className="border border-line p-4 text-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-primary">{[s.city, s.country].filter(Boolean).join(" · ")}</p>
+          <p className="text-sm font-semibold text-primary">{[s.city, s.country].filter(Boolean).join(" · ")}</p>
           <p className="mt-1 font-bold">{s.name}</p>
           {s.description && <p className="mt-1 text-ink-2">{s.description}</p>}
           <p className="mt-2 flex flex-wrap gap-3">

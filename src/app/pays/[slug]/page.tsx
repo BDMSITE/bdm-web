@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteHeader, SiteFooter, AdSlot, AlertsBox, PageBanner, SectionTitle } from "@/components/site/chrome";
-import { ContentList } from "@/components/site/content";
+import { EmptyState, ContentList } from "@/components/site/content";
 import { Avatar } from "@/components/site/avatar";
 import { db } from "@/lib/db";
 import { listContents, listProfiles, publicProfileWhere } from "@/lib/content";
@@ -56,11 +56,11 @@ export default async function PaysPage({ params }: Props) {
   ]);
   const q = encodeURIComponent(pays);
   const sections: { pre: string; em: string; href: string; items: typeof agenda.items; total: number; vide: string }[] = [
-    { pre: "Événements", em: "à venir", href: `/agenda?pays=${q}`, items: agenda.items, total: agenda.total, vide: "Aucun événement annoncé pour l'instant dans ce pays." },
-    { pre: "Offres d'emploi", em: "et stages", href: `/emploi?pays=${q}`, items: offres.items, total: offres.total, vide: "Aucune offre publiée pour l'instant dans ce pays." },
-    { pre: "Bonnes", em: "adresses", href: `/adresses?pays=${q}`, items: adresses.items, total: adresses.total, vide: "Aucune adresse recommandée pour l'instant dans ce pays." },
-    { pre: "Bons", em: "plans", href: `/bons-plans?pays=${q}`, items: bonsPlans.items, total: bonsPlans.total, vide: "Aucun bon plan pour l'instant dans ce pays." },
-    { pre: "Annonces et", em: "mises en relation", href: `/annonces?pays=${q}`, items: annonces.items, total: annonces.total, vide: "Aucune annonce pour l'instant dans ce pays." },
+    { pre: "Événements", em: "à venir", href: `/agenda?pays=${q}`, items: agenda.items, total: agenda.total, vide: "les événements" },
+    { pre: "Offres d'emploi", em: "et stages", href: `/emploi?pays=${q}`, items: offres.items, total: offres.total, vide: "les offres d'emploi" },
+    { pre: "Bonnes", em: "adresses", href: `/adresses?pays=${q}`, items: adresses.items, total: adresses.total, vide: "les bonnes adresses" },
+    { pre: "Bons", em: "plans", href: `/bons-plans?pays=${q}`, items: bonsPlans.items, total: bonsPlans.total, vide: "les bons plans" },
+    { pre: "Annonces et", em: "mises en relation", href: `/annonces?pays=${q}`, items: annonces.items, total: annonces.total, vide: "les annonces" },
   ];
 
   return (
@@ -71,8 +71,8 @@ export default async function PaysPage({ params }: Props) {
         em={enPays(pays)}
         desc={`${membres.total} membre${membres.total > 1 ? "s" : ""} inscrit${membres.total > 1 ? "s" : ""}${villes.length ? ` · ${villes.map((v) => v.city).join(", ")}` : ""}. Tout ce que la communauté publie dans ce pays, et les contacts utiles.`}
       >
-        <Link href={`/communaute/membres?pays=${q}`} className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">Tous les membres</Link>
-        <Link href="/#carte" className="whitespace-nowrap rounded border border-white/40 px-4 py-2 text-sm font-bold text-white hover:bg-white/10">Voir sur la carte</Link>
+        <Link href={`/communaute/membres?pays=${q}`} className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">Tous les membres</Link>
+        <Link href="/#carte" className="whitespace-nowrap rounded border-2 border-white/70 px-5 py-2.5 text-[0.95rem] font-bold text-white hover:bg-white/10">Voir sur la carte</Link>
       </PageBanner>
 
       <main className="mx-auto max-w-6xl px-4 py-8">
@@ -81,11 +81,11 @@ export default async function PaysPage({ params }: Props) {
             <section>
               <SectionTitle pre="Membres" em={`(${membres.total})`} href={membres.total > 0 ? `/communaute/membres?pays=${q}` : undefined} />
               {membres.items.length === 0 ? (
-                <p className="border border-dashed border-line bg-paper-2 p-6 text-center text-sm text-ink-2">Aucun membre visible dans l&apos;annuaire pour ce pays.</p>
+                <p className="bg-paper-2 p-6 text-center text-sm text-ink-2">Aucun membre visible dans l&apos;annuaire pour ce pays.</p>
               ) : (
                 <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {membres.items.map((m) => (
-                    <li key={m.id} className="flex items-center gap-3 border border-line p-3 hover:border-primary hover:bg-primary-faint">
+                    <li key={m.id} className="flex items-center gap-3 bg-paper-2 p-4 transition-colors hover:bg-primary-faint">
                       <Avatar name={m.displayName} photo={m.photo} />
                       <div className="min-w-0">
                         <Link href={profileHref(m.slug)} className="font-bold leading-tight hover:text-primary">{m.displayName}</Link>
@@ -97,17 +97,26 @@ export default async function PaysPage({ params }: Props) {
               )}
             </section>
 
-            {sections.map((s) => (
+            {sections.filter((s) => s.items.length > 0).map((s) => (
               <section key={s.em}>
-                <SectionTitle pre={s.pre} em={s.em} href={s.total > 0 ? s.href : undefined} />
-                <ContentList items={s.items} cols={2} empty={{ title: s.vide, text: "Membre dans ce pays ? Publiez : la communauté locale vous lira en premier.", href: "/publier", cta: "Publier" }} />
+                <SectionTitle pre={s.pre} em={s.em} href={s.href} />
+                <ContentList items={s.items} cols={2} empty={{ title: "", text: "" }} />
               </section>
             ))}
+
+            {sections.some((s) => s.items.length === 0) && (
+              <EmptyState
+                title="Vous vivez dans ce pays ? Publiez"
+                text={`Encore rien ici pour : ${sections.filter((s) => s.items.length === 0).map((s) => s.vide).join(", ")}. La communauté locale vous lira en premier.`}
+                href="/publier"
+                cta="Publier"
+              />
+            )}
           </div>
 
           <aside className="space-y-8">
-            <div className="border-2 border-primary p-4">
-              <h3 className="section-title text-sm">Le HCBE <em>dans ce pays</em></h3>
+            <div className="bg-primary-faint p-6">
+              <h3 className="section-title text-xl">Le HCBE <em>dans ce pays</em></h3>
               {sectionsHcbe.length > 0 ? (
                 <div className="mt-3"><SectionList items={sectionsHcbe} compact /></div>
               ) : (
@@ -115,19 +124,19 @@ export default async function PaysPage({ params }: Props) {
                   <p className="mt-2 text-sm text-ink-2">
                     Le Haut Conseil des Béninois de l&apos;Extérieur s&apos;appuie sur des sections locales. Pour joindre les responsables de {pays} ou proposer une section, écrivez-nous.
                   </p>
-                  <Link href="/contact?sujet=Question%20au%20HCBE" className="mt-3 inline-block w-full rounded bg-primary py-2 text-center text-sm font-bold text-white hover:bg-primary-dark">Contacter le HCBE</Link>
+                  <Link href="/contact?sujet=Question%20au%20HCBE" className="mt-3 inline-block w-full rounded bg-primary px-4 py-3 text-center text-[0.95rem] font-bold text-white hover:bg-primary-dark">Contacter le HCBE</Link>
                 </>
               )}
             </div>
-            <div className="border border-line bg-paper-2 p-4 text-sm">
-              <h3 className="section-title text-sm">Démarches <em>consulaires</em></h3>
+            <div className="bg-paper-2 p-6 text-sm">
+              <h3 className="section-title text-xl">Démarches <em>consulaires</em></h3>
               <p className="mt-2 text-ink-2">Passeport, état civil, carte consulaire : les démarches relèvent de l&apos;ambassade ou du consulat du Bénin compétent pour votre lieu de résidence.</p>
               {consulats.length > 0 ? (
                 <div className="mt-3"><ConsulateList items={consulats} compact /></div>
               ) : (
                 <p className="mt-2 text-xs text-muted">Les coordonnées officielles seront publiées ici dès validation par le HCBE.</p>
               )}
-              <Link href="/pratique/demarches" className="mt-3 inline-block text-sm font-bold uppercase text-primary hover:underline">Guides de démarches →</Link>
+              <Link href="/pratique/demarches" className="mt-3 inline-block text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Guides de démarches</Link>
             </div>
             <AlertsBox keywords={[pays]} />
             <AdSlot slot="SIDE" section="communaute" />

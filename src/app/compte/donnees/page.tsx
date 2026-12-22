@@ -50,7 +50,7 @@ export default async function DonneesPage() {
         <a
           href="/api/compte/export"
           download
-          className="whitespace-nowrap rounded border-2 border-primary px-4 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white"
+          className="whitespace-nowrap rounded border-2 border-primary px-5 py-2.5 text-[0.95rem] font-bold text-primary hover:bg-primary hover:text-white"
         >
           <Download aria-hidden className="mr-1.5 inline h-4 w-4" /> Télécharger mes données
         </a>

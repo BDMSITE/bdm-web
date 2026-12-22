@@ -38,12 +38,12 @@ export default async function PaysIndexPage() {
           <section>
             <SectionTitle pre={`${totalMembres} membres dans`} em={`${liste.length} pays`} />
             {liste.length === 0 ? (
-              <p className="border border-dashed border-line bg-paper-2 p-6 text-center text-sm text-ink-2">Aucun pays renseigné pour l&apos;instant.</p>
+              <p className="bg-paper-2 p-6 text-center text-sm text-ink-2">Aucun pays renseigné pour l&apos;instant.</p>
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {liste.map((p) => (
                   <li key={p.slug}>
-                    <Link href={`/pays/${p.slug}`} className="flex items-center justify-between gap-3 border border-line p-4 hover:border-primary hover:bg-primary-faint">
+                    <Link href={`/pays/${p.slug}`} className="flex items-center justify-between gap-3 bg-paper-2 p-5 transition-colors hover:bg-primary-faint">
                       <span className="font-display text-lg font-extrabold leading-tight">{p.nom}</span>
                       <span className="shrink-0 text-right text-xs text-ink-2">
                         <span className="block font-bold text-primary-dark">{p.membres} membre{p.membres > 1 ? "s" : ""}</span>
@@ -56,10 +56,10 @@ export default async function PaysIndexPage() {
             )}
           </section>
           <aside className="space-y-8">
-            <div className="border-2 border-primary p-4">
-              <h3 className="section-title text-sm">Votre pays <em>manque ?</em></h3>
+            <div className="bg-primary-faint p-6">
+              <h3 className="section-title text-xl">Votre pays <em>manque ?</em></h3>
               <p className="mt-2 text-sm text-ink-2">Il apparaît dès qu&apos;un membre y renseigne sa résidence. Inscrivez-vous et indiquez votre pays et votre ville.</p>
-              <Link href="/inscription" className="mt-3 inline-block w-full rounded bg-primary py-2 text-center text-sm font-bold text-white hover:bg-primary-dark">Je m&apos;inscris</Link>
+              <Link href="/inscription" className="mt-3 inline-block w-full rounded bg-primary px-4 py-3 text-center text-[0.95rem] font-bold text-white hover:bg-primary-dark">Je m&apos;inscris</Link>
             </div>
             <AdSlot slot="SIDE" section="communaute" />
           </aside>

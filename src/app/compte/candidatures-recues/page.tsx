@@ -48,12 +48,12 @@ export default async function CandidaturesRecuesPage() {
                     </p>
                   </div>
                   {a.cvUrl && (
-                    <a href={a.cvUrl} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap rounded border-2 border-primary px-3 py-1.5 text-xs font-bold uppercase text-primary hover:bg-primary hover:text-white">
+                    <a href={a.cvUrl} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap rounded border-2 border-primary px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-white">
                       Voir le CV
                     </a>
                   )}
                 </div>
-                {a.message && <p className="mt-3 whitespace-pre-line border-l-4 border-line pl-3 text-sm">{a.message}</p>}
+                {a.message && <p className="mt-3 whitespace-pre-line bg-paper-2 p-4">{a.message}</p>}
                 <div className="mt-3"><StatusForm applicationId={a.id} status={a.status} /></div>
                 {p && (
                   <details className="mt-3">

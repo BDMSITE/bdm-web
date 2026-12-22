@@ -19,7 +19,6 @@ const CONFIG: SectionConfig = {
     title: "Aucune offre pour l'instant",
     text: "Les offres d'emploi et de stage apparaîtront ici dès qu'un recruteur en publiera une."
   },
-  cols: 2
 };
 
 export default function Page({ searchParams }: { searchParams: SectionSearch }) {

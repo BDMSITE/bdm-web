@@ -48,12 +48,12 @@ export default async function AnciensPage({ searchParams }: Props) {
       <>
         <SiteHeader />
         <PageBanner pre="Anciens élèves &" em="promotions" desc="La même école, la même université, la même promo : l'entraide professionnelle de la diaspora commence souvent là. Renseignez votre formation dans votre profil pour apparaître ici.">
-          <Link href="/compte/profil#formation" className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">Ajouter ma formation</Link>
+          <Link href="/compte/profil#formation" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">Ajouter ma formation</Link>
         </PageBanner>
         <form action="/communaute/anciens" className="border-b border-line bg-paper-2">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
-            <input type="search" name="q" aria-label="Rechercher une école" defaultValue={q} placeholder="Nom d'une école, d'une université…" className="w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none sm:w-80" />
-            <button className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Rechercher</button>
+            <input type="search" name="q" aria-label="Rechercher une école" defaultValue={q} placeholder="Nom d'une école, d'une université…" className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none sm:w-80" />
+            <button className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Rechercher</button>
             <span className="ml-auto text-sm text-muted"><strong className="text-ink">{ecoles.length}</strong> école{ecoles.length > 1 ? "s" : ""} · <strong className="text-ink">{membresAvecFormation}</strong> membre{membresAvecFormation > 1 ? "s" : ""}</span>
           </div>
         </form>
@@ -61,17 +61,17 @@ export default async function AnciensPage({ searchParams }: Props) {
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div>
               {ecoles.length === 0 ? (
-                <div className="border border-dashed border-line bg-paper-2 p-8 text-center">
+                <div className="bg-paper-2 p-8 text-center">
                   <GraduationCap aria-hidden className="mx-auto h-8 w-8 text-primary" />
                   <p className="mt-2 font-display text-lg font-bold">{q ? "Aucune école ne correspond" : "Aucune formation renseignée pour l'instant"}</p>
                   <p className="mx-auto mt-2 max-w-md text-sm text-ink-2">Les écoles apparaissent dès qu&apos;un membre les indique dans son profil. Soyez le premier de votre promo.</p>
-                  <Link href="/compte/profil#formation" className="mt-4 inline-block rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">Renseigner ma formation</Link>
+                  <Link href="/compte/profil#formation" className="mt-4 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Renseigner ma formation</Link>
                 </div>
               ) : (
                 <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {ecoles.map((e) => (
                     <li key={e.slug}>
-                      <Link href={`/communaute/anciens?ecole=${encodeURIComponent(e.slug)}`} className="flex h-full items-center gap-3 border border-line p-4 hover:border-primary hover:bg-primary-faint">
+                      <Link href={`/communaute/anciens?ecole=${encodeURIComponent(e.slug)}`} className="flex h-full items-center gap-3 bg-paper-2 p-5 transition-colors hover:bg-primary-faint">
                         <GraduationCap aria-hidden className="h-6 w-6 shrink-0 text-primary" strokeWidth={2.2} />
                         <span className="min-w-0">
                           <span className="block truncate font-bold">{e.name}</span>
@@ -84,7 +84,7 @@ export default async function AnciensPage({ searchParams }: Props) {
               )}
             </div>
             <aside className="space-y-8">
-              <div className="border-2 border-primary bg-primary-faint p-4 text-sm">
+              <div className="bg-primary-faint p-6 text-sm">
                 <p className="font-display text-lg font-bold">Comment ça marche</p>
                 <p className="mt-1 text-ink-2">Dans <Link href="/compte/profil#formation" className="font-bold text-primary hover:underline">Mon profil public → Formation</Link>, indiquez vos écoles et votre année de sortie. Vous apparaissez aussitôt parmi les anciens, et les membres de votre promo peuvent vous écrire par le formulaire relais.</p>
               </div>
@@ -113,16 +113,16 @@ export default async function AnciensPage({ searchParams }: Props) {
     <>
       <SiteHeader />
       <PageBanner pre="Anciens de" em={titre} desc={promo ? `Promotion ${promo}.` : "Les membres qui ont fréquenté cet établissement, toutes promotions."}>
-        <Link href="/communaute/anciens" className="whitespace-nowrap rounded border-2 border-white px-4 py-2 text-sm font-bold text-white hover:bg-white hover:text-primary-darker">← Toutes les écoles</Link>
+        <Link href="/communaute/anciens" className="whitespace-nowrap rounded border-2 border-white px-4 py-2 text-sm font-bold text-white hover:bg-white hover:text-primary-darker">Toutes les écoles</Link>
       </PageBanner>
       <form action="/communaute/anciens" className="border-b border-line bg-paper-2">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
           <input type="hidden" name="ecole" value={ecole} />
-          <select name="promo" defaultValue={promo ? String(promo) : ""} aria-label="Promotion" className="rounded border border-line bg-paper px-3 py-2 text-sm">
+          <select name="promo" defaultValue={promo ? String(promo) : ""} aria-label="Promotion" className="rounded border border-line bg-paper px-3.5 py-2.5 text-base">
             <option value="">Toutes les promotions</option>
             {promos.map((p) => <option key={p.endYear!} value={p.endYear!}>Promo {p.endYear}</option>)}
           </select>
-          <button className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Filtrer</button>
+          <button className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Filtrer</button>
           <span className="ml-auto text-sm text-muted"><strong className="text-ink">{total}</strong> ancien{total > 1 ? "s" : ""}</span>
         </div>
       </form>
@@ -134,7 +134,7 @@ export default async function AnciensPage({ searchParams }: Props) {
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {membres.map((m) => (
-                  <article key={m.id} className="border border-line p-4 hover:border-primary hover:bg-primary-faint">
+                  <article key={m.id} className="bg-paper-2 p-5 transition-colors hover:bg-primary-faint">
                     <div className="flex items-center gap-3">
                       <Avatar name={m.displayName} photo={m.photo} />
                       <div className="min-w-0">
@@ -155,10 +155,10 @@ export default async function AnciensPage({ searchParams }: Props) {
             <Pagination page={page} total={total} perPage={PAGE} href={pageHref("/communaute/anciens", { ecole, promo: promo ? String(promo) : undefined })} />
           </div>
           <aside className="space-y-8">
-            <div className="border-2 border-primary bg-primary-faint p-4 text-center text-sm">
+            <div className="bg-primary-faint p-6 text-center text-sm">
               <p className="font-display text-lg font-bold">Vous aussi, ancien de {titre} ?</p>
               <p className="mt-1 text-ink-2">Ajoutez cette école à votre profil pour rejoindre la liste.</p>
-              <Link href="/compte/profil#formation" className="mt-3 inline-block rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">Ma formation</Link>
+              <Link href="/compte/profil#formation" className="mt-3 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Ma formation</Link>
             </div>
             <AdSlot slot="SIDE" section="communaute" />
           </aside>

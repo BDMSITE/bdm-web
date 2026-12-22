@@ -42,7 +42,7 @@ export default async function DemarchesPage() {
         em="démarches"
         desc="Les démarches des Béninois de l'extérieur, expliquées pas à pas : ce qu'il faut, où aller, combien de temps. Rédigés et mis à jour par le HCBE, avec une alerte à chaque mise à jour."
       >
-        <Link href="/compte/alertes" className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">
+        <Link href="/compte/alertes" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">
           Être alerté des mises à jour
         </Link>
       </PageBanner>
@@ -60,7 +60,7 @@ export default async function DemarchesPage() {
               <SectionTitle pre="Les" em="thèmes" />
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {THEMES.map((th) => (
-                  <article key={th.t} className="border border-line p-4">
+                  <article key={th.t} className="bg-paper-2 p-6">
                     <th.icon aria-hidden className="h-7 w-7 text-primary" strokeWidth={2.2} />
                     <h3 className="mt-2 font-bold">{th.t}</h3>
                     <p className="mt-1 text-sm text-ink-2">{th.d}</p>
@@ -86,10 +86,10 @@ export default async function DemarchesPage() {
           </div>
 
           <aside className="space-y-8">
-            <div className="border-2 border-primary p-4 text-sm">
-              <h3 className="section-title text-sm">Démarches <em>officielles</em></h3>
+            <div className="bg-primary-faint p-6 text-sm">
+              <h3 className="section-title text-xl">Démarches <em>officielles</em></h3>
               <p className="mt-2 text-ink-2">Les guides expliquent et orientent ; les actes eux-mêmes se font auprès de l&apos;ambassade ou du consulat du Bénin de votre pays de résidence.</p>
-              <Link href="/pays" className="mt-3 inline-block text-sm font-bold uppercase text-primary hover:underline">Votre pays →</Link>
+              <Link href="/pays" className="mt-3 inline-block text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Votre pays</Link>
             </div>
             <OfflineGuidesList />
             <AlertsBox keywords={["Démarches"]} />

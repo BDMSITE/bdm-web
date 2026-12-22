@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import { SiteHeader, SiteFooter, PageBanner, LangSwitch } from "@/components/site/chrome";
 import { InscriptionForm } from "./form";
@@ -27,11 +28,11 @@ export default function InscriptionPage() {
           <InscriptionForm turnstileSiteKey={turnstileSiteKey} />
 
           <aside className="space-y-6">
-            <div className="border-2 border-primary bg-primary-faint p-5">
-              <h3 className="section-title text-sm">Gratuit, <em>vraiment</em></h3>
+            <div className="bg-primary-faint p-6">
+              <h3 className="section-title text-xl">Gratuit, <em>vraiment</em></h3>
               <ul className="mt-3 space-y-2 text-sm">
                 {["Profil dans l'annuaire mondial", "Publication directe de vos contenus", "Alertes e-mail sur vos mots-clés", "CV visible des recruteurs si vous voulez", "Bons plans partenaires réservés aux membres"].map((b) => (
-                  <li key={b} className="flex gap-2"><span aria-hidden className="font-bold text-primary">✓</span>{b}</li>
+                  <li key={b} className="flex gap-2"><Check aria-hidden className="mt-0.5 h-4.5 w-4.5 shrink-0 text-primary" strokeWidth={3} />{b}</li>
                 ))}
               </ul>
             </div>

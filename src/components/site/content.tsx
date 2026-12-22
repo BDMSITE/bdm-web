@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import type { ContentFull } from "@/lib/content";
 import { CONTENT_LABEL, contentHref, keywordHref, profileHref } from "@/lib/routes";
 import { RelayForm, ApplyForm } from "@/components/site/relay-form";
@@ -7,6 +8,7 @@ import { ReportButton } from "@/components/site/report-button";
 import { ShareButtons } from "@/components/site/share-buttons";
 import { RsvpButton } from "@/components/site/rsvp-button";
 import { SITE_URL } from "@/lib/site-url";
+import { typo } from "@/lib/typo";
 import { fmtEventDate, fmtCotonou, googleCalendarUrl } from "@/lib/temps";
 import { FavoriteButton } from "@/components/site/favorite-button";
 import { HELP_KIND_LABEL, HELP_KIND_SHORT } from "@/lib/entraide";
@@ -24,11 +26,11 @@ export const fmtDate = (d: Date | null | undefined, opts: Intl.DateTimeFormatOpt
 
 export function EmptyState({ title, text, href, cta }: { title: string; text: string; href?: string; cta?: string }) {
   return (
-    <div className="border border-dashed border-line bg-paper-2 p-8 text-center">
-      <p className="font-display text-lg font-bold">{title}</p>
-      <p className="mx-auto mt-2 max-w-md text-sm text-ink-2">{text}</p>
+    <div className="bg-paper-2 px-6 py-10 sm:px-10">
+      <p className="text-balance font-display text-2xl font-extrabold leading-tight">{typo(title)}</p>
+      <p className="mt-3 max-w-xl text-pretty leading-relaxed text-ink-2">{text}</p>
       {href && cta && (
-        <Link href={href} className="mt-4 inline-block whitespace-nowrap rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+        <Link href={href} className="mt-6 inline-flex min-h-12 items-center rounded bg-primary px-6 font-bold text-white hover:bg-primary-dark">
           {cta}
         </Link>
       )}
@@ -49,42 +51,81 @@ export function contentMeta(item: ContentFull): string[] {
   return m;
 }
 
-export function ContentCard({ item, compact = false }: { item: ContentFull; compact?: boolean }) {
-  const href = contentHref(item.type, item.slug);
+/* Petite carte : « à voir aussi », accueil, pages qui mélangent les rubriques. */
+export function ContentCard({ item, compact = false, label = true }: { item: ContentFull; compact?: boolean; label?: boolean }) {
   return (
-    <article className={`card-soft flex flex-col border border-line bg-paper ${compact ? "p-4" : ""}`}>
+    <article className="group relative flex flex-col bg-paper-2 transition-colors hover:bg-primary-faint">
       {!compact && item.cover && (
-        <Link href={href} className="relative block aspect-[16/10] bg-paper-2">
+        <div className="relative aspect-[16/10] overflow-hidden bg-line">
           <Image src={item.cover} alt="" fill unoptimized sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
-        </Link>
+        </div>
       )}
-      <div className={compact ? "" : "p-4"}>
-        <span className="inline-block bg-accent px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-wider text-ink">
-          {CONTENT_LABEL[item.type]}
-        </span>
-        {item.help?.urgent && <span className="ml-1.5 inline-block bg-danger px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-wider text-white">Urgent</span>}
-        <h3 className="mt-2 font-display font-bold leading-snug">
-          <Link href={href} className="hover:text-primary">{item.title}</Link>
+      <div className="p-5">
+        <h3 className="text-balance font-display text-lg font-bold leading-snug group-hover:text-primary-dark">
+          <Link href={contentHref(item.type, item.slug)} className="after:absolute after:inset-0">{typo(item.title)}</Link>
         </h3>
-        {!compact && item.excerpt && <p className="mt-1.5 line-clamp-3 text-sm text-ink-2">{item.excerpt}</p>}
-        <p className="card-location mt-2">{contentMeta(item).join(" — ")}</p>
+        {!compact && item.excerpt && <p className="mt-2 line-clamp-3 leading-relaxed text-ink-2">{item.excerpt}</p>}
+        <p className="card-location mt-2.5">
+          {item.help?.urgent && <strong className="mr-2 text-danger">Urgent</strong>}
+          {[...(label ? [CONTENT_LABEL[item.type]] : []), ...contentMeta(item)].join(" · ")}
+        </p>
       </div>
     </article>
   );
 }
 
-export function ContentList({ items, empty, cols = 3 }: { items: ContentFull[]; empty: { title: string; text: string; href?: string; cta?: string }; cols?: 2 | 3 }) {
-  if (items.length === 0) return <EmptyState {...empty} />;
+/* Jour et mois d'un événement, dans son fuseau. */
+function DateBlock({ date, tz }: { date: Date; tz?: string | null }) {
+  const f = (o: Intl.DateTimeFormatOptions) => date.toLocaleDateString("fr-FR", { ...o, timeZone: tz ?? undefined });
   return (
-    <div className={`grid gap-5 ${cols === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-3"}`}>
-      {items.map((it) => <ContentCard key={it.id} item={it} />)}
-    </div>
+    <span aria-hidden className="flex w-16 shrink-0 flex-col items-center bg-accent py-2 leading-none text-ink">
+      <span className="font-display text-3xl font-extrabold">{f({ day: "numeric" })}</span>
+      <span className="mt-1 text-sm font-bold">{f({ month: "short" })}</span>
+    </span>
+  );
+}
+
+/* Ligne de liste : tout le bloc est cliquable, l'image n'apparaît que si elle existe. */
+function ContentRow({ item, label, serre }: { item: ContentFull; label: boolean; serre: boolean }) {
+  return (
+    <li className="group relative flex items-start gap-5 border-b border-line py-6">
+      {item.event && <DateBlock date={item.event.startsAt} tz={item.event.timezone} />}
+      <div className="min-w-0 flex-1">
+        <h3 className={`text-balance break-words font-display font-extrabold leading-snug group-hover:text-primary ${serre ? "text-lg" : "text-xl sm:text-2xl"}`}>
+          <Link href={contentHref(item.type, item.slug)} className="after:absolute after:inset-0">{typo(item.title)}</Link>
+        </h3>
+        {item.excerpt && <p className="mt-2 line-clamp-2 max-w-[65ch] leading-relaxed text-ink-2">{item.excerpt}</p>}
+        <p className="card-location mt-2.5">
+          {item.help?.urgent && <strong className="mr-2 text-danger">Urgent</strong>}
+          {[...(label ? [CONTENT_LABEL[item.type]] : []), ...contentMeta(item)].join(" · ")}
+        </p>
+      </div>
+      {item.cover ? (
+        <div className={`relative aspect-[4/3] shrink-0 overflow-hidden bg-line ${serre ? "w-24" : "w-28 sm:w-44"}`}>
+          <Image src={item.cover} alt="" fill unoptimized sizes="176px" className="object-cover" />
+        </div>
+      ) : (
+        <ArrowRight aria-hidden className="mt-1.5 hidden h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1 motion-reduce:transition-none sm:block" />
+      )}
+    </li>
+  );
+}
+
+export function ContentList({ items, empty, cols = 1 }: { items: ContentFull[]; empty: { title: string; text: string; href?: string; cta?: string }; cols?: 1 | 2 }) {
+  if (items.length === 0) return <EmptyState {...empty} />;
+  /* Le type n'est écrit que si la liste mélange plusieurs types. */
+  const label = new Set(items.map((i) => i.type)).size > 1;
+  const deux = cols === 2 && items.length > 1;
+  return (
+    <ul className={`border-t border-line ${deux ? "grid gap-x-12 md:grid-cols-2" : ""}`}>
+      {items.map((it) => <ContentRow key={it.id} item={it} label={label} serre={deux} />)}
+    </ul>
   );
 }
 
 function Body({ text }: { text: string }) {
   return (
-    <div className="mt-6 space-y-5 text-[1.05rem] leading-relaxed text-ink">
+    <div className="mt-8 max-w-[68ch] space-y-5 text-pretty text-lg leading-[1.75]">
       {text.split(/\n{2,}/).map((p, i) => (
         <p key={i} className="whitespace-pre-line">{p.replace(/\*\*/g, "")}</p>
       ))}
@@ -108,16 +149,18 @@ function Details({ item, codeReserve = false }: { item: ContentFull; codeReserve
   if (item.classified) rows.push(["Catégorie", item.classified.category], ["Prix", item.classified.price]);
   if (item.deal) rows.push(["Code", item.deal.promoCode ? (codeReserve ? "Réservé aux adhérents du HCBE" : item.deal.promoCode) : null], ["Conditions", item.deal.conditions], ["Valable jusqu'au", item.deal.validTo ? fmtDate(item.deal.validTo) : null]);
   if (item.help) rows.push(["Entraide", HELP_KIND_LABEL[item.help.kind]], ["Catégorie", item.help.category], ["Urgence", item.help.urgent ? "Demande urgente" : null]);
-  const lieu = [item.city, item.country].filter(Boolean).join(" · ");
+  /* Un simple lieu ne mérite pas un encadré : il est déjà écrit sous le titre. */
+  if (rows.length === 0) return null;
+  const lieu = [item.city, item.country].filter(Boolean).join(", ");
   if (lieu) rows.push(["Localisation", lieu]);
   const shown = rows.filter(([, v]) => v);
   if (shown.length === 0) return null;
   return (
-    <dl className="mt-6 grid gap-x-8 gap-y-3 border border-line bg-paper-2 p-4 text-sm sm:grid-cols-2">
+    <dl className="mt-8 grid gap-x-10 gap-y-5 bg-paper-2 p-6 sm:grid-cols-2">
       {shown.map(([k, v]) => (
         <div key={k}>
-          <dt className="text-xs font-bold uppercase tracking-wider text-muted">{k}</dt>
-          <dd className="mt-0.5">{v}</dd>
+          <dt className="text-sm font-semibold text-muted">{k}</dt>
+          <dd className="mt-0.5 text-lg font-bold leading-snug">{v}</dd>
         </div>
       ))}
     </dl>
@@ -137,45 +180,42 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
 
   return (
     <article className="min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span>
-          <span className="inline-block bg-accent px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-wider text-ink">{CONTENT_LABEL[item.type]}</span>
-          {item.help?.urgent && <span className="ml-1.5 inline-block bg-danger px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-wider text-white">Urgent</span>}
-        </span>
+      <div className="flex items-start gap-5">
+        {item.event && <DateBlock date={item.event.startsAt} tz={item.event.timezone} />}
+        <h1 className="min-w-0 text-balance break-words font-display text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">{typo(item.title)}</h1>
+      </div>
+      {item.excerpt && <p className="mt-5 max-w-[60ch] text-pretty text-xl leading-relaxed text-ink-2">{item.excerpt}</p>}
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-line py-3">
+        <p className="card-location">
+          {item.help?.urgent && <strong className="mr-2 text-danger">Urgent</strong>}
+          {CONTENT_LABEL[item.type]}
+          {owner && <> par <Link href={profileHref(owner.slug)} className="font-bold text-primary underline underline-offset-4">{owner.displayName}</Link></>}
+          {item.publishedAt && <>, publié le {fmtDate(item.publishedAt)}</>}
+          {(item.city || item.country) && <>, {[item.city, item.country].filter(Boolean).join(", ")}</>}
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           {isGuide && <SaveOfflineButton title={item.title} />}
           <ShareButtons url={`${SITE_URL}${contentHref(item.type, item.slug)}`} title={item.title} compact />
           {viewer && <FavoriteButton contentId={item.id} initial={viewer.favori} compact />}
         </div>
       </div>
-      <h1 className="font-display mt-3 text-3xl font-black leading-tight md:text-4xl">{item.title}</h1>
-      {item.excerpt && <p className="mt-3 text-lg leading-relaxed text-ink-2">{item.excerpt}</p>}
-
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-y border-line py-3 text-sm text-muted">
-        {owner && (
-          <span>
-            Par <Link href={profileHref(owner.slug)} className="font-bold text-ink hover:text-primary">{owner.displayName}</Link>
-          </span>
-        )}
-        {item.publishedAt && <span>Publié le {fmtDate(item.publishedAt)}</span>}
-        {(item.city || item.country) && <span className="card-location">{[item.city, item.country].filter(Boolean).join(" · ")}</span>}
-      </div>
 
       {item.cover && (
-        <figure className="relative mt-6 aspect-video overflow-hidden border border-line bg-paper-2">
+        <figure className="relative mt-8 aspect-video overflow-hidden bg-paper-2">
           <Image src={item.cover} alt="" fill unoptimized sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
         </figure>
       )}
 
       <Details item={item} codeReserve={codeReserve} />
       {codeReserve && item.deal?.promoCode && (
-        <p className="mt-3 border-l-4 border-accent bg-accent-light p-3 text-sm">
+        <p className="mt-3 bg-accent-light p-4">
           Le code de ce bon plan est réservé aux <strong>adhérents du HCBE</strong>.{" "}
           <Link href={viewer ? "/compte/adhesion" : "/connexion?callbackUrl=/compte/adhesion"} className="font-bold text-primary hover:underline">{viewer ? "Adhérer (20 €/an)" : "Se connecter puis adhérer"}</Link>
         </p>
       )}
       {item.event && item.event.startsAt > new Date() && (
-        <div className="mt-4 border border-line bg-paper-2 p-4">
+        <div className="mt-4 bg-paper-2 p-6">
           <RsvpButton contentId={item.id} retour={contentHref(item.type, item.slug)} going={Boolean(viewer?.going)} count={rsvpCount} connected={Boolean(viewer)} />
           {participants.length > 0 && (
             <p className="mt-3 text-xs text-ink-2">
@@ -186,40 +226,40 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
         </div>
       )}
       {item.event && (
-        <div className="mt-3 flex flex-wrap gap-2 text-xs">
-          <a href={`/agenda/${item.slug}/ical`} className="rounded border-2 border-primary px-3 py-1.5 font-bold uppercase text-primary hover:bg-primary hover:text-white">Ajouter à mon agenda (.ics)</a>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <a href={`/agenda/${item.slug}/ical`} className="inline-flex min-h-11 items-center rounded border-2 border-primary px-4 font-bold text-primary hover:bg-primary hover:text-white">Ajouter à mon agenda (.ics)</a>
           <a
             href={googleCalendarUrl({ title: item.title, description: item.excerpt ?? undefined, location: item.event.isOnline ? "En ligne" : [item.event.venue, item.city, item.country].filter(Boolean).join(", "), url: `${SITE_URL}${contentHref(item.type, item.slug)}`, startsAt: item.event.startsAt, endsAt: item.event.endsAt })}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded border border-line px-3 py-1.5 font-bold uppercase text-ink-2 hover:border-primary hover:text-primary"
+            className="inline-flex min-h-11 items-center rounded border-2 border-line px-4 font-bold text-ink-2 hover:border-primary hover:text-primary"
           >
             Google Agenda
           </a>
           {item.event.ticketUrl && (
-            <a href={item.event.ticketUrl} target="_blank" rel="noopener noreferrer" className="rounded bg-accent px-3 py-1.5 font-bold uppercase text-ink hover:bg-accent-dark">Billetterie</a>
+            <a href={item.event.ticketUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded bg-accent px-4 font-bold text-ink hover:bg-accent-dark">Billetterie</a>
           )}
         </div>
       )}
       {item.body && <Body text={item.body} />}
 
       {cta && (
-        <div className="mt-8 border-2 border-primary p-4">
-          <p className="font-display text-lg font-bold">{cta}</p>
+        <div className="mt-10 bg-primary-faint p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-extrabold">{cta}</h2>
           {!viewer ? (
             <>
-              <p className="mt-1 text-sm text-ink-2">Le contact passe par un formulaire relais : votre e-mail n&apos;est jamais affiché. Réservé aux membres connectés.</p>
-              <Link href={`/connexion?callbackUrl=${encodeURIComponent(contentHref(item.type, item.slug))}`} className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+              <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-2">Le contact passe par un formulaire relais : votre e-mail n&apos;est jamais affiché. Réservé aux membres connectés.</p>
+              <Link href={`/connexion?callbackUrl=${encodeURIComponent(contentHref(item.type, item.slug))}`} className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Se connecter pour continuer
               </Link>
             </>
           ) : !owner && isJob && item.job?.applyMode === "link" && item.job.applyTarget ? (
             <>
-              <p className="mt-1 text-sm text-ink-2">La candidature se fait sur le site du recruteur.</p>
-              <a href={item.job.applyTarget} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">Postuler sur le site du recruteur →</a>
+              <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-2">La candidature se fait sur le site du recruteur.</p>
+              <a href={item.job.applyTarget} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Postuler sur le site du recruteur</a>
             </>
           ) : !owner ? (
-            <p className="mt-1 text-sm text-ink-2">Ce contenu a été publié par la rédaction : utilisez le <Link href={`/contact?sujet=${encodeURIComponent(isJob ? "Recruteur" : "Question générale")}`} className="font-bold text-primary hover:underline">formulaire de contact</Link> en indiquant « {item.title} ».</p>
+            <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-2">Ce contenu a été publié par la rédaction : utilisez le <Link href={`/contact?sujet=${encodeURIComponent(isJob ? "Recruteur" : "Question générale")}`} className="font-bold text-primary hover:underline">formulaire de contact</Link> en indiquant « {item.title} ».</p>
           ) : isJob ? (
             <div className="mt-3"><ApplyForm contentId={item.id} cvUrl={viewer.cvUrl} /></div>
           ) : (
@@ -229,7 +269,7 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
       )}
 
       {item.type === "HELP_REQUEST" && item.help?.kind === "NEED" && (
-        <p className="mt-4 text-sm text-ink-2">
+        <p className="mt-5 max-w-[60ch] leading-relaxed text-ink-2">
           Vous habitez {item.city ?? "près d'ici"} ? <Link href="/compte/alertes#entraide" className="font-bold text-primary hover:underline">Devenez volontaire</Link> pour être prévenu·e par e-mail des prochains besoins d&apos;entraide dans votre ville.
         </p>
       )}
@@ -250,10 +290,10 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
 
       {item.keywords.length > 0 && (
         <div className="mt-8 border-t border-line pt-6">
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">Mots-clés</p>
+          <h2 className="mb-3 font-display text-lg font-bold">Sur le même sujet</h2>
           <div className="flex flex-wrap gap-2">
             {item.keywords.map((k) => (
-              <Link key={k.keywordId} href={keywordHref(k.keyword.slug)} className="whitespace-nowrap rounded-full bg-primary-light px-3 py-1 text-xs font-semibold text-primary-dark hover:bg-primary hover:text-white">
+              <Link key={k.keywordId} href={keywordHref(k.keyword.slug)} className="whitespace-nowrap rounded-full bg-primary-light px-3.5 py-1.5 text-sm font-semibold text-primary-dark hover:bg-primary hover:text-white">
                 {k.keyword.name}
               </Link>
             ))}
@@ -266,9 +306,9 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
       </div>
 
       {related.length > 0 && (
-        <section className="mt-10">
-          <h2 className="section-title mb-4 border-b-2 border-line pb-2 text-lg">À voir <em>aussi</em></h2>
-          <div className="grid gap-4 sm:grid-cols-3">
+        <section className="mt-14">
+          <h2 className="section-title mb-5 text-2xl">À voir <em>aussi</em></h2>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {related.map((r) => <ContentCard key={r.id} item={r} compact />)}
           </div>
         </section>

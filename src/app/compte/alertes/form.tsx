@@ -4,13 +4,13 @@ import { useActionState } from "react";
 import { Bell } from "lucide-react";
 import { createAlertAction, type ActionState } from "@/lib/actions/compte";
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
 export function AlerteForm({ types }: { types: { value: string; label: string }[] }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(createAlertAction, {});
 
   return (
-    <form action={action} className="space-y-4 border-2 border-primary p-4">
+    <form action={action} className="space-y-4 bg-primary-faint p-6">
       <p className="font-bold">Créer une alerte</p>
 
       {state.error && (
@@ -39,13 +39,13 @@ export function AlerteForm({ types }: { types: { value: string; label: string }[
       </fieldset>
 
       <div className="flex flex-wrap items-end gap-3">
-        <div>
+        <div className="min-w-0 max-w-full">
           <label htmlFor="frequency" className="mb-1 block text-sm font-bold">Fréquence</label>
-          <select id="frequency" name="frequency" defaultValue="DAILY" className="rounded border border-line bg-paper px-3 py-2 text-sm">
+          <select id="frequency" name="frequency" defaultValue="DAILY" className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base">
             <option value="DAILY">Quotidienne (chaque matin, s&apos;il y a du nouveau)</option>
           </select>
         </div>
-        <button type="submit" disabled={pending} className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+        <button type="submit" disabled={pending} className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
           <Bell aria-hidden className="mr-1.5 inline h-4 w-4" /> {pending ? "Création…" : "Créer l'alerte"}
         </button>
       </div>

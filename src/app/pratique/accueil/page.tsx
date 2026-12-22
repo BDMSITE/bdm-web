@@ -26,7 +26,7 @@ export default async function AccueilHebergementPage() {
         em="hébergement"
         desc="Des familles de la communauté accueillent des étudiants béninois qui arrivent à l'étranger, des visiteurs de passage et des afrodescendants en voyage au Bénin. Fiches vérifiées par le HCBE, mise en relation par la messagerie du site, gratuite entre membres."
       >
-        <Link href="/compte/accueil" className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">
+        <Link href="/compte/accueil" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">
           Proposer un accueil
         </Link>
       </PageBanner>
@@ -34,7 +34,7 @@ export default async function AccueilHebergementPage() {
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div>
-            <h2 className="section-title mb-5 border-b-2 border-line pb-2 text-lg">
+            <h2 className="section-title mb-5 text-2xl">
               Le <em>principe</em>
             </h2>
             <div className="mb-8 grid gap-4 sm:grid-cols-3">
@@ -43,7 +43,7 @@ export default async function AccueilHebergementPage() {
                 { n: "2", t: "Le HCBE vérifie", d: "Échange avec la famille avant mise en ligne." },
                 { n: "3", t: "Mise en relation modérée", d: "Messagerie relais, jamais de coordonnées publiées." },
               ].map((s) => (
-                <div key={s.n} className="border border-line p-4">
+                <div key={s.n} className="bg-paper-2 p-6">
                   <span className="font-display text-2xl font-black text-line">{s.n}</span>
                   <p className="mt-1 font-bold">{s.t}</p>
                   <p className="text-sm text-ink-2">{s.d}</p>
@@ -63,13 +63,13 @@ export default async function AccueilHebergementPage() {
                 <p className="mb-4 text-sm text-ink-2"><strong>{fiches.length}</strong> fiche{fiches.length > 1 ? "s" : ""} d&apos;accueil vérifiée{fiches.length > 1 ? "s" : ""} · {pays.join(" · ")}</p>
                 <ul className="grid gap-4 sm:grid-cols-2">
                   {fiches.map((f) => (
-                    <li key={f.id} className="flex flex-col border border-line p-5">
-                      <p className="text-xs font-bold uppercase tracking-wider text-primary">{HOSTING_KIND_LABEL[f.kind]}{f.capacity ? ` · ${f.capacity} pers.` : ""}</p>
+                    <li key={f.id} className="flex flex-col bg-paper-2 p-6">
+                      <p className="text-sm font-semibold text-primary">{HOSTING_KIND_LABEL[f.kind]}{f.capacity ? ` · ${f.capacity} pers.` : ""}</p>
                       <h3 className="mt-1 font-display text-xl font-extrabold leading-tight">{f.city}, {f.country}</h3>
                       <p className="card-location mt-1">Chez {f.profile.displayName}{f.duration ? ` · ${f.duration}` : ""}</p>
                       <p className="mt-2 text-xs font-semibold text-ink-2">{hostingAudience(f.audience).map((a) => HOSTING_AUDIENCE_LABEL[a]).join(" · ")}</p>
                       <p className="mt-2 line-clamp-4 text-sm text-ink-2">{f.conditions}</p>
-                      <Link href={`/communaute/membres/${f.profile.slug}#ecrire`} className="mt-4 inline-block self-start rounded border-2 border-primary px-3 py-1.5 text-xs font-bold uppercase text-primary hover:bg-primary hover:text-white">
+                      <Link href={`/communaute/membres/${f.profile.slug}#ecrire`} className="mt-4 inline-block self-start rounded border-2 border-primary px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-white">
                         Écrire à l&apos;hôte
                       </Link>
                     </li>
@@ -83,10 +83,10 @@ export default async function AccueilHebergementPage() {
           </div>
 
           <aside className="space-y-8">
-            <div className="border-2 border-primary p-4">
-              <h3 className="section-title text-sm">Vous partez <em>étudier ?</em></h3>
+            <div className="bg-primary-faint p-6">
+              <h3 className="section-title text-xl">Vous partez <em>étudier ?</em></h3>
               <p className="mt-2 text-sm text-ink-2">Créez votre compte pour écrire aux hôtes et publier votre recherche d&apos;accueil dans « Chercher / trouver ».</p>
-              <Link href="/inscription" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Créer mon compte</Link>
+              <Link href="/inscription" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Créer mon compte</Link>
             </div>
             <AdSlot slot="SIDE" section="pratique" />
           </aside>

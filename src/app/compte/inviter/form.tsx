@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { inviteFriendsAction, type InviteFriendsState } from "@/lib/actions/inviter";
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
 export function InviteForm() {
   const [state, action, pending] = useActionState<InviteFriendsState, FormData>(inviteFriendsAction, {});
@@ -19,7 +19,7 @@ export function InviteForm() {
         <label htmlFor="message" className="mb-1 block text-sm font-bold">Un mot de vous <span className="font-normal text-muted">(facultatif)</span></label>
         <textarea id="message" name="message" rows={3} maxLength={400} placeholder="J'ai rejoint le réseau de la diaspora, viens, on y trouve des offres et des événements près de chez nous." className={INPUT} />
       </div>
-      <button type="submit" disabled={pending} className="rounded bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+      <button type="submit" disabled={pending} className="rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
         {pending ? "Envoi…" : "Envoyer les invitations"}
       </button>
       <p className="text-xs text-muted">20 invitations par jour maximum. Les personnes déjà inscrites ne reçoivent rien.</p>

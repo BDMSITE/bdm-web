@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { proposeExpertAction, withdrawExpertAction, type MemberServiceState } from "@/lib/actions/services-membre";
 import { EXPERT_DOMAINS, EXPERT_MODES } from "@/lib/competences";
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
 export function ExpertForm({ values, status }: { values: { domain: string; modes: string[]; pitch: string }; status: string }) {
   const [state, action, pending] = useActionState<MemberServiceState, FormData>(proposeExpertAction, {});
@@ -42,7 +42,7 @@ export function ExpertForm({ values, status }: { values: { domain: string; modes
           <input type="checkbox" name="charter" required className="mt-0.5 h-4 w-4 accent-primary" />
           J&apos;accepte que le HCBE relise ma proposition et publie mon nom, ma ville, mon domaine et ce texte dans la rubrique Compétences. Mon e-mail reste privé. *
         </label>
-        <button type="submit" disabled={pending} className="rounded bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+        <button type="submit" disabled={pending} className="rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
           {pending ? "Envoi…" : status === "NONE" || status === "REJECTED" ? "Proposer mes compétences" : "Mettre à jour ma proposition"}
         </button>
       </form>

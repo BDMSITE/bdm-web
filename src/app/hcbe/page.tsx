@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Le HCBE" };
 
 function AVenir({ children }: { children: React.ReactNode }) {
   return (
-    <div className="border border-dashed border-line bg-paper-2 p-5 text-sm text-ink-2">
+    <div className="bg-paper-2 p-5 text-sm text-ink-2">
       <p className="font-bold text-ink">Texte officiel en cours de rédaction par le HCBE</p>
       <p className="mt-1">{children}</p>
     </div>
@@ -63,7 +63,7 @@ export default async function HcbePage() {
               { t: "Relier", d: "Mettre en réseau les membres de la diaspora, leurs associations et le Bénin." },
               { t: "Informer", d: "Diffuser une information utile : démarches, opportunités, vie de la communauté." },
             ].map((m) => (
-              <article key={m.t} className="border border-line p-5">
+              <article key={m.t} className="bg-paper-2 p-6">
                 <h3 className="font-display text-lg font-bold text-primary">{m.t}</h3>
                 <p className="mt-1 text-sm text-ink-2">{m.d}</p>
               </article>
@@ -90,7 +90,7 @@ export default async function HcbePage() {
 
         <section>
           <SectionTitle pre="Services" em="consulaires" />
-          <p className="max-w-3xl text-sm leading-relaxed text-ink-2">
+          <p className="max-w-3xl leading-relaxed text-ink-2">
             Les démarches consulaires (passeport, état civil, visas) relèvent des ambassades et consulats du Bénin.
             Le HCBE n&apos;instruit pas ces démarches mais oriente les ressortissants vers la représentation compétente.
           </p>
@@ -108,10 +108,10 @@ export default async function HcbePage() {
           </div>
         </section>
 
-        <section className="border-2 border-primary p-6 text-center">
+        <section className="bg-primary-faint p-6 text-center">
           <h2 className="font-display text-xl font-bold">Nous écrire</h2>
           <p className="mx-auto mt-1 max-w-xl text-sm text-ink-2">Question, presse, partenariat : le formulaire de contact transmet votre message à l&apos;équipe.</p>
-          <Link href="/contact" className="mt-4 inline-block rounded bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark">Ouvrir le formulaire de contact</Link>
+          <Link href="/contact" className="mt-4 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Ouvrir le formulaire de contact</Link>
         </section>
       </main>
       <SiteFooter />

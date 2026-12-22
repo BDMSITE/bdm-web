@@ -7,7 +7,7 @@ import { demandeExpertAction } from "./demande-action";
 /* « Je cherche un expert » : un porteur de projet au Bénin décrit son besoin ; la demande
    part par e-mail au HCBE qui fait le lien avec les experts validés. */
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
 export function DemandeExpertForm({ erreur, envoye }: { erreur?: string | null; envoye?: boolean }) {
   if (envoye) {
@@ -19,7 +19,7 @@ export function DemandeExpertForm({ erreur, envoye }: { erreur?: string | null; 
     );
   }
   return (
-    <form action={demandeExpertAction} className="space-y-4 border-2 border-primary p-5">
+    <form action={demandeExpertAction} className="space-y-4 bg-primary-faint p-6">
       {erreur && <p role="alert" className="rounded border border-danger bg-danger-light px-3 py-2 text-sm text-danger">{erreur}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -55,7 +55,7 @@ export function DemandeExpertForm({ erreur, envoye }: { erreur?: string | null; 
         J&apos;accepte que le HCBE utilise ces informations pour me mettre en relation avec des experts de la diaspora. *
       </label>
       <Turnstile siteKey={turnstileSiteKey} />
-      <button type="submit" className="rounded bg-primary px-6 py-2.5 text-sm font-bold uppercase text-white hover:bg-primary-dark">Envoyer ma demande</button>
+      <button type="submit" className="rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Envoyer ma demande</button>
       <p className="text-xs text-muted">
         Vos données ne servent qu&apos;à cette mise en relation — voir la <Link href="/legal/confidentialite" className="font-bold text-primary hover:underline">politique de confidentialité</Link>.
       </p>

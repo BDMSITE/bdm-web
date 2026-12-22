@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Annuaire des entreprises" };
    dans l'annuaire. Filtres GET (q, pays), compteur réel, état vide honnête. */
 
 const SECTION = "/communaute/entreprises";
-const SELECT = "rounded border border-line bg-paper px-3 py-2 text-sm";
+const SELECT = "rounded border border-line bg-paper px-3.5 py-2.5 text-base";
 
 type Props = { searchParams: Promise<{ q?: string; pays?: string; page?: string }> };
 
@@ -43,25 +43,25 @@ export default async function EntreprisesPage({ searchParams }: Props) {
         em="entreprises"
         desc="Les entreprises béninoises et de la diaspora inscrites sur le site : elles se présentent, publient leurs actualités et recrutent directement."
       >
-        <Link href="/inscription" className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">
+        <Link href="/inscription" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">
           Inscrire mon entreprise
         </Link>
-        <Link href="/emploi/recruteurs" className="whitespace-nowrap rounded border-2 border-white/60 px-4 py-2 text-sm font-bold text-white hover:border-accent hover:text-accent">
+        <Link href="/emploi/recruteurs" className="whitespace-nowrap rounded border-2 border-white/70 px-5 py-2.5 text-[0.95rem] font-bold text-white hover:border-accent hover:text-accent">
           Espace recruteur
         </Link>
       </PageBanner>
 
       <form action={SECTION} className="border-b border-line bg-paper-2">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
-          <input type="search" name="q" defaultValue={q} placeholder="Nom, secteur, ville…" className="w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none sm:w-64" />
+          <input type="search" name="q" defaultValue={q} placeholder="Nom, secteur, ville…" className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none sm:w-64" />
           {countries.length > 0 && (
             <select name="pays" defaultValue={pays} aria-label="Pays" className={SELECT}>
               <option value="">Tous les pays</option>
               {countries.map((c) => <option key={c.country!} value={c.country!}>{c.country}</option>)}
             </select>
           )}
-          <button className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Rechercher</button>
-          <Link href="/#carte" className="ml-auto whitespace-nowrap text-sm font-bold uppercase text-primary hover:underline">Voir sur la carte</Link>
+          <button className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Rechercher</button>
+          <Link href="/#carte" className="ml-auto whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Voir sur la carte</Link>
         </div>
       </form>
 
@@ -86,7 +86,7 @@ export default async function EntreprisesPage({ searchParams }: Props) {
                   const sectors = e.keywords.filter((k) => k.keyword.family === "SECTOR").map((k) => k.keyword.name);
                   if (e.company?.sector && !sectors.includes(e.company.sector)) sectors.unshift(e.company.sector);
                   return (
-                    <article key={e.id} className="flex h-full flex-col border border-line p-4 hover:border-primary hover:bg-primary-faint">
+                    <article key={e.id} className="flex h-full flex-col bg-paper-2 p-5 transition-colors hover:bg-primary-faint">
                       <div className="flex items-center gap-3">
                         <Avatar name={e.displayName} photo={e.photo} />
                         <div className="min-w-0">
@@ -100,7 +100,7 @@ export default async function EntreprisesPage({ searchParams }: Props) {
                       {sectors.length > 0 && (
                         <div className="mt-3 flex flex-wrap gap-1.5">
                           {sectors.map((s) => (
-                            <span key={s} className="rounded-full border border-line bg-paper-2 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-wide text-ink-2">{s}</span>
+                            <span key={s} className="rounded-full border border-line bg-paper-2 px-2 py-0.5 text-[0.8rem] font-semibold text-ink-2">{s}</span>
                           ))}
                         </div>
                       )}
@@ -117,11 +117,11 @@ export default async function EntreprisesPage({ searchParams }: Props) {
           </div>
 
           <aside className="space-y-8">
-            <div className="border border-line bg-paper-2 p-4">
-              <h3 className="section-title text-sm">Recruter <em>ici</em></h3>
+            <div className="bg-paper-2 p-6">
+              <h3 className="section-title text-xl">Recruter <em>ici</em></h3>
               <p className="mt-2 text-sm text-ink-2">Déposez vos offres d&apos;emploi et de stage ; les candidatures passent par le site, votre e-mail reste caché.</p>
-              <Link href="/emploi/recruteurs" className="mt-3 inline-block whitespace-nowrap text-sm font-bold uppercase text-primary hover:underline">
-                Espace recruteur →
+              <Link href="/emploi/recruteurs" className="mt-3 inline-block whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
+                Espace recruteur
               </Link>
             </div>
             <AdSlot slot="SIDE" section="communaute" />

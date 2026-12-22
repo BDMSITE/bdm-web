@@ -17,12 +17,13 @@ const ETAPES = [
 ];
 
 export default async function MemoirePage() {
-  const { items, total } = await listContents({ types: ["MEMORY_PLACE"], take: 12 });
+  const { items, total } = await listContents({ types: ["MEMORY_PLACE"], take: 60 });
 
   return (
     <>
       <SiteHeader />
       <PageBanner
+        ton="jaune"
         pre="Mémoire &"
         em="racines"
         desc="Pour les afrodescendants en quête d'origines et pour tous les Béninois : lieux de mémoire, itinéraires et repères pratiques, documentés et relus avant publication."
@@ -37,6 +38,7 @@ export default async function MemoirePage() {
               <SectionTitle pre="Les lieux de" em="mémoire" />
               <ContentList
                 items={items}
+                cols={2}
                 empty={{ title: "Les lieux de mémoire sont en cours de documentation", text: "Chaque lieu sera publié avec ses sources, après relecture par la rédaction." }}
               />
               {total > items.length && <p className="mt-3 text-sm text-muted">{items.length} affichés sur {total}.</p>}
@@ -44,7 +46,7 @@ export default async function MemoirePage() {
 
             <section>
               <SectionTitle pre="Devenir Béninois·e : la" em="nationalité" />
-              <p className="text-sm leading-relaxed text-ink-2">
+              <p className="leading-relaxed text-ink-2">
                 Le Bénin a adopté en 2024 une loi reconnaissant la nationalité béninoise aux personnes
                 afrodescendantes dont un ancêtre a été déporté par la traite. La demande se fait en ligne,
                 sur le portail officiel de l&apos;État béninois. Les informations ci-dessous sont un repère ;
@@ -52,7 +54,7 @@ export default async function MemoirePage() {
               </p>
               <ol className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {ETAPES.map((s, i) => (
-                  <li key={s.t} className="card-soft border border-line bg-paper p-4">
+                  <li key={s.t} className="bg-paper-2 p-5">
                     <span aria-hidden className="font-script text-3xl leading-none text-primary">{i + 1}</span>
                     <h3 className="mt-1 font-bold leading-tight">{s.t}</h3>
                     <p className="mt-1 text-sm text-ink-2">{s.d}</p>
@@ -63,13 +65,13 @@ export default async function MemoirePage() {
           </div>
 
           <aside className="space-y-8">
-            <div className="border-2 border-primary p-4">
-              <h3 className="section-title text-sm">Retrouver ses <em>racines</em></h3>
+            <div className="bg-primary-faint p-6">
+              <h3 className="section-title text-xl">Retrouver ses <em>racines</em></h3>
               <p className="mt-2 text-sm text-ink-2">
                 Un annuaire de professionnels vérifiés (généalogistes, historiens, juristes) est en préparation.
                 En attendant, la rédaction répond via le formulaire de contact.
               </p>
-              <Link href="/contact" className="mt-3 inline-block rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+              <Link href="/contact" className="mt-3 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Écrire à la rédaction
               </Link>
             </div>

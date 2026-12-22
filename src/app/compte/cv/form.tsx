@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { updateCvAction, removeCvAction, type ActionState } from "@/lib/actions/compte";
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
 export function CvForm({ cvUrl, cvPublished, hosted, uploadEnabled }: { cvUrl: string; cvPublished: boolean; hosted: boolean; uploadEnabled: boolean }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(updateCvAction, {});
@@ -48,7 +48,7 @@ export function CvForm({ cvUrl, cvPublished, hosted, uploadEnabled }: { cvUrl: s
       </div>
 
       <div className="flex flex-wrap gap-3 border-t border-line pt-4">
-        <button type="submit" disabled={pending} className="rounded bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+        <button type="submit" disabled={pending} className="rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
           {pending ? "Enregistrement…" : "Enregistrer"}
         </button>
         {cvUrl && (

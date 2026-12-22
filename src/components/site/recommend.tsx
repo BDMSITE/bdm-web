@@ -7,7 +7,7 @@ import { recommendAction, deleteRecommendationAction, type RecoState } from "@/l
 /* Formulaire « Je recommande » : un membre connecté laisse (ou retire) sa recommandation
    sur un autre membre ou une bonne adresse. Visiteur : lien vers la connexion. */
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
 export type MyReco = { id: string; text: string; status: "PUBLISHED" | "IN_MODERATION" | string } | null;
 
@@ -62,7 +62,7 @@ export function RecommendForm({ profileId, contentId, retour, mine, connected, c
         <p className="mt-1 text-xs text-muted">20 à 400 caractères. Publiée avec votre nom de membre, sans votre e-mail.</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} className="inline-flex items-center gap-2 rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+        <button type="submit" disabled={pending} className="inline-flex items-center gap-2 rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
           <ThumbsUp aria-hidden className="h-4 w-4" /> {pending ? "Envoi…" : mine ? "Enregistrer" : "Je recommande"}
         </button>
         {edit && <button type="button" onClick={() => setEdit(false)} className="text-sm text-ink-2 hover:underline">Annuler</button>}

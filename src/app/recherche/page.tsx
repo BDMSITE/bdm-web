@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ContentType } from "@prisma/client";
-import { SiteHeader, SiteFooter, AdSlot } from "@/components/site/chrome";
+import { SiteHeader, SiteFooter, AdSlot, PageBanner } from "@/components/site/chrome";
 import { search } from "@/lib/search";
 import { CONTENT_LABEL, contentHref, profileHref } from "@/lib/routes";
 
@@ -11,6 +11,19 @@ export const metadata: Metadata = { title: "Recherche" };
    Meilisearch si disponible, sinon Postgres (voir src/lib/search.ts). */
 
 type Props = { searchParams: Promise<{ q?: string; type?: string }> };
+
+const PLURIEL: Record<ContentType, string> = {
+  ARTICLE: "Articles",
+  MEMBER_ARTICLE: "Articles des membres",
+  JOB: "Offres d'emploi",
+  INTERNSHIP: "Stages",
+  EVENT: "Événements",
+  CLASSIFIED: "Annonces",
+  PLACE: "Adresses",
+  DEAL: "Bons plans",
+  HELP_REQUEST: "Entraide",
+  MEMORY_PLACE: "Lieux de mémoire",
+};
 
 export default async function RecherchePage({ searchParams }: Props) {
   const { q = "", type } = await searchParams;
@@ -24,7 +37,7 @@ export default async function RecherchePage({ searchParams }: Props) {
   const chips = r
     ? [
         { label: `Tout (${Object.values(r.contents.facets).reduce((a, b) => a + b, 0) + (typeParam ? 0 : r.profiles.total)})`, href: href(), active: !typeParam },
-        ...Object.entries(r.contents.facets).map(([t, n]) => ({ label: `${CONTENT_LABEL[t as ContentType] ?? t}s (${n})`, href: href(t), active: typeParam === t })),
+        ...Object.entries(r.contents.facets).map(([t, n]) => ({ label: `${PLURIEL[t as ContentType] ?? t} (${n})`, href: href(t), active: typeParam === t })),
         ...(r.profiles.total || typeParam === "PROFILE" ? [{ label: `Membres (${r.profiles.total})`, href: href("PROFILE"), active: typeParam === "PROFILE" }] : []),
       ]
     : [];
@@ -32,23 +45,20 @@ export default async function RecherchePage({ searchParams }: Props) {
   return (
     <>
       <SiteHeader />
-      <div className="wax-bg bg-primary-darker py-10 text-white">
-        <div className="mx-auto max-w-6xl px-4">
-          <h1 className="section-title text-2xl">Rechercher <em className="!text-accent">partout</em></h1>
-          <form action="/recherche" className="mt-4 flex max-w-2xl gap-2">
-            <input
-              type="search"
-              name="q"
-              defaultValue={query}
-              placeholder="Un métier, une ville, un nom…"
-              autoFocus={!query}
-              className="w-full rounded border-2 border-white/30 bg-white px-4 py-3 text-base text-ink focus:border-accent focus:outline-none"
-            />
-            <button className="rounded bg-accent px-6 py-3 text-sm font-bold uppercase text-ink hover:bg-accent-dark">OK</button>
-          </form>
-          <p className="mt-2 text-xs text-white/60">Articles, offres, membres, associations, adresses, événements, annonces, lieux de mémoire…</p>
-        </div>
-      </div>
+      <PageBanner pre="Rechercher" em="partout" desc="Un article, une offre, un membre, une association, une adresse, un événement, un lieu de mémoire.">
+        <form action="/recherche" className="flex w-full max-w-2xl gap-2">
+          <input
+            type="search"
+            name="q"
+            aria-label="Votre recherche"
+            defaultValue={query}
+            placeholder="Un métier, une ville, un nom…"
+            autoFocus={!query}
+            className="h-13 min-w-0 flex-1 rounded bg-white px-4 text-lg text-ink placeholder:text-muted focus:outline-none"
+          />
+          <button className="h-13 rounded bg-accent px-5 font-bold text-ink hover:bg-accent-dark sm:px-7">Rechercher</button>
+        </form>
+      </PageBanner>
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -64,8 +74,8 @@ export default async function RecherchePage({ searchParams }: Props) {
                       href={c.href}
                       className={
                         c.active
-                          ? "whitespace-nowrap rounded-full bg-primary px-3 py-1 text-xs font-bold text-white"
-                          : "whitespace-nowrap rounded-full border border-line px-3 py-1 text-xs font-semibold text-ink-2 hover:border-primary hover:text-primary"
+                          ? "whitespace-nowrap rounded-full bg-primary px-4 py-2 text-[0.95rem] font-bold text-white"
+                          : "whitespace-nowrap rounded-full border border-line px-4 py-2 text-[0.95rem] font-semibold text-ink-2 hover:border-primary hover:text-primary"
                       }
                     >
                       {c.label}
@@ -77,28 +87,22 @@ export default async function RecherchePage({ searchParams }: Props) {
                   <p className="text-sm text-muted">Aucun résultat pour « {query} ». Essayez un autre mot ou une ville.</p>
                 )}
 
-                <ul className="divide-y divide-line border border-line empty:hidden">
+                <ul className="border-t border-line empty:hidden">
                   {r.profiles.hits.map((p) => (
-                    <li key={p.id} className="flex items-center gap-4 p-4 hover:bg-primary-faint">
-                      <span className="shrink-0 whitespace-nowrap rounded bg-accent-light px-2 py-1 text-xs font-bold uppercase text-ink">Membre</span>
-                      <p className="min-w-0 flex-1 font-bold leading-snug">
-                        <Link href={profileHref(p.slug)} className="hover:text-primary">{p.displayName}</Link>
-                        <span className="card-location ml-2">{[p.city, p.country].filter(Boolean).join(" · ")}</span>
-                      </p>
+                    <li key={p.id} className="group relative border-b border-line py-5">
+                      <h2 className="font-display text-xl font-extrabold leading-snug group-hover:text-primary">
+                        <Link href={profileHref(p.slug)} className="after:absolute after:inset-0">{p.displayName}</Link>
+                      </h2>
+                      <p className="card-location mt-1.5">{["Membre", p.city, p.country].filter(Boolean).join(" · ")}</p>
                     </li>
                   ))}
                   {r.contents.hits.map((c) => (
-                    <li key={c.id} className="flex items-center gap-4 p-4 hover:bg-primary-faint">
-                      <span className="shrink-0 whitespace-nowrap rounded bg-primary-light px-2 py-1 text-xs font-bold uppercase text-primary-dark">
-                        {CONTENT_LABEL[c.type]}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-bold leading-snug">
-                          <Link href={contentHref(c.type, c.slug)} className="hover:text-primary">{c.title}</Link>
-                        </p>
-                        {c.excerpt && <p className="mt-0.5 line-clamp-1 text-sm text-ink-2">{c.excerpt}</p>}
-                        <p className="card-location mt-1">{[c.city, c.country].filter(Boolean).join(" · ")}</p>
-                      </div>
+                    <li key={c.id} className="group relative border-b border-line py-5">
+                      <h2 className="text-balance font-display text-xl font-extrabold leading-snug group-hover:text-primary">
+                        <Link href={contentHref(c.type, c.slug)} className="after:absolute after:inset-0">{c.title}</Link>
+                      </h2>
+                      {c.excerpt && <p className="mt-1.5 line-clamp-2 max-w-[65ch] leading-relaxed text-ink-2">{c.excerpt}</p>}
+                      <p className="card-location mt-1.5">{[CONTENT_LABEL[c.type], c.city, c.country].filter(Boolean).join(" · ")}</p>
                     </li>
                   ))}
                 </ul>

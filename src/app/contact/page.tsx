@@ -62,7 +62,7 @@ async function contactAction(formData: FormData) {
   redirect("/contact?envoye=1");
 }
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ envoye?: string; erreur?: string; sujet?: string }> }) {
   const sp = await searchParams;
@@ -80,10 +80,10 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           {sp.envoye ? (
-            <div className="max-w-2xl border-2 border-primary bg-primary-faint p-6">
+            <div className="max-w-2xl bg-primary-faint p-6">
               <p className="font-display text-lg font-bold">Message envoyé</p>
               <p className="mt-1 text-sm text-ink-2">Merci, votre message a bien été transmis. Nous vous répondrons à l&apos;adresse indiquée.</p>
-              <Link href="/" className="mt-4 inline-block whitespace-nowrap rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+              <Link href="/" className="mt-4 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Retour à l&apos;accueil
               </Link>
             </div>
@@ -123,7 +123,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                 J&apos;accepte que mes informations soient utilisées pour traiter ma demande. *
               </label>
               <Turnstile siteKey={turnstileSiteKey} />
-              <button type="submit" className="rounded bg-primary px-6 py-2.5 text-sm font-bold uppercase text-white hover:bg-primary-dark">
+              <button type="submit" className="rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Envoyer
               </button>
               <p className="text-xs text-muted">
@@ -134,16 +134,16 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           )}
 
           <aside className="space-y-6">
-            <div className="border-2 border-primary p-4 text-sm">
-              <h3 className="section-title text-sm">Avant d&apos;écrire</h3>
+            <div className="bg-primary-faint p-6 text-sm">
+              <h3 className="section-title text-xl">Avant d&apos;écrire</h3>
               <ul className="mt-2 space-y-1.5 text-ink-2">
                 <li>Pour joindre un membre : bouton « Écrire » sur son profil.</li>
                 <li>Pour une offre d&apos;emploi : postulez depuis l&apos;offre.</li>
                 <li>Pour un contenu problématique : bouton « Signaler » sur la page.</li>
               </ul>
             </div>
-            <div className="border border-line bg-paper-2 p-4 text-sm">
-              <h3 className="section-title text-sm">Attention aux <em>faux intermédiaires</em></h3>
+            <div className="bg-paper-2 p-6 text-sm">
+              <h3 className="section-title text-xl">Attention aux <em>faux intermédiaires</em></h3>
               <p className="mt-2 text-ink-2">
                 Le site ne demande jamais d&apos;argent pour une candidature ou une mise en relation.
               </p>

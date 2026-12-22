@@ -78,34 +78,34 @@ export default async function ProfilPage({ params }: Props) {
     <>
       <SiteHeader />
 
-      <div className="wax-bg bg-primary-darker py-8 text-white">
+      <div className="wax-bg bg-primary-darker py-10 text-white lg:py-14">
         <div className="mx-auto max-w-6xl px-4">
           <div className="flex flex-wrap items-center gap-5">
             <Avatar name={profile.displayName} photo={profile.photo} size="lg" tone="accent" />
             <div className="min-w-0 flex-1">
-              <h1 className="font-display text-3xl font-black leading-tight">{profile.displayName}</h1>
-              <p className="mt-1 text-sm uppercase tracking-wider text-white/80">
-                {[lieu, profile.headline ?? sectors.join(", ")].filter(Boolean).join(" — ")}
+              <h1 className="font-display text-4xl font-extrabold leading-tight sm:text-5xl">{profile.displayName}</h1>
+              <p className="mt-2 text-lg text-white/90">
+                {[lieu, profile.headline ?? sectors.join(", ")].filter(Boolean).join(", ")}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">{TYPE_LABEL[profile.user.accountType]}</span>
-                {profile.cvPublished && <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">CV publié</span>}
-                {adherent && <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-primary-dark">Membre HCBE</span>}
-                {profile.expertStatus === "APPROVED" && <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-primary-dark">Expert validé par le HCBE</span>}
+                <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">{TYPE_LABEL[profile.user.accountType]}</span>
+                {profile.cvPublished && <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">CV publié</span>}
+                {adherent && <span className="rounded-full bg-white px-3 py-1 text-sm font-bold text-primary-dark">Membre HCBE</span>}
+                {profile.expertStatus === "APPROVED" && <span className="rounded-full bg-white px-3 py-1 text-sm font-bold text-primary-dark">Expert validé par le HCBE</span>}
                 {profile.recommendations.length > 0 && (
-                  <a href="#recommandations" className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold hover:bg-white/20">
+                  <a href="#recommandations" className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold hover:bg-white/20">
                     <ThumbsUp aria-hidden className="h-3.5 w-3.5" /> Recommandé·e par {profile.recommendations.length} membre{profile.recommendations.length > 1 ? "s" : ""}
                   </a>
                 )}
-                <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-ink">
+                <span className="rounded-full bg-accent px-3 py-1 text-sm font-bold text-ink">
                   Membre depuis {profile.user.createdAt.getFullYear()}
                 </span>
               </div>
             </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <ShareButtons url={`${SITE_URL}/communaute/membres/${profile.slug}`} title={profile.displayName} compact />
               {!isSelf && (
-                <a href="#ecrire" className="whitespace-nowrap rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark">
+                <a href="#ecrire" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">
                   Écrire à {prenom}
                 </a>
               )}
@@ -118,7 +118,7 @@ export default async function ProfilPage({ params }: Props) {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-10">
             <section>
-              <h2 className="section-title mb-4 border-b-2 border-line pb-2 text-lg">
+              <h2 className="section-title mb-5 text-2xl">
                 À <em>propos</em>
               </h2>
               <p className="max-w-2xl leading-relaxed text-ink">{profile.bio ?? "Ce membre n'a pas encore rédigé sa présentation."}</p>
@@ -130,25 +130,22 @@ export default async function ProfilPage({ params }: Props) {
             </section>
 
             <section>
-              <h2 className="section-title mb-4 border-b-2 border-line pb-2 text-lg">
+              <h2 className="section-title mb-5 text-2xl">
                 {profile.contents.length} contenu{profile.contents.length > 1 ? "s" : ""} <em>publié{profile.contents.length > 1 ? "s" : ""}</em>
               </h2>
               {profile.contents.length === 0 ? (
                 <p className="text-sm text-muted">Aucune publication pour l&apos;instant.</p>
               ) : (
-                <ul className="divide-y divide-line border border-line">
+                <ul className="border-t border-line">
                   {profile.contents.map((c) => (
-                    <li key={c.id} className="flex items-center gap-4 p-4 hover:bg-primary-faint">
-                      <span className="shrink-0 whitespace-nowrap rounded bg-primary-light px-2 py-1 text-xs font-bold uppercase text-primary-dark">
-                        {CONTENT_LABEL[c.type]}
-                      </span>
+                    <li key={c.id} className="border-b border-line py-4">
                       <div className="min-w-0 flex-1">
-                        <p className="font-bold leading-snug">
+                        <p className="font-display text-lg font-bold leading-snug">
                           <Link href={contentHref(c.type, c.slug)} className="hover:text-primary">{c.title}</Link>
                         </p>
                         {c.publishedAt && (
-                          <p className="mt-0.5 text-xs text-muted">
-                            {c.publishedAt.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+                          <p className="card-location mt-1">
+                            {CONTENT_LABEL[c.type]}, le {c.publishedAt.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
                           </p>
                         )}
                       </div>
@@ -160,7 +157,7 @@ export default async function ProfilPage({ params }: Props) {
 
             {profile.educations.length > 0 && (
               <section>
-                <h2 className="section-title mb-4 border-b-2 border-line pb-2 text-lg">
+                <h2 className="section-title mb-5 text-2xl">
                   <em>Formation</em>
                 </h2>
                 <ul className="space-y-2 text-sm">
@@ -169,7 +166,7 @@ export default async function ProfilPage({ params }: Props) {
                       <GraduationCap aria-hidden className="h-4 w-4 text-primary" />
                       <span className="font-bold">{e.school}</span>
                       {(e.field || e.endYear) && <span className="text-ink-2">{[e.field, e.endYear ? `promo ${e.endYear}` : null].filter(Boolean).join(" · ")}</span>}
-                      <Link href={`/communaute/anciens?ecole=${encodeURIComponent(e.schoolSlug)}`} className="text-xs font-bold uppercase text-primary hover:underline">
+                      <Link href={`/communaute/anciens?ecole=${encodeURIComponent(e.schoolSlug)}`} className="text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
                         {anciens[i] > 0 ? `${anciens[i]} autre${anciens[i] > 1 ? "s" : ""} ancien${anciens[i] > 1 ? "s" : ""}` : "Les anciens"}
                       </Link>
                     </li>
@@ -189,8 +186,8 @@ export default async function ProfilPage({ params }: Props) {
             />
 
             {profile.expertStatus === "APPROVED" && (
-              <section className="border border-line p-5">
-                <h2 className="section-title text-lg">Compétences pour <em>le Bénin</em></h2>
+              <section className="bg-paper-2 p-6">
+                <h2 className="section-title text-2xl">Compétences pour <em>le Bénin</em></h2>
                 <p className="mt-2 text-sm">
                   <span className="font-bold">{profile.expertDomain}</span>
                   {expertModes(profile.expertModes).length > 0 && <span className="text-ink-2"> · {expertModes(profile.expertModes).map((m) => EXPERT_MODE_LABEL[m]).join(", ")}</span>}
@@ -200,14 +197,14 @@ export default async function ProfilPage({ params }: Props) {
             )}
 
             {!isSelf && (
-              <section id="ecrire" className="border-2 border-primary p-4">
-                <h2 className="section-title text-lg">Écrire à <em>{prenom}</em></h2>
+              <section id="ecrire" className="bg-primary-faint p-6">
+                <h2 className="section-title text-2xl">Écrire à <em>{prenom}</em></h2>
                 {viewerId ? (
                   <div className="mt-3"><RelayForm toProfileId={profile.id} label={`Envoyer à ${prenom}`} /></div>
                 ) : (
                   <>
                     <p className="mt-2 text-sm text-ink-2">Le contact passe par un formulaire relais : l&apos;e-mail de {prenom} n&apos;est jamais affiché. Réservé aux membres connectés.</p>
-                    <Link href={`/connexion?callbackUrl=${encodeURIComponent(profileHref(profile.slug))}`} className="mt-3 inline-block rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">Se connecter pour écrire</Link>
+                    <Link href={`/connexion?callbackUrl=${encodeURIComponent(profileHref(profile.slug))}`} className="mt-3 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Se connecter pour écrire</Link>
                   </>
                 )}
               </section>
@@ -219,16 +216,16 @@ export default async function ProfilPage({ params }: Props) {
           </div>
 
           <aside className="space-y-8">
-            <div className="border-2 border-primary bg-primary-faint p-4 text-center">
+            <div className="bg-primary-faint p-6 text-center">
               <p className="font-display text-lg font-bold">Vous aussi, existez ici</p>
               <p className="mt-1 text-sm text-ink-2">Créez votre profil gratuit et publiez vos contenus.</p>
-              <Link href="/inscription" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+              <Link href="/inscription" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Créer mon profil
               </Link>
             </div>
             {similaires.length > 0 && (
               <div>
-                <h3 className="section-title mb-3 border-b-2 border-line pb-2 text-sm">
+                <h3 className="section-title mb-4 text-xl">
                   Membres <em>similaires</em>
                 </h3>
                 <ul className="space-y-3 text-sm">

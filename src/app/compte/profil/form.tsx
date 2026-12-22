@@ -5,7 +5,7 @@ import { Avatar } from "@/components/site/avatar";
 import { LieuFields } from "@/components/site/lieu-fields";
 import { updateProfileAction, type ProfileState } from "@/lib/actions/profile";
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
 export type ProfilFormValues = {
   displayName: string;
@@ -188,7 +188,7 @@ export function ProfilForm({ values }: { values: ProfilFormValues }) {
       </p>
 
       <div className="flex gap-3 border-t border-line pt-4">
-        <button type="submit" disabled={pending} className="rounded bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+        <button type="submit" disabled={pending} className="rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
           {pending ? "Enregistrement…" : "Enregistrer"}
         </button>
       </div>

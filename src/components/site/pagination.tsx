@@ -11,14 +11,14 @@ export function Pagination({ page, total, perPage, href }: { page: number; total
   if (pages <= 1) return null;
   const from = (page - 1) * perPage + 1;
   const to = Math.min(page * perPage, total);
-  const btn = "whitespace-nowrap rounded border-2 border-primary px-4 py-2 text-sm font-bold uppercase text-primary hover:bg-primary hover:text-white";
+  const btn = "inline-flex min-h-11 items-center whitespace-nowrap rounded border-2 border-primary px-5 font-bold text-primary hover:bg-primary hover:text-white";
   return (
     <nav aria-label="Pagination" className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-      {page > 1 ? <Link href={href(page - 1)} rel="prev" className={btn}>← Précédents</Link> : <span />}
+      {page > 1 ? <Link href={href(page - 1)} rel="prev" className={btn}>Précédents</Link> : <span />}
       <p className="text-sm text-muted">
         {from}–{to} sur {total.toLocaleString("fr-FR")} · page {page} / {pages}
       </p>
-      {page < pages ? <Link href={href(page + 1)} rel="next" className={btn}>Suivants →</Link> : <span />}
+      {page < pages ? <Link href={href(page + 1)} rel="next" className={btn}>Suivants</Link> : <span />}
     </nav>
   );
 }

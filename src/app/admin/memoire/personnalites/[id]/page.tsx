@@ -3,22 +3,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { PageHead } from "@/components/admin/ui";
-import { EditCelebrityForm, type CelebrityFormValues, type CelebrityLink } from "../../form";
+import { EditCelebrityForm, type CelebrityFormValues } from "../../form";
+import { liensPersonnalite } from "@/lib/personnalites";
 
 export const metadata: Metadata = { title: "Modifier une personnalité" };
 
 /* Édition d'une fiche « Béninois qui comptent » (table Celebrity).
    L'accès est filtré par proxy.ts (rôle rédaction / modération / admin). */
-
-/* Celebrity.links est un Json libre : on ne garde que les entrées { label, url } valides. */
-function parseLinks(raw: unknown): CelebrityLink[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .filter((l): l is { label?: unknown; url?: unknown } => typeof l === "object" && l !== null)
-    .filter((l) => typeof l.url === "string" && l.url)
-    .map((l) => ({ label: typeof l.label === "string" ? l.label : "", url: l.url as string }))
-    .slice(0, 3);
-}
 
 export default async function AdminEditCelebrityPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -30,7 +21,7 @@ export default async function AdminEditCelebrityPage({ params }: { params: Promi
     domain: celebrity.domain ?? "",
     bio: celebrity.bio ?? "",
     photo: celebrity.photo ?? "",
-    links: parseLinks(celebrity.links),
+    links: liensPersonnalite(celebrity.links),
   };
 
   return (

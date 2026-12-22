@@ -1,5 +1,6 @@
 "use client";
 
+import type { CelebrityLink } from "@/lib/personnalites";
 import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createCelebrityAction, updateCelebrityAction, type AdminFormState } from "@/lib/actions/admin";
@@ -17,7 +18,6 @@ export function MemoryPlacePanel() {
   return <NewContentPanel label="Nouveau lieu de mémoire" heading="Nouveau lieu de mémoire" type="MEMORY_PLACE" />;
 }
 
-export type CelebrityLink = { label: string; url: string };
 
 export type CelebrityFormValues = {
   name: string;

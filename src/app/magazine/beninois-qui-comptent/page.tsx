@@ -5,6 +5,8 @@ import { SiteHeader, SiteFooter, AdSlot, PageBanner } from "@/components/site/ch
 import { EmptyState } from "@/components/site/content";
 import { db } from "@/lib/db";
 import { idsPersonnalites } from "@/lib/sans-accent";
+import { liensPersonnalite } from "@/lib/personnalites";
+import { typo } from "@/lib/typo";
 
 export const metadata: Metadata = { title: "Béninois qui comptent" };
 
@@ -67,7 +69,7 @@ export default async function CelebritesPage({ searchParams }: Props) {
                 cta={filtre ? "Tout afficher" : "Proposer une personnalité"}
               />
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid items-start gap-4 sm:grid-cols-2">
                 {items.map((p) => (
                   <article key={p.id} className="border border-line hover:border-primary">
                     {p.photo ? (
@@ -75,12 +77,13 @@ export default async function CelebritesPage({ searchParams }: Props) {
                         <Image src={p.photo} alt={p.name} fill unoptimized sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                       </div>
                     ) : (
-                      <div className="flex aspect-square items-center justify-center bg-paper-2 font-display text-5xl font-black text-line">{p.name[0]}</div>
+                      <div aria-hidden="true" className="flex h-24 items-center justify-center bg-primary-faint font-display text-4xl font-black text-primary">{p.name[0]}</div>
                     )}
                     <div className="p-4">
                       {p.domain && <span className="text-[0.8rem] font-semibold text-primary">{p.domain}</span>}
                       <h2 className="mt-1 font-display text-lg font-bold leading-tight">{p.name}</h2>
-                      {p.bio && <p className="mt-1 line-clamp-4 text-sm text-ink-2">{p.bio}</p>}
+                      <Biographie texte={p.bio} />
+                      <Liens raw={p.links} nom={p.name} />
                     </div>
                   </article>
                 ))}
@@ -105,5 +108,37 @@ export default async function CelebritesPage({ searchParams }: Props) {
       </main>
       <SiteFooter />
     </>
+  );
+}
+
+/* Une biographie longue est repliée ; « Lire la suite » la déplie sur place, sans JavaScript. */
+function Biographie({ texte }: { texte: string | null }) {
+  if (!texte) return null;
+  const bio = typo(texte);
+  if (bio.length <= 600) return <p className="mt-2 whitespace-pre-line text-base text-ink-2">{bio}</p>;
+  return (
+    <details className="group mt-2">
+      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <span className="line-clamp-6 whitespace-pre-line text-base text-ink-2 group-open:line-clamp-none">{bio}</span>
+        <span className="mt-1 inline-block py-2 text-sm font-bold text-primary group-open:hidden">Lire la suite</span>
+        <span className="mt-1 hidden py-2 text-sm font-bold text-primary group-open:inline-block">Réduire</span>
+      </summary>
+    </details>
+  );
+}
+
+function Liens({ raw, nom }: { raw: unknown; nom: string }) {
+  const liens = liensPersonnalite(raw);
+  if (!liens.length) return null;
+  return (
+    <ul aria-label={`En savoir plus sur ${nom}`} className="mt-3 border-t border-line pt-2 text-sm">
+      {liens.map((l) => (
+        <li key={l.url}>
+          <a href={l.url} target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 font-semibold text-primary underline underline-offset-2 hover:text-primary-dark">
+            {l.label || new URL(l.url).host.replace(/^www\./, "")}<span className="sr-only"> (nouvel onglet)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

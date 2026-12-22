@@ -79,6 +79,9 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   publications), règles dans `src/lib/document.ts` (3,5 Mo, limite des envois), aperçu page par page `document-pdf.tsx` (pdf.js copié
   dans `public/pdfjs/` par `scripts/copier-pdf.mjs`, chargé à l'approche du document). Migration `document_joint` appliquée
   en local et sur Neon.
+- **Publications du 23/12/2026** : articles CIVIKA et Célébrez-Vous, portraits Vivimé Lucrèce Wavoeke et Olga Johnson (sources publiques,
+  sans photo). La page « Béninois qui comptent » coupait les biographies à 4 lignes et n'affichait pas les liens : corrigé
+  (`src/lib/personnalites.ts`).
 - **Fichiers publics servis par le site (22/12/2026)** : le coffre Blob de production est **privé** (CV, sauvegardes) et refusait tout
   dépôt « public » : photos de profil, visuels et images de pub échouaient en ligne. Ils sont maintenant déposés en privé
   (`src/lib/fichiers.ts`) et servis par `/fichiers/<dossier>/<nom>`, limité à profils, contenus, documents et pub ; cache d'un jour.

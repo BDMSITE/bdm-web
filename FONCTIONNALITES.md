@@ -76,7 +76,7 @@ Règles communes à toutes les rubriques (F-038 à F-041), puis une ligne par ru
 | F-047 | Les bonnes adresses : lieux et commerces de la diaspora, avec recommandations des membres | /adresses | V | ✅ |
 | F-048 | Bons plans & réductions (ex-« Avantages », ancienne adresse redirigée) | /bons-plans | V | ✅ |
 | F-049 | Le magazine : articles de la rédaction et articles de membres ; liens cliquables dans tous les textes du site | /magazine · /magazine/[slug] | V | ✅ |
-| F-050 | Béninois qui comptent : personnalités (fiches créées et modifiées par l'équipe) | /magazine/beninois-qui-comptent | V | ⚙️ fiches à rédiger |
+| F-050 | Béninois qui comptent : personnalités (fiches créées et modifiées par l'équipe) | /magazine/beninois-qui-comptent | V | ✅ 2 premières fiches le 23/12/2026, biographie entière et sources affichées |
 | F-051 | Mémoire & racines : lieux de mémoire (23 lieux et 2 itinéraires repris de l'ancien site, sources citées), guide nationalité (loi 2024-31), récit des Agudas, version anglaise Roots | /memoire · /memoire/[slug] · /en/roots | V | ⚙️ relecture historique des lieux |
 | F-052 | Retour au pays : témoignages de membres rentrés, offres taguées « retour au pays », accompagnement du HCBE | /retour-au-pays | V | ✅ |
 | F-053 | Entraide : chercher / trouver — besoins et offres d'aide, 9 catégories (hébergement d'urgence, traduction, démarches, santé, juridique, transport, rapatriement, mise en relation, autre), badge « Urgent », onglets Besoins / Offres, « Proposer mon aide » / « Demander cette aide » | /pratique/chercher-trouver | V | ✅ |

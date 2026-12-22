@@ -1,7 +1,7 @@
 # ÉTAT DU PROJET — Béninois du Monde
 
 > ⚠️ **Claude : lis ce fichier en début de session et METS-LE À JOUR à chaque étape franchie.**
-> Il est la mémoire du projet en cas de compactage de contexte. Dernière mise à jour : **22/12/2026** (back-office refondu).
+> Il est la mémoire du projet en cas de compactage de contexte. Dernière mise à jour : **22/12/2026** (back-office refondu ; nouvel accueil en local, à valider).
 
 ## Le projet en une phrase
 Média + réseau de la diaspora béninoise pour le HCBE, calqué sur reunionnaisdumonde.com,
@@ -42,6 +42,11 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
+- **Nouvel accueil et nouvel en-tête (F-164, 22/12/2026) — PAS EN LIGNE**, branche `feat/refonte-accueil` : `src/app/page.tsx`,
+  `SiteHeader accueil`, `MainNav` et `MobileMenu` (`header-extras.tsx`), `MapBand fixe`, `SiteFooter fresque={false}`.
+  Image `public/images/fresque-accueil.jpg` = recadrage de la fresque du pied de page. L'accueil ne diffuse plus que
+  l'emplacement MID (plus de SIDE ni BOTTOM : catalogue `pub-slots.ts` à jour). `/publier?type=EVENT` présélectionne le formulaire.
+  Les autres pages publiques ont le nouvel en-tête mais gardent leur ancien gabarit. À valider avant de continuer.
 - Audit ancien WordPress (14/09) → décision from scratch → CDC v2 « modèle média RDM » validé
 - **62 écrans maquette** (public + espace membre 9 + admin dashboard 13 + fiches détail + 404), données d'exemple
 - Design validé par Josué : header A « institutionnel inversé » (bandeau vert + nav claire + sticky + recherche + fil d'Ariane),

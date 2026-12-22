@@ -1,93 +1,223 @@
 import Link from "next/link";
-import { SiteHeader, SiteFooter, SectionTitle, AdSlot, AlertsBox } from "@/components/site/chrome";
+import Image from "next/image";
+import { ArrowRight } from "lucide-react";
+import { SiteHeader, SiteFooter, SectionTitle, AdSlot } from "@/components/site/chrome";
 import { PartnersBand } from "@/components/site/partners-band";
-import { ContentCard, EmptyState } from "@/components/site/content";
-import { listContents, siteCounts } from "@/lib/content";
+import { LiveTicker } from "@/components/site/live-ticker";
+import { MapBand } from "@/components/site/map-band";
+import { ContentCard, contentMeta } from "@/components/site/content";
+import { auth } from "@/lib/auth";
+import { listContents, mapData, siteCounts } from "@/lib/content";
 import { db } from "@/lib/db";
-import { profileHref } from "@/lib/routes";
+import { contentHref, profileHref } from "@/lib/routes";
 
-/* Accueil (CDC §7.2) — chaque section lit la base ; une section vide le dit. */
+/* Accueil (CDC §7.2). Ordre : la fresque, puis ce qui est vivant (mémoire, entraide,
+   magazine), puis les rubriques qui ont du contenu, la carte, et un seul bloc pour
+   toutes les rubriques encore vides. Tout est lu en base, aucun chiffre inventé. */
+
+const BOUTON = "inline-flex min-h-12 items-center justify-center rounded px-6 font-bold transition-colors";
+/* Espace insécable devant « : ; ! ? » : pas de signe seul en début de ligne. */
+const typo = (s: string) => s.replace(/ ([:;!?»])/g, "\u00a0$1");
+const LIEN = "inline-flex min-h-11 items-center gap-2 font-bold underline decoration-2 underline-offset-4";
 
 export default async function Home() {
-  const [une, articles, offres, adresses, bonsPlans, agenda, counts, experts] = await Promise.all([
-    listContents({ types: ["ARTICLE", "MEMBER_ARTICLE"], featured: true, take: 3 }),
-    listContents({ types: ["ARTICLE", "MEMBER_ARTICLE"], take: 4 }),
-    listContents({ types: ["JOB", "INTERNSHIP"], take: 4 }),
+  const [session, memoire, entraide, une, articles, offres, adresses, bonsPlans, agenda, experts, counts, carte] = await Promise.all([
+    auth(),
+    listContents({ types: ["MEMORY_PLACE"], take: 6 }),
+    listContents({ types: ["HELP_REQUEST"], take: 6 }),
+    listContents({ types: ["ARTICLE", "MEMBER_ARTICLE"], featured: true, take: 1 }),
+    listContents({ types: ["ARTICLE", "MEMBER_ARTICLE"], take: 5 }),
+    listContents({ types: ["JOB", "INTERNSHIP"], take: 3 }),
     listContents({ types: ["PLACE"], take: 3 }),
-    listContents({ types: ["DEAL"], take: 4 }),
+    listContents({ types: ["DEAL"], take: 3 }),
     listContents({ types: ["EVENT"], upcoming: true, take: 3 }),
+    db.profile.findMany({ where: { expertStatus: "APPROVED", user: { status: "ACTIVE" } }, orderBy: { expertAt: "desc" }, take: 3, select: { id: true, slug: true, displayName: true, headline: true, city: true, country: true, expertDomain: true } }),
     siteCounts(),
-    db.profile.findMany({ where: { expertStatus: "APPROVED", user: { status: "ACTIVE" } }, orderBy: { expertAt: "desc" }, take: 3, select: { id: true, slug: true, displayName: true, headline: true, city: true, country: true, expertDomain: true } }).then((items) => ({ items })),
+    mapData(),
   ]);
-  const aLaUne = une.items.length ? une.items : articles.items.slice(0, 3);
+
+  /* Un article n'apparaît qu'une fois : la une, puis les autres. */
+  const premier = une.items[0] ?? articles.items[0];
+  const suivants = articles.items.filter((a) => a.id !== premier?.id).slice(0, 3);
+
+  const rubriques = [
+    { pre: "Offres", em: "emploi & stages", href: "/emploi", items: offres.items },
+    { pre: "Événements", em: "à venir", href: "/agenda", items: agenda.items },
+    { pre: "Bonnes", em: "adresses", href: "/adresses", items: adresses.items },
+    { pre: "Bons plans &", em: "réductions", href: "/bons-plans", items: bonsPlans.items },
+  ].filter((r) => r.items.length > 0);
+
+  const aOuvrir = [
+    { vide: offres.items.length === 0, titre: "Une offre d'emploi ou un stage", texte: "Vous recrutez, ou votre entreprise cherche un stagiaire.", action: "Déposer une offre", href: "/publier?type=JOB" },
+    { vide: agenda.items.length === 0, titre: "Un événement", texte: "Fête, conférence, match, rencontre d'association.", action: "Annoncer un événement", href: "/publier?type=EVENT" },
+    { vide: adresses.items.length === 0, titre: "Une bonne adresse", texte: "Le restaurant, le salon ou la boutique que vous recommandez.", action: "Proposer une adresse", href: "/publier?type=PLACE" },
+    { vide: !premier, titre: "Un article", texte: "Votre parcours, un portrait, une nouvelle de votre communauté.", action: "Écrire un article", href: "/publier?type=MEMBER_ARTICLE" },
+    { vide: entraide.items.length === 0, titre: "Un coup de main", texte: "Une aide que vous cherchez, ou que vous pouvez donner.", action: "Publier une demande", href: "/publier?type=HELP_REQUEST" },
+    { vide: experts.length === 0, titre: "Vos compétences", texte: "Le HCBE relie les expertises de la diaspora aux projets du Bénin.", action: "Proposer mes compétences", href: "/compte/competences" },
+  ].filter((r) => r.vide);
 
   return (
     <>
-      <SiteHeader mapDefaultOpen />
+      <SiteHeader accueil />
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="space-y-12">
-            <section>
-              <SectionTitle pre="À la" em="une" href="/magazine" />
-              {aLaUne.length === 0 ? (
-                <EmptyState title="Les premiers articles arrivent" text="La rédaction prépare les premiers contenus du magazine." href="/publier" cta="Proposer un article" />
+      <main>
+        {/* La fresque en grand, la phrase et les deux boutons. */}
+        <section className="relative overflow-hidden bg-primary-darker lg:grid lg:min-h-[36rem] lg:grid-cols-[32rem_minmax(0,1fr)] xl:grid-cols-[calc(max(2.5rem,(100vw-72rem)/2+1rem)+28rem)_minmax(0,1fr)]">
+          <div className="relative h-[15rem] overflow-hidden sm:h-[22rem] lg:order-2 lg:h-auto">
+            <Image
+              src="/images/fresque-accueil.jpg"
+              alt="Fresque murale : des femmes et des hommes de la diaspora, de dos, se tiennent par les épaules sous un ciel étoilé"
+              fill
+              priority
+              sizes="(min-width: 1024px) 1500px, (min-width: 640px) 960px, 660px"
+              className="fresque-accueil object-cover object-[52%_30%]"
+            />
+          </div>
+          <div className="wax-bg relative bg-primary-darker px-5 py-9 text-white sm:px-10 sm:py-12 lg:flex lg:flex-col lg:justify-center lg:py-14 xl:pl-[max(2.5rem,calc((100vw-72rem)/2+1rem))]">
+            <h1 className="text-balance font-display text-[2.15rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl xl:text-[3.4rem]">
+              Le réseau des Béninois, où qu’ils{" "}
+              <span className="font-script text-[1.25em] font-bold leading-[0.8] tracking-normal text-accent">vivent</span>
+            </h1>
+            <p className="mt-5 max-w-md text-pretty text-lg leading-relaxed text-white/90">
+              Trouvez des compatriotes près de chez vous, demandez ou donnez un coup de main, et gardez le lien avec le pays.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              {session?.user ? (
+                <Link href="/publier" className={`${BOUTON} bg-accent text-ink hover:bg-accent-dark`}>Publier</Link>
               ) : (
-                <div className="grid gap-5 md:grid-cols-3">
-                  {aLaUne.map((a) => <ContentCard key={a.id} item={a} />)}
-                </div>
+                <Link href="/inscription" className={`${BOUTON} bg-accent text-ink hover:bg-accent-dark`}>Rejoindre</Link>
               )}
-            </section>
+              <a href="#explorer" className={`${BOUTON} border-2 border-white/70 text-white hover:border-white hover:bg-white hover:text-primary-darker`}>Explorer</a>
+            </div>
+          </div>
+        </section>
 
-            <section>
-              <SectionTitle pre="Offres" em="emploi & stages" href="/emploi" />
-              {offres.items.length === 0 ? (
-                <EmptyState title="Aucune offre pour l'instant" text="Les offres d'emploi et de stage apparaîtront ici dès qu'un recruteur en publiera." href="/publier" cta="Déposer une offre" />
-              ) : (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {offres.items.map((o) => <ContentCard key={o.id} item={o} compact />)}
-                </div>
-              )}
-            </section>
+        <LiveTicker />
+        <div id="explorer" />
 
-            {articles.items.length > 0 && (
-              <section>
-                <SectionTitle pre="Les derniers" em="articles" href="/magazine" />
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {articles.items.map((a) => <ContentCard key={a.id} item={a} compact />)}
+        {/* Lieux de mémoire : pas de photo en base, donc une affiche de noms. */}
+        {memoire.items.length > 0 && (
+          <section className="relative bg-accent text-ink" aria-labelledby="t-memoire">
+            <div aria-hidden className="wax-bg-jaune absolute inset-y-0 left-0 hidden w-2/5 [mask-image:linear-gradient(90deg,#000_45%,transparent)] lg:block" />
+            <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-14 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-14 lg:py-20">
+              <div>
+                <h2 id="t-memoire" className="text-balance font-display text-3xl font-extrabold leading-tight sm:text-4xl">
+                  Revenir aux <span className="font-script text-[1.3em] font-bold leading-[0.8] text-primary-darker">racines</span>
+                </h2>
+                <p className="mt-4 max-w-md text-pretty leading-relaxed">
+                  Palais, musées, villages et lieux de la mémoire de l&apos;esclavage : préparez votre visite ou racontez-les à vos enfants.
+                </p>
+                <Link href="/memoire" className={`${BOUTON} mt-6 bg-primary-darker text-white hover:bg-primary-dark`}>
+                  {(counts.byType.MEMORY_PLACE ?? 0) > memoire.items.length ? `Voir les ${counts.byType.MEMORY_PLACE} lieux` : "Voir les lieux"}
+                </Link>
+              </div>
+              <ul className="border-t-2 border-ink">
+                {memoire.items.map((l) => (
+                  <li key={l.id} className="border-b border-ink/30 max-sm:nth-[n+5]:hidden">
+                    <Link href={contentHref(l.type, l.slug)} className="group grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
+                      <span className="text-balance font-display text-xl font-extrabold leading-snug decoration-2 underline-offset-4 group-hover:underline sm:text-2xl">{typo(l.title)}</span>
+                      {l.city && <span className="font-semibold">{l.city}</span>}
+                      {l.excerpt && <span className="line-clamp-2 max-w-[62ch] text-[0.95rem] leading-relaxed sm:col-span-2 sm:line-clamp-1">{l.excerpt}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {/* Entraide */}
+        {entraide.items.length > 0 && (
+          <section className="mx-auto max-w-6xl px-4 py-14 lg:py-20" aria-labelledby="t-entraide">
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+              <div className="max-w-xl">
+                <h2 id="t-entraide" className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
+                  Un coup de <span className="font-script text-[1.3em] font-bold leading-[0.8] text-primary">main</span>
+                </h2>
+                <p className="mt-3 text-pretty leading-relaxed text-ink-2">Ils cherchent un contact, un partenaire ou un conseil. Vous connaissez peut-être la bonne personne.</p>
+              </div>
+              <Link href="/publier?type=HELP_REQUEST" className={`${BOUTON} bg-primary text-white hover:bg-primary-dark`}>Demander ou proposer</Link>
+            </div>
+            <ul className="mt-8 grid gap-x-12 border-t border-line md:grid-cols-2">
+              {entraide.items.map((e) => (
+                <li key={e.id} className="border-b border-line max-md:nth-[n+4]:hidden">
+                  <Link href={contentHref(e.type, e.slug)} className="group flex h-full items-start justify-between gap-5 py-5">
+                    <span className="min-w-0">
+                      <span className="block font-display text-lg font-bold leading-snug group-hover:text-primary">{typo(e.title)}</span>
+                      {e.excerpt && <span className="mt-1.5 line-clamp-2 text-[0.95rem] leading-relaxed text-ink-2">{e.excerpt}</span>}
+                      <span className="mt-2 block text-sm font-semibold text-muted">
+                        {e.help?.urgent && <strong className="mr-2 text-danger">Urgent</strong>}
+                        {[e.city, e.country].filter(Boolean).join(", ")}
+                      </span>
+                    </span>
+                    <ArrowRight aria-hidden className="mt-1 h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/pratique/chercher-trouver" className={`${LIEN} mt-5 text-primary hover:text-primary-dark`}>
+              Toute l&apos;entraide{entraide.total > entraide.items.length ? ` (${entraide.total})` : ""}
+            </Link>
+          </section>
+        )}
+
+        {/* Magazine : l'article de tête en grand, les autres à côté. */}
+        {premier && (
+          <section className="bg-paper-2" aria-labelledby="t-magazine">
+            <div className="mx-auto max-w-6xl px-4 py-14 lg:py-20">
+              <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+                <h2 id="t-magazine" className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
+                  À lire dans le <span className="font-script text-[1.3em] font-bold leading-[0.8] text-primary">magazine</span>
+                </h2>
+                <Link href="/magazine" className={`${LIEN} text-primary hover:text-primary-dark`}>Tous les articles</Link>
+              </div>
+              <div className={`mt-8 grid gap-8 ${suivants.length > 0 ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14" : ""}`}>
+                <article>
+                  {premier.cover && (
+                    <Link href={contentHref(premier.type, premier.slug)} tabIndex={-1} aria-hidden className="relative mb-5 block aspect-[16/9] overflow-hidden bg-line">
+                      <Image src={premier.cover} alt="" fill unoptimized sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
+                    </Link>
+                  )}
+                  <h3 className="text-balance font-display text-2xl font-extrabold leading-tight sm:text-4xl">
+                    <Link href={contentHref(premier.type, premier.slug)} className="hover:text-primary">{typo(premier.title)}</Link>
+                  </h3>
+                  {premier.excerpt && <p className="mt-4 max-w-[60ch] text-pretty text-lg leading-relaxed text-ink-2">{premier.excerpt}</p>}
+                  <Link href={contentHref(premier.type, premier.slug)} aria-label={`Lire l'article : ${premier.title}`} className={`${BOUTON} mt-6 border-2 border-primary text-primary hover:bg-primary hover:text-white`}>Lire l&apos;article</Link>
+                </article>
+                {suivants.length > 0 && (
+                  <ul className="border-t border-ink/20">
+                    {suivants.map((a) => (
+                      <li key={a.id} className="border-b border-ink/20 py-5">
+                        <h3 className="text-balance font-display text-xl font-bold leading-snug">
+                          <Link href={contentHref(a.type, a.slug)} className="hover:text-primary">{typo(a.title)}</Link>
+                        </h3>
+                        {a.excerpt && <p className="mt-2 line-clamp-3 leading-relaxed text-ink-2">{a.excerpt}</p>}
+                        {contentMeta(a).length > 0 && <p className="mt-2 text-sm font-semibold text-muted">{contentMeta(a).join(", ")}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Rubriques qui ont déjà du contenu */}
+        {(rubriques.length > 0 || experts.length > 0) && (
+          <div className="mx-auto max-w-6xl space-y-12 px-4 pt-14 lg:pt-20">
+            {rubriques.map((r) => (
+              <section key={r.href}>
+                <SectionTitle pre={r.pre} em={r.em} href={r.href} />
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {r.items.map((o) => <ContentCard key={o.id} item={o} compact={!o.cover} />)}
                 </div>
               </section>
-            )}
-
-            <AdSlot slot="MID" section="accueil" />
-
-            <section>
-              <SectionTitle pre="Bonnes" em="adresses" href="/adresses" />
-              {adresses.items.length === 0 ? (
-                <EmptyState title="Aucune adresse référencée" text="Restaurants, commerces et services béninois dans le monde : proposez la vôtre." href="/publier" cta="Proposer une adresse" />
-              ) : (
-                <div className="grid gap-5 sm:grid-cols-3">
-                  {adresses.items.map((a) => <ContentCard key={a.id} item={a} />)}
-                </div>
-              )}
-            </section>
-
-            {bonsPlans.items.length > 0 && (
+            ))}
+            {experts.length > 0 && (
               <section>
-                <SectionTitle pre="Bons plans &" em="réductions" href="/bons-plans" />
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {bonsPlans.items.map((a) => <ContentCard key={a.id} item={a} compact />)}
-                </div>
-              </section>
-            )}
-
-            <section>
-              <SectionTitle pre="Compétences de la" em="diaspora" href="/communaute/competences" />
-              {experts.items.length === 0 ? (
-                <EmptyState title="Les premiers profils experts arrivent" text="Le HCBE met en relation les expertises de la diaspora avec les projets du Bénin. Proposez vos compétences depuis votre espace." href="/compte/competences" cta="Proposer mes compétences" />
-              ) : (
-                <div className="grid gap-4 sm:grid-cols-3">
-                  {experts.items.map((p) => (
+                <SectionTitle pre="Compétences de la" em="diaspora" href="/communaute/competences" />
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {experts.map((p) => (
                     <article key={p.id} className="card-soft border border-line bg-paper p-4">
                       <p className="font-bold leading-tight"><Link href={profileHref(p.slug)} className="hover:text-primary">{p.displayName}</Link></p>
                       <p className="text-sm text-ink-2">{p.expertDomain}{p.headline ? ` · ${p.headline}` : ""}</p>
@@ -95,40 +225,74 @@ export default async function Home() {
                     </article>
                   ))}
                 </div>
-              )}
-            </section>
-
-            <section>
-              <SectionTitle pre="Événements" em="à venir" href="/agenda" />
-              {agenda.items.length === 0 ? (
-                <EmptyState title="Aucun événement annoncé" text="Les prochains rendez-vous de la communauté s'afficheront ici." href="/publier" cta="Annoncer un événement" />
-              ) : (
-                <div className="grid gap-4 sm:grid-cols-3">
-                  {agenda.items.map((e) => <ContentCard key={e.id} item={e} compact />)}
-                </div>
-              )}
-            </section>
+              </section>
+            )}
           </div>
+        )}
 
-          <aside className="space-y-8">
-            <AdSlot slot="SIDE" section="accueil" />
-            <AlertsBox />
-            <div className="border border-line bg-paper-2 p-4 text-sm">
-              <p className="font-display text-lg font-bold">Le réseau aujourd&apos;hui</p>
-              <p className="mt-1 text-ink-2">
-                <strong className="text-ink">{counts.members.toLocaleString("fr-FR")}</strong> membre{counts.members > 1 ? "s" : ""} dans l&apos;annuaire
-                {counts.countries > 0 && <> · <strong className="text-ink">{counts.countries}</strong> pays</>}
+        <AdSlot slot="MID" section="accueil" className="mx-auto max-w-6xl px-4 pt-14 lg:pt-20" />
+
+        {/* La carte, avec les membres et les pays */}
+        <section id="carte" className="pt-14 lg:pt-20" aria-labelledby="t-carte">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-8 gap-y-4 px-4 pb-8">
+            <div className="max-w-xl">
+              <h2 id="t-carte" className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
+                Qui vit près de chez <span className="font-script text-[1.3em] font-bold leading-[0.8] whitespace-nowrap text-primary">vous&nbsp;?</span>
+              </h2>
+              <p className="mt-3 text-pretty leading-relaxed text-ink-2">
+                {counts.members > 0 ? (
+                  <>
+                    <strong className="text-ink">{counts.members.toLocaleString("fr-FR")} membre{counts.members > 1 ? "s" : ""}</strong>
+                    {counts.countries > 0 && <> dans <strong className="text-ink">{counts.countries} pays</strong></>} : touchez un point pour voir qui s&apos;y trouve.
+                  </>
+                ) : (
+                  "Les membres apparaissent ici, ville par ville."
+                )}
               </p>
-              <Link href="/inscription" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">
-                Rejoindre gratuitement
-              </Link>
             </div>
-          </aside>
-        </div>
-      </main>
-      <PartnersBand />
+            <Link href={session?.user ? "/communaute/membres" : "/inscription"} className={`${BOUTON} bg-primary text-white hover:bg-primary-dark`}>
+              {session?.user ? "Voir les membres" : "Apparaître sur la carte"}
+            </Link>
+          </div>
+          <MapBand fixe data={carte} membres={counts.members} pays={counts.countries} />
+        </section>
 
-      <SiteFooter />
+        {/* Un seul bloc pour toutes les rubriques encore vides */}
+        {aOuvrir.length > 0 && (
+          <section className="wax-bg bg-primary-darker text-white" aria-labelledby="t-premier">
+            <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-14 lg:py-20">
+              <div>
+                <h2 id="t-premier" className="text-balance font-display text-3xl font-extrabold leading-tight sm:text-4xl">
+                  Soyez le premier à <span className="font-script text-[1.3em] font-bold leading-[0.8] text-accent">publier</span>
+                </h2>
+                <p className="mt-4 text-pretty leading-relaxed text-white/90">
+                  Ces rubriques attendent leur premier contenu. C&apos;est gratuit, et l&apos;équipe relit avant la mise en ligne.
+                </p>
+                <Link href="/compte/alertes" className={`${LIEN} mt-4 text-accent hover:text-white`}>Me prévenir par e-mail</Link>
+              </div>
+              <ul className="border-t border-white/30">
+                {aOuvrir.map((r) => (
+                  <li key={r.href} className="border-b border-white/30">
+                    <Link href={r.href} className="group flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
+                      <span className="min-w-0 sm:flex-1">
+                        <span className="block font-display text-xl font-bold">{r.titre}</span>
+                        <span className="mt-0.5 block text-white/85">{r.texte}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-2 font-bold text-accent decoration-2 underline-offset-4 group-hover:underline">
+                        {r.action} <ArrowRight aria-hidden className="h-4 w-4" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        <PartnersBand />
+      </main>
+
+      <SiteFooter fresque={false} />
     </>
   );
 }

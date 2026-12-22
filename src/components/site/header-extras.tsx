@@ -2,54 +2,34 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Search, Menu, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ChevronRight, Menu, Search, X } from "lucide-react";
 import { NAV } from "./nav-data";
 import { logoutAction } from "@/lib/actions/auth";
 
-/* Barre sticky compacte : apparaît après 280 px de défilement (proposition 1). */
+/* Navigation principale (grand écran) : la rubrique ouverte est soulignée en jaune. */
 
-export function StickyBar() {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 280);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
+export function MainNav() {
+  const pathname = usePathname();
   return (
-    <div
-      aria-hidden={!visible}
-      className={`fixed inset-x-0 top-0 z-40 bg-primary-darker text-white shadow-md transition-transform duration-200 ${
-        visible ? "translate-y-0" : "-translate-y-full"
-      }`}
-    >
-      <div className="flex h-12 w-full items-center gap-7 px-6">
-        <Link href="/" className="shrink-0 font-display text-lg font-extrabold leading-none">
-          Béninois<span className="font-script text-xl font-semibold text-accent"> du Monde</span>
-        </Link>
-        <nav className="hidden flex-1 items-center gap-6 text-[0.78rem] font-bold uppercase tracking-wide lg:flex">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="whitespace-nowrap text-white/85 hover:text-accent">
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-4">
-          <Link href="/recherche" aria-label="Rechercher" className="text-white/80 hover:text-accent">
-            <Search aria-hidden className="h-4.5 w-4.5" />
-          </Link>
-          <Link
-            href="/publier"
-            className="whitespace-nowrap rounded bg-accent px-4 py-1.5 text-[0.8rem] font-bold text-ink hover:bg-accent-dark"
-          >
-            Publier
-          </Link>
-        </div>
-      </div>
-    </div>
+    <nav aria-label="Navigation principale" className="hidden self-stretch xl:block">
+      <ul className="flex h-full items-stretch">
+        {NAV.map((n) => {
+          const ici = pathname === n.href || pathname.startsWith(`${n.href}/`);
+          return (
+            <li key={n.href} className="flex">
+              <Link
+                href={n.href}
+                aria-current={ici ? "page" : undefined}
+                className={`relative flex items-center whitespace-nowrap px-3 text-[0.95rem] font-semibold transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-1 after:origin-left after:bg-accent after:transition-transform after:duration-200 hover:text-primary hover:after:scale-x-100 motion-reduce:after:transition-none ${ici ? "text-primary-dark after:scale-x-100" : "text-ink after:scale-x-0"}`}
+              >
+                {n.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -160,103 +140,95 @@ export function Crumbs() {
 }
 
 
-/* Menu mobile plein écran (burger) — nav complète + recherche + actions. */
+/* Menu mobile plein écran : <dialog> natif (touche Échap et focus gérés par le navigateur). */
 
 export function MobileMenu({ user }: { user: { name: string | null; staff: boolean } | null }) {
-  const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const ref = useRef<HTMLDialogElement>(null);
+  const pathname = usePathname();
+  const close = () => ref.current?.close();
 
+  /* Une page s'ouvre, ou l'écran devient large : le menu se referme. */
+  useEffect(() => { ref.current?.close(); }, [pathname]);
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [open]);
+    const mq = window.matchMedia("(min-width: 1280px)");
+    const onChange = () => { if (mq.matches) ref.current?.close(); };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const bouton = "flex min-h-12 items-center justify-center rounded px-4 text-center font-bold";
 
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
-        className="flex shrink-0 items-center gap-2 rounded border border-line px-3 py-2 text-sm font-semibold text-ink-2 hover:border-primary hover:text-primary md:hidden"
+        type="button"
+        onClick={() => ref.current?.showModal()}
+        className="flex h-11 shrink-0 items-center gap-2 rounded bg-primary px-3.5 text-sm font-bold text-white hover:bg-primary-dark xl:hidden"
         aria-label="Ouvrir le menu"
-        aria-expanded={open}
+        aria-haspopup="dialog"
       >
         <Menu aria-hidden className="h-5 w-5" /> Menu
       </button>
 
-      {open && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} aria-hidden />
-          <div className="absolute inset-y-0 right-0 flex w-[300px] max-w-[85vw] flex-col bg-primary-darker text-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-              <span className="font-display text-lg font-extrabold">
-                Béninois<span className="font-script text-xl font-semibold text-accent"> du Monde</span>
-              </span>
-              <button onClick={() => setOpen(false)} aria-label="Fermer le menu" className="text-white/80 hover:text-accent">
-                <X aria-hidden className="h-6 w-6" />
-              </button>
-            </div>
+      <dialog ref={ref} aria-label="Menu" className="menu-mobile wax-bg bg-primary-darker text-white">
+        <div className="flex min-h-full flex-col">
+          <div className="flex h-16 shrink-0 items-center justify-between px-5">
+            <Link href="/" onClick={close} className="font-display text-xl font-extrabold">
+              Béninois<span className="font-script text-[1.4rem] font-semibold text-accent"> du Monde</span>
+            </Link>
+            <button type="button" onClick={close} aria-label="Fermer le menu" className="-mr-2 flex h-11 w-11 items-center justify-center hover:text-accent">
+              <X aria-hidden className="h-6 w-6" />
+            </button>
+          </div>
 
-            <form action="/recherche" className="border-b border-white/10 p-4">
-              <input
-                type="search"
-                name="q"
-                aria-label="Rechercher sur le site"
-                placeholder="Rechercher sur le site…"
-                className="w-full rounded-md border border-white/25 bg-white/10 px-3 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-accent focus:outline-none"
-              />
-            </form>
+          <form action="/recherche" className="mx-5 mt-1 flex items-center gap-3 rounded bg-white px-4 text-ink">
+            <Search aria-hidden className="h-5 w-5 shrink-0 text-muted" />
+            <input type="search" name="q" aria-label="Rechercher sur le site" placeholder="Rechercher sur le site" className="h-12 w-full bg-transparent text-base placeholder:text-muted focus:outline-none" />
+          </form>
 
-            <nav className="flex-1 overflow-y-auto p-3">
-              {NAV.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  onClick={close}
-                  className="block rounded px-3 py-3 text-[0.95rem] font-bold uppercase tracking-wide text-white/85 hover:bg-white/10 hover:text-accent"
-                >
-                  {n.label}
-                </Link>
-              ))}
-              <div className="my-2 h-px bg-white/10" />
-              {[
-                { label: "Mémoire & racines", href: "/memoire" },
-                { label: "Le HCBE", href: "/hcbe" },
-                { label: "Contact", href: "/contact" },
-              ].map((n) => (
-                <Link key={n.href} href={n.href} onClick={close} className="block rounded px-3 py-2.5 text-sm font-semibold text-white/70 hover:bg-white/10 hover:text-accent">
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="space-y-2.5 border-t border-white/10 p-4">
-              <Link href="/publier" onClick={close} className="block rounded bg-accent py-2.5 text-center text-sm font-bold text-ink hover:bg-accent-dark">
-                Publier
-              </Link>
-              {user ? (
-                <>
-                  <Link href="/compte" onClick={close} className="block truncate rounded border border-white/30 py-2.5 text-center text-sm font-bold text-white/90 hover:border-accent hover:text-accent">
-                    {user.name ?? "Mon espace"}
-                  </Link>
-                  {user.staff && (
-                    <Link href="/admin" onClick={close} className="block rounded border border-white/30 py-2.5 text-center text-sm font-bold text-white/90 hover:border-accent hover:text-accent">
-                      Administration
+          <nav aria-label="Navigation principale" className="flex-1 px-5 py-4">
+            <ul className="divide-y divide-white/15">
+              {[...NAV, { label: "Mémoire & racines", href: "/memoire" }, { label: "Entraide", href: "/pratique/chercher-trouver" }].map((n) => {
+                const ici = pathname === n.href || pathname.startsWith(`${n.href}/`);
+                return (
+                  <li key={n.href}>
+                    <Link href={n.href} onClick={close} aria-current={ici ? "page" : undefined} className={`flex min-h-13 items-center justify-between font-display text-xl font-bold hover:text-accent ${ici ? "text-accent" : ""}`}>
+                      {n.label}
+                      <ChevronRight aria-hidden className="h-5 w-5 text-white/60" />
                     </Link>
-                  )}
-                  <form action={logoutAction}>
-                    <button className="w-full rounded py-2 text-center text-sm font-semibold text-white/60 hover:text-accent">
-                      Se déconnecter
-                    </button>
-                  </form>
-                </>
-              ) : (
-                <Link href="/connexion" onClick={close} className="block rounded border border-white/30 py-2.5 text-center text-sm font-bold text-white/90 hover:border-accent hover:text-accent">
-                  Se connecter
-                </Link>
-              )}
-            </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <ul className="mt-3 flex flex-wrap gap-x-6">
+              {[{ label: "Le HCBE", href: "/hcbe" }, { label: "Contact", href: "/contact" }, { label: "English", href: "/en/roots" }].map((n) => (
+                <li key={n.href}>
+                  <Link href={n.href} onClick={close} className="flex min-h-11 items-center text-white/85 hover:text-accent">{n.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="grid shrink-0 grid-cols-2 gap-3 px-5 pb-6">
+            {user ? (
+              <>
+                <Link href="/compte" onClick={close} className={`${bouton} bg-white text-primary-darker`}>Mon espace</Link>
+                <Link href="/publier" onClick={close} className={`${bouton} bg-accent text-ink`}>Publier</Link>
+                {user.staff && <Link href="/admin" onClick={close} className={`${bouton} border border-white/50 hover:border-accent hover:text-accent`}>Administration</Link>}
+                <form action={logoutAction} className={user.staff ? "" : "col-span-2"}>
+                  <button className={`${bouton} w-full text-white/85 hover:text-accent`}>Se déconnecter</button>
+                </form>
+              </>
+            ) : (
+              <>
+                <Link href="/inscription" onClick={close} className={`${bouton} bg-accent text-ink`}>Rejoindre</Link>
+                <Link href="/connexion" onClick={close} className={`${bouton} border border-white/50 hover:border-accent hover:text-accent`}>Se connecter</Link>
+                <Link href="/publier" onClick={close} className={`${bouton} col-span-2 text-white/85 hover:text-accent`}>Publier un contenu</Link>
+              </>
+            )}
           </div>
         </div>
-      )}
+      </dialog>
     </>
   );
 }

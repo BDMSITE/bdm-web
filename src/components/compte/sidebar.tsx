@@ -44,7 +44,7 @@ export function CompteSidebar({ name, meta, adhesion = false, adherent = false }
   const pathname = usePathname();
   const menu = adhesion ? MENU : MENU.filter((m) => m.href !== "/compte/adhesion");
   return (
-    <aside className="h-fit border border-line lg:sticky lg:top-4">
+    <aside className="h-fit border border-line lg:sticky lg:top-22">
       <div className="flex items-center gap-3 border-b border-line bg-paper-2 p-4">
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent font-display font-black text-ink">
           {name.charAt(0).toUpperCase()}

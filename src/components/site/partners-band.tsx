@@ -18,37 +18,24 @@ export async function PartnersBand() {
   if (partners.length === 0) return null;
 
   return (
-    <section className="border-y-2 border-line bg-paper-2" aria-labelledby="partenaires-titre">
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-primary">Ils avancent avec nous</p>
-            <h2 id="partenaires-titre" className="section-title mt-1 text-2xl text-ink sm:text-3xl">
-              Nos <em>partenaires</em>
-            </h2>
-          </div>
-          <Link href="/annonceurs" className="whitespace-nowrap bg-accent px-5 py-2.5 text-sm font-extrabold uppercase tracking-wide text-ink hover:bg-accent-dark">
-            Devenir partenaire →
+    <section className="bg-paper-2" aria-labelledby="partenaires-titre">
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+          <h2 id="partenaires-titre" className="font-display text-xl font-extrabold">Nos partenaires</h2>
+          <Link href="/annonceurs" className="inline-flex min-h-11 items-center font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
+            Devenir partenaire
           </Link>
         </div>
 
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <ul className="mt-5 grid grid-cols-2 items-center gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
           {partners.map((p) => (
             <li key={p.id}>
-              <a
-                href={clickHref(p.id)}
-                target="_blank"
-                rel="noopener sponsored"
-                className="group flex h-full flex-col items-center justify-center gap-4 border border-line bg-paper px-6 py-8 text-center transition hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_14px_30px_-18px_rgba(0,0,0,.4)]"
-              >
-                <span className="flex h-24 w-full items-center justify-center">
-                  {p.image ? (
-                    <Image src={p.image} alt="" width={200} height={96} unoptimized className="max-h-24 w-auto max-w-[170px] object-contain" />
-                  ) : (
-                    <span className="font-display text-xl font-extrabold">{p.advertiser}</span>
-                  )}
-                </span>
-                <span className="font-display text-base font-extrabold leading-tight text-ink group-hover:text-primary">{p.advertiser}</span>
+              <a href={clickHref(p.id)} target="_blank" rel="noopener sponsored" title={p.advertiser} className="flex h-24 items-center justify-center rounded bg-paper p-4 transition-shadow hover:shadow-[0_10px_24px_-14px_rgba(0,0,0,.45)]">
+                {p.image ? (
+                  <Image src={p.image} alt={p.advertiser} width={200} height={96} unoptimized className="max-h-16 w-auto max-w-full object-contain" />
+                ) : (
+                  <span className="text-center font-display text-lg font-extrabold leading-tight">{p.advertiser}</span>
+                )}
               </a>
             </li>
           ))}

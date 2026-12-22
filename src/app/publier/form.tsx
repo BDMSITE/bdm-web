@@ -29,9 +29,9 @@ type PublishType = (typeof TYPES)[number]["value"];
 
 const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
 
-export function PublierForm() {
+export function PublierForm({ typeInitial }: { typeInitial?: string }) {
   const [state, action, pending] = useActionState<PublishState, FormData>(publishAction, {});
-  const [type, setType] = useState<PublishType>("MEMBER_ARTICLE");
+  const [type, setType] = useState<PublishType>(TYPES.find((t) => t.value === typeInitial)?.value ?? "MEMBER_ARTICLE");
   const invalid = (champ: string) => (state.champ === champ ? true : undefined);
 
   const isJob = type === "JOB" || type === "INTERNSHIP";

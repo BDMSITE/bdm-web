@@ -1,11 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Bell, BriefcaseBusiness, CircleUserRound, LogOut, ShieldCheck, Music2, MessageCircle, MessageSquare } from "lucide-react";
+import { Bell, CircleUserRound, LogOut, Search, ShieldCheck, Music2, MessageCircle, MessageSquare } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { logoutAction } from "@/lib/actions/auth";
 import { NAV } from "./nav-data";
-import { StickyBar, Crumbs, MobileMenu } from "./header-extras";
+import { Crumbs, MainNav, MobileMenu } from "./header-extras";
 import { MapBand } from "./map-band";
 import { LiveTicker } from "./live-ticker";
 import { LogoWord } from "./logo-word";
@@ -22,137 +22,80 @@ export { NAV };
 
 const STAFF = new Set(["EDITOR", "MODERATOR", "ADMIN"]);
 
-export async function SiteHeader({ mapDefaultOpen = false }: { mapDefaultOpen?: boolean }) {
-  const socials = await socialLinks();
-  const [session, carte, counts] = await Promise.all([auth(), mapData(), siteCounts()]);
+/* `accueil` : la page d'accueil place elle-même le bandeau « En direct » et la carte. */
+export async function SiteHeader({ accueil = false }: { accueil?: boolean }) {
+  const [session, carte, counts] = await Promise.all([auth(), accueil ? null : mapData(), accueil ? null : siteCounts()]);
   const user = session?.user ?? null;
   const nonLus = user ? await db.message.count({ where: { toUserId: user.id, readAt: null } }).catch(() => 0) : 0;
   const isStaff = STAFF.has(user?.role ?? "");
+  const icone = "relative flex h-11 w-10 items-center justify-center text-ink-2 hover:text-primary";
 
   return (
     <>
       <a href="#contenu" className="skip-link">Aller au contenu</a>
-      <StickyBar />
-      <header className="border-b border-line bg-paper">
-        {/* Rangée haute claire façon modèle : recherche · logo centré · réseaux + connexion */}
-        <div className="flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] md:py-6">
-          <form action="/recherche" className="hidden md:flex">
-            <input
-              type="search"
-              name="q"
-              aria-label="Rechercher sur le site"
-              placeholder="Recherchez sur le site"
-              className="h-11 w-52 border border-line bg-paper px-4 text-sm shadow-[0_2px_4px_rgba(0,0,0,0.12)] focus:border-primary focus:outline-none lg:w-60"
-            />
-            <button className="h-11 bg-primary px-4 text-xs font-extrabold uppercase text-white hover:bg-primary-dark">
-              Ok
-            </button>
-          </form>
-
-          <Link href="/" className="min-w-0 text-center md:justify-self-center">
-            <span className="block font-display text-[1.7rem] font-extrabold leading-none text-primary-darker sm:text-4xl">
-              Béninois
-            </span>
-            <LogoWord className="block font-script text-[1.45rem] leading-none text-primary sm:text-[1.8rem]" />
+      <header className="sticky top-0 z-40 border-b border-line bg-paper">
+        <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6 xl:h-[4.5rem]">
+          <Link href="/" aria-label="Béninois du Monde, accueil" className="shrink-0">
+            <span className="block font-display text-[1.45rem] font-extrabold leading-none text-primary-darker xl:text-[1.6rem]">Béninois</span>
+            <LogoWord className="block font-script text-[1.3rem] font-semibold leading-[0.95] text-primary xl:text-[1.4rem]" />
           </Link>
 
-          <div className="flex items-center justify-end gap-4 lg:gap-5">
-            <ul className="hidden items-center gap-2.5 lg:flex">
-              {socials.filter((s) => ["facebook", "linkedin", "instagram"].includes(s.key)).map((s) => (
-                <li key={s.label}>
-                  <a
-                    href={s.url || "/contact"}
-                    target={s.url ? "_blank" : undefined}
-                    rel={s.url ? "noopener" : undefined}
-                    title={s.url ? s.label : `${s.label} : page en cours d'ouverture, écrivez-nous`}
-                    aria-label={s.label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary-dark"
-                  >
-                    {ICONS[s.key]?.({})}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <MainNav />
+
+          <form action="/recherche" className="hidden max-w-md flex-1 items-center gap-2.5 rounded border border-line bg-paper-2 px-3.5 focus-within:border-primary md:flex xl:hidden">
+            <Search aria-hidden className="h-4.5 w-4.5 shrink-0 text-muted" />
+            <input type="search" name="q" aria-label="Rechercher sur le site" placeholder="Rechercher sur le site" className="h-11 w-full bg-transparent text-sm placeholder:text-muted focus:outline-none" />
+          </form>
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            <Link href="/recherche" aria-label="Rechercher" title="Rechercher" className={`${icone} md:hidden xl:flex`}>
+              <Search aria-hidden className="h-5 w-5" />
+            </Link>
             {user ? (
-              <div className="hidden items-center gap-3 md:flex">
-                <Link
-                  href="/compte"
-                  className="flex items-center gap-2 text-sm font-semibold text-ink-2 hover:text-primary"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-light font-display text-sm font-bold text-primary-dark">
-                    {(user.name ?? user.email ?? "?").charAt(0).toUpperCase()}
-                  </span>
-                  <span className="max-w-[9rem] truncate">{user.name ?? "Mon espace"}</span>
-                </Link>
+              <div className="hidden items-center md:flex">
                 {nonLus > 0 && (
-                  <Link href="/compte/messages" aria-label={`${nonLus} message${nonLus > 1 ? "s" : ""} non lu${nonLus > 1 ? "s" : ""}`} title="Messages non lus" className="relative text-muted hover:text-primary">
+                  <Link href="/compte/messages" aria-label={`${nonLus} message${nonLus > 1 ? "s" : ""} non lu${nonLus > 1 ? "s" : ""}`} title="Messages non lus" className={icone}>
                     <MessageSquare aria-hidden className="h-5 w-5" />
-                    <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">{nonLus > 9 ? "9+" : nonLus}</span>
+                    <span className="absolute right-0 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">{nonLus > 9 ? "9+" : nonLus}</span>
                   </Link>
                 )}
                 {isStaff && (
-                  <Link href="/admin" aria-label="Administration" title="Administration" className="text-muted hover:text-primary">
+                  <Link href="/admin" aria-label="Administration" title="Administration" className={icone}>
                     <ShieldCheck aria-hidden className="h-5 w-5" />
                   </Link>
                 )}
-                <form action={logoutAction}>
-                  <button aria-label="Se déconnecter" title="Se déconnecter" className="text-muted hover:text-primary">
+                <Link href="/compte" title={user.name ?? "Mon espace"} className="flex h-11 items-center gap-2 px-1.5 text-sm font-semibold text-ink hover:text-primary">
+                  <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-light font-display text-sm font-bold text-primary-dark">
+                    {(user.name ?? user.email ?? "?").charAt(0).toUpperCase()}
+                  </span>
+                  <span className="whitespace-nowrap">Mon espace</span>
+                </Link>
+                <form action={logoutAction} className="flex">
+                  <button aria-label="Se déconnecter" title="Se déconnecter" className={icone}>
                     <LogOut aria-hidden className="h-5 w-5" />
                   </button>
                 </form>
               </div>
             ) : (
-              <Link
-                href="/connexion"
-                className="hidden items-center gap-2 text-sm font-semibold text-ink-2 hover:text-primary md:flex"
-              >
-                <CircleUserRound aria-hidden className="h-6 w-6 text-muted" />
+              <Link href="/connexion" className="hidden h-11 items-center gap-2 whitespace-nowrap px-1.5 text-sm font-semibold text-ink hover:text-primary md:flex">
+                <CircleUserRound aria-hidden className="h-5 w-5 text-muted" />
                 Se connecter
               </Link>
             )}
-            <Link
-              href="/publier"
-              className="hidden rounded bg-accent px-4 py-2 text-sm font-bold text-ink hover:bg-accent-dark md:inline-block"
-            >
+            <Link href="/publier" className="hidden h-11 items-center rounded bg-accent px-5 text-sm font-bold text-ink hover:bg-accent-dark sm:flex">
               Publier
             </Link>
             <MobileMenu user={user ? { name: user.name ?? null, staff: isStaff } : null} />
           </div>
         </div>
-
-        {/* Barre de navigation verte, bloc « Emploi & Stages » jaune décalé à gauche */}
-        <nav className="hidden bg-primary md:block">
-          <div className="flex w-full items-stretch">
-            <Link
-              href="/emploi"
-              className="flex items-center gap-2.5 whitespace-nowrap bg-accent px-5 text-[1.02rem] font-extrabold uppercase tracking-wide text-ink hover:bg-accent-dark"
-            >
-              <BriefcaseBusiness aria-hidden className="h-[1.15rem] w-[1.15rem]" />
-              Emploi & stages
-            </Link>
-            <ul className="flex flex-1 items-stretch justify-center">
-              {NAV.filter((n) => n.href !== "/emploi").map((n) => (
-                <li key={n.href} className="flex">
-                  <Link
-                    href={n.href}
-                    className="flex h-11 items-center whitespace-nowrap px-4 text-sm font-extrabold uppercase tracking-wide text-white hover:bg-primary-dark lg:px-5"
-                  >
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </nav>
-
-        <LiveTicker />
-
-        <Crumbs />
       </header>
+
+      {!accueil && <LiveTicker />}
+      <Crumbs />
       <span id="contenu" tabIndex={-1} />
 
-      {/* Carte : ouverte sur l'accueil, repliée ailleurs */}
-      <MapBand defaultOpen={mapDefaultOpen} data={carte} membres={counts.members} pays={counts.countries} />
+      {/* Carte : repliée ailleurs que sur l'accueil */}
+      {carte && counts && <MapBand data={carte} membres={counts.members} pays={counts.countries} />}
     </>
   );
 }
@@ -268,12 +211,13 @@ function BottomPageBox() {
   );
 }
 
-export async function SiteFooter() {
+/* `fresque={false}` : l'accueil ouvre déjà sur la fresque, le pied de page ne la répète pas. */
+export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
   const socials = await socialLinks();
   return (
-    <footer className="mt-16">
-      <BottomPageBox />
-      <div className="wax-bg-soft bg-primary-darker text-white">
+    <footer className={fresque ? "mt-16" : ""}>
+      {fresque && <BottomPageBox />}
+      <div className={`wax-bg-soft bg-primary-darker text-white ${fresque ? "" : "border-t border-white/20"}`}>
       <div className="w-full px-6 pb-10 pt-14 lg:px-10">
         {/* Rangée 1 : identité | plan du site */}
         <div className="grid gap-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">

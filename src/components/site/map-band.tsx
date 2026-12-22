@@ -9,7 +9,7 @@ import type { MapData, MapPoint } from "@/lib/content";
 /* Bande « carte de la diaspora » — carte interactive MapLibre + OpenStreetMap : filtres
    par thème sur la carte (membres, afrodescendants, associations, bonnes adresses,
    événements), pastilles de comptage pour les villes, épingles cliquables pour les
-   contenus. Ouverte par défaut sur l'accueil, repliée ailleurs. Données réelles (props). */
+   contenus. Toujours ouverte sur l'accueil (`fixe`), repliée ailleurs. Données réelles (props). */
 
 const THEMES: { key: keyof MapData; label: string; pin?: boolean }[] = [
   { key: "membres", label: "Membres" },
@@ -19,8 +19,9 @@ const THEMES: { key: keyof MapData; label: string; pin?: boolean }[] = [
   { key: "evenements", label: "Événements", pin: true },
 ];
 
-export function MapBand({ defaultOpen = false, data, membres, pays }: { defaultOpen?: boolean; data: MapData; membres: number; pays: number }) {
-  const [open, setOpen] = useState(defaultOpen);
+/* `fixe` : sur l'accueil, la carte est une section de la page, sans bouton pour la replier. */
+export function MapBand({ fixe = false, data, membres, pays }: { fixe?: boolean; data: MapData; membres: number; pays: number }) {
+  const [open, setOpen] = useState(fixe);
   const [actifs, setActifs] = useState<Set<keyof MapData>>(() => new Set(["membres"]));
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -104,7 +105,7 @@ export function MapBand({ defaultOpen = false, data, membres, pays }: { defaultO
     });
 
   return (
-    <section id="carte" aria-label="Carte de la diaspora">
+    <section id={fixe ? undefined : "carte"} aria-label="Carte de la diaspora">
       {!open && (
         <div className="flex justify-center">
           <button
@@ -119,7 +120,7 @@ export function MapBand({ defaultOpen = false, data, membres, pays }: { defaultO
       )}
 
       {open && (
-        <div className="border-b border-line">
+        <div className={fixe ? "" : "border-b border-line"}>
           <div className="relative">
             <div ref={containerRef} className="h-[420px] w-full bg-[#dfe9e2]" />
 
@@ -147,7 +148,7 @@ export function MapBand({ defaultOpen = false, data, membres, pays }: { defaultO
             </div>
           </div>
 
-          <div className="flex justify-center">
+          <div className={fixe ? "hidden" : "flex justify-center"}>
             <button
               onClick={() => setOpen(false)}
               aria-expanded

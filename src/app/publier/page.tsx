@@ -16,8 +16,9 @@ const ETAPES = [
   { t: "En ligne", d: "Votre contenu apparaît dans sa rubrique et sur la carte." },
 ];
 
-export default async function PublierPage() {
-  const session = await auth();
+export default async function PublierPage({ searchParams }: { searchParams: Promise<{ type?: string | string[] }> }) {
+  const [session, { type }] = await Promise.all([auth(), searchParams]);
+  const typeInitial = typeof type === "string" && /^[A-Z_]+$/.test(type) ? type : undefined;
   const user = session?.user ?? null;
 
   return (
@@ -40,7 +41,7 @@ export default async function PublierPage() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div>
             {user ? (
-              <PublierForm />
+              <PublierForm typeInitial={typeInitial} />
             ) : (
               <>
                 <h2 className="section-title mb-5 border-b-2 border-line pb-2 text-lg">
@@ -61,7 +62,7 @@ export default async function PublierPage() {
                     La publication est réservée aux membres connectés. Pas encore de compte ? L&apos;inscription est gratuite.
                   </p>
                   <div className="mt-4 flex flex-wrap justify-center gap-3">
-                    <Link href="/connexion?callbackUrl=%2Fpublier" className="whitespace-nowrap rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+                    <Link href={`/connexion?callbackUrl=${encodeURIComponent(typeInitial ? `/publier?type=${typeInitial}` : "/publier")}`} className="whitespace-nowrap rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark">
                       Se connecter
                     </Link>
                     <Link href="/inscription" className="whitespace-nowrap rounded border-2 border-primary px-5 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white">

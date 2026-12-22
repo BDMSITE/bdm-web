@@ -243,3 +243,102 @@ body {
   from { width: 0; }
   to { width: 100%; }
 }
+
+
+/* ---------- Espace de gestion (back-office) ----------
+   Mêmes couleurs que le site, neutres refroidis vers le vert pour les longues sessions.
+   Les jetons sont redéfinis sous .bureau : toutes les pages admin suivent sans classe en plus. */
+.bureau {
+  --ink: #10211a;
+  --ink-2: #3f4d46;
+  --muted: #56645d; /* 6,2:1 sur blanc, 5,5:1 sur paper-2 */
+  --line: #d9e4de;
+  --paper-2: #edf4f0;
+  color: var(--ink);
+}
+.bureau ::selection { background: var(--yellow-500); color: #10211a; }
+.bureau input, .bureau textarea { caret-color: var(--green-700); }
+/* Champs : contour visible (3:1) et hauteur confortable, partout pareil. */
+.bureau :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="color"]), select, textarea) {
+  border-color: #84958c;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+}
+.bureau :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus { border-color: var(--green-700); box-shadow: 0 0 0 3px var(--green-100); }
+.bureau :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--red-600); }
+
+/* Espace ouvert dans le menu : l'entrée se raccorde à la page par deux congés. */
+.bureau-onglet::before,
+.bureau-onglet::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.bureau-onglet::before { top: -16px; background: radial-gradient(circle at 0 0, transparent 15.5px, var(--paper-2) 16px); }
+.bureau-onglet::after { bottom: -16px; background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--paper-2) 16px); }
+
+/* Motif wax en vert sur le jaune de l'accueil. */
+.wax-bg-jaune {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23a07f00' stroke-opacity='0.2' stroke-width='2'%3E%3Ccircle cx='30' cy='30' r='18'/%3E%3Ccircle cx='30' cy='30' r='9'/%3E%3Ccircle cx='90' cy='90' r='18'/%3E%3Ccircle cx='90' cy='90' r='9'/%3E%3C/g%3E%3Cg fill='%23a07f00' fill-opacity='0.2'%3E%3Ccircle cx='90' cy='30' r='3'/%3E%3Ccircle cx='30' cy='90' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+/* Interrupteur : une vraie case à cocher, dessinée comme un bouton marche / arrêt. */
+.interrupteur {
+  appearance: none;
+  flex: none;
+  width: 3rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: #8b9a92;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 180ms ease-out;
+}
+.interrupteur::after {
+  content: "";
+  position: absolute;
+  inset: 0.1875rem auto auto 0.1875rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.interrupteur:checked { background: var(--green-700); }
+.interrupteur:checked::after { transform: translateX(1.25rem); }
+.interrupteur[data-ton="alerte"]:checked { background: var(--red-600); }
+.interrupteur:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Tableaux du back-office : sur téléphone chaque ligne devient une fiche,
+   avec l'intitulé de la colonne (posé en variables --c1…--c8 par TableShell). */
+@media (max-width: 767px) {
+  .table-fiches, .table-fiches tbody, .table-fiches tr, .table-fiches td { display: block; }
+  .table-fiches thead { display: none; }
+  .table-fiches tr { padding: 0.875rem 1.25rem; }
+  .table-fiches td { padding: 0.1875rem 0; max-width: none; white-space: normal; }
+  .table-fiches td .truncate, .table-fiches td.truncate { white-space: normal; }
+  .table-fiches td:not(:first-child):not(:last-child) { display: flex; gap: 0.75rem; align-items: baseline; }
+  .table-fiches td:not(:first-child):not(:last-child)::before { flex: 0 0 6.5rem; font-size: 0.8125rem; color: var(--muted); }
+  .table-fiches td:nth-child(2)::before { content: var(--c2); }
+  .table-fiches td:nth-child(3)::before { content: var(--c3); }
+  .table-fiches td:nth-child(4)::before { content: var(--c4); }
+  .table-fiches td:nth-child(5)::before { content: var(--c5); }
+  .table-fiches td:nth-child(6)::before { content: var(--c6); }
+  .table-fiches td:nth-child(7)::before { content: var(--c7); }
+  .table-fiches td:last-child:not(:first-child) { padding-top: 0.75rem; }
+  .table-fiches td:last-child > div { flex-wrap: wrap; justify-content: flex-start; }
+}
+
+/* Plan du back-office sur téléphone. */
+.bureau-feuille::backdrop { background: rgb(1 55 31 / 0.5); }
+.bureau-feuille[open] { animation: bureau-monte 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes bureau-monte { from { transform: translateY(24px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bureau-feuille[open] { animation: none; }
+  .interrupteur, .interrupteur::after { transition: none; }
+}

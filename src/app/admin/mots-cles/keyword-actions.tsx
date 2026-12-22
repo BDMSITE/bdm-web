@@ -6,8 +6,8 @@ import { renameKeywordAction, mergeKeywordAction, deleteKeywordAction, type Admi
 /* Actions sur un mot-clé : renommer, fusionner dans un autre (contenus, profils et alertes
    déplacés), supprimer. Repliées derrière un bouton pour garder le tableau lisible. */
 
-const INPUT = "rounded border border-line bg-paper px-2 py-1 text-xs focus:border-primary focus:outline-none";
-const BTN = "whitespace-nowrap rounded border px-2 py-1 text-xs font-bold disabled:opacity-60";
+const INPUT = "rounded-lg border border-line bg-paper px-3 py-1.5 text-sm focus:border-primary focus:outline-none";
+const BTN = "min-h-9 whitespace-nowrap rounded-lg border px-3 text-[0.8125rem] font-bold disabled:opacity-60";
 
 export function KeywordActions({ id, name, others }: { id: string; name: string; others: { id: string; name: string; family: string }[] }) {
   const [open, setOpen] = useState(false);

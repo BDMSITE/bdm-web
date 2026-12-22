@@ -6,7 +6,7 @@ import { ActionButton } from "@/components/admin/action-button";
 import { EXPERT_MODE_LABEL, expertModes } from "@/lib/competences";
 import { PageHead, StatCard, Card, Badge, TableShell, Th, Td, EmptyState, fmtDate, fmtNumber } from "@/components/admin/ui";
 
-export const metadata: Metadata = { title: "Compétences" };
+export const metadata: Metadata = { title: "Experts" };
 
 /* Compétences de la diaspora : propositions des membres (domaine, modes, texte),
    validation ou refus par l'équipe, liste des experts publiés. Les mises en relation
@@ -24,26 +24,26 @@ export default async function AdminCompetencesPage() {
 
   return (
     <>
-      <PageHead title="Compétences de la diaspora" desc="Mentorat, missions courtes, conseil à distance : chaque proposition est relue avant d'apparaître sur le site.">
-        <Link href="/communaute/competences" className="whitespace-nowrap rounded border-2 border-primary px-4 py-1.5 text-sm font-bold text-primary hover:bg-primary hover:text-white">
-          Voir la page publique
+      <PageHead title="Experts" desc="Les membres qui proposent leur aide : mentorat, missions, conseil à distance.">
+        <Link href="/communaute/competences" className="whitespace-nowrap rounded-xl border-2 border-primary px-4 py-1.5 text-sm font-bold text-primary hover:bg-primary hover:text-white">
+          Voir sur le site
         </Link>
       </PageHead>
 
-      <div className="grid gap-4 sm:grid-cols-4">
-        <StatCard label="À relire" value={fmtNumber(pending.length)} tone={pending.length ? "warn" : "default"} />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-4">
+        <StatCard label="À valider" value={fmtNumber(pending.length)} tone={pending.length ? "warn" : "default"} />
         <StatCard label="Experts publiés" value={fmtNumber(approved.length)} />
         <StatCard label="Non retenus" value={fmtNumber(rejected)} />
-        <StatCard label="Messages reçus 30 j" value={fmtNumber(contacts)} hint="via la messagerie relais" />
+        <StatCard label="Messages reçus (30 jours)" value={fmtNumber(contacts)} hint="par le site" />
       </div>
 
-      <Card className="mt-6" title={`Propositions à relire (${pending.length})`}>
+      <Card className="mt-6" title={`À valider (${pending.length})`}>
         {pending.length === 0 ? (
-          <EmptyState title="Rien à relire.">Les membres proposent leurs compétences depuis leur espace (Mes compétences pour le Bénin).</EmptyState>
+          <EmptyState title="Rien à valider.">Les membres proposent leurs compétences depuis leur espace (Mes compétences pour le Bénin).</EmptyState>
         ) : (
           <ul className="divide-y divide-line">
             {pending.map((p) => (
-              <li key={p.id} className="grid gap-3 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+              <li key={p.id} className="grid gap-3 border-t border-line px-5 py-4 lg:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="text-sm">
                   <p className="font-bold">
                     <Link href={`/communaute/membres/${p.slug}`} className="hover:underline">{p.displayName}</Link>
@@ -72,7 +72,7 @@ export default async function AdminCompetencesPage() {
         ) : (
           <TableShell head={<><Th>Membre</Th><Th>Domaine</Th><Th>Modes</Th><Th>Lieu</Th><Th>Validé le</Th><Th>Action</Th></>}>
             {approved.map((p) => (
-              <tr key={p.id} className="hover:bg-primary-faint">
+              <tr key={p.id} className="hover:bg-primary-faint/60">
                 <Td className="font-semibold"><Link href={`/communaute/membres/${p.slug}`} className="hover:underline">{p.displayName}</Link></Td>
                 <Td>{p.expertDomain}</Td>
                 <Td className="text-ink-2">{expertModes(p.expertModes).map((m) => EXPERT_MODE_LABEL[m]).join(", ")}</Td>

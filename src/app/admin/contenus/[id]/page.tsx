@@ -71,8 +71,8 @@ export default async function AdminEditContentPage({ params }: { params: Promise
       </p>
       <PageHead title={content.title} desc={`${CONTENT_LABEL[content.type]} · créé le ${fmtDateTime(content.createdAt)} · modifié le ${fmtDateTime(content.updatedAt)}`}>
         {content.status === "PUBLISHED" && (
-          <Link href={contentHref(content.type, content.slug)} className="whitespace-nowrap rounded border border-line bg-paper px-4 py-2 text-sm font-bold text-ink-2 hover:border-primary hover:text-primary">
-            Voir la fiche
+          <Link href={contentHref(content.type, content.slug)} className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl border border-line bg-paper px-4 py-2 text-sm font-bold text-ink hover:border-primary hover:text-primary-dark">
+            Voir sur le site
           </Link>
         )}
       </PageHead>
@@ -88,7 +88,6 @@ export default async function AdminEditContentPage({ params }: { params: Promise
             "rédaction"
           )}
         </span>
-        <span className="text-muted">Adresse : {content.slug}</span>
       </div>
 
       <EditContentForm id={content.id} type={content.type} status={content.status} values={values} />

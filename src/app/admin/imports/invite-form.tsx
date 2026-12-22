@@ -15,7 +15,7 @@ export function InviteForm({ aInviter }: { aInviter: number }) {
           {state.erreurs ? `, ${state.erreurs} en erreur` : ""}
         </span>
       )}
-      <select name="lot" defaultValue="50" aria-label="Taille du lot" className="rounded border border-line bg-paper px-2 py-2 text-sm">
+      <select name="lot" defaultValue="50" aria-label="Taille du lot" className="rounded-xl border border-line bg-paper px-2 py-2 text-sm">
         {[10, 50, 100, 250].map((n) => (
           <option key={n} value={n}>{n} par envoi</option>
         ))}
@@ -23,7 +23,7 @@ export function InviteForm({ aInviter }: { aInviter: number }) {
       <button
         type="submit"
         disabled={pending || aInviter === 0}
-        className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
+        className="whitespace-nowrap rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
       >
         {pending ? "Envoi…" : "Envoyer les invitations"}
       </button>

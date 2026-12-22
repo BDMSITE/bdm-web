@@ -1,7 +1,7 @@
 # ÉTAT DU PROJET — Béninois du Monde
 
 > ⚠️ **Claude : lis ce fichier en début de session et METS-LE À JOUR à chaque étape franchie.**
-> Il est la mémoire du projet en cas de compactage de contexte. Dernière mise à jour : **23/11/2026** (liens vitaux + environnement local remonté sur le nouveau Mac).
+> Il est la mémoire du projet en cas de compactage de contexte. Dernière mise à jour : **22/12/2026** (back-office refondu).
 
 ## Le projet en une phrase
 Média + réseau de la diaspora béninoise pour le HCBE, calqué sur reunionnaisdumonde.com,
@@ -594,6 +594,24 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   le paiement de vérification (F-162) peut se faire sans qu'aucun visiteur ne voie quoi que ce soit.
   État au 16/12 : `paiement.live` = 1, `adhesion.proposer` absent (off), `maintenance` absent (off),
   clé live et webhook live Stripe posés et lus (webhook : 400 sur appel non signé), F-162 déployée.
+
+- **22/12 — BACK-OFFICE REFONDU POUR UNE PERSONNE NON DÉVELOPPEUSE (demande de Josué).** Sur la branche
+  `feat/back-office-simple`. Le menu passe de 19 entrées à **7 espaces** (Accueil, À valider, Publier, Membres, Le HCBE,
+  Diffuser, Suivi & réglages) ; les pages d'un espace sont des onglets en haut de l'écran. Tout est décrit dans
+  `src/components/admin/nav.ts` : ajouter une page = l'ajouter là (menu, onglets, téléphone et recherche suivent).
+  - **« Que voulez-vous faire ? »** (Ctrl/⌘ K) : on écrit avec ses mots (« concert », « bloquer un compte ») et le bon
+    formulaire s'ouvre. Les liens `?nouveau=EVENT` / `ARTICLE` / `JOB` / `PORTRAIT`… ouvrent un formulaire directement.
+  - **Accueil** : panneau jaune = ce qui attend une décision (vert clair quand tout est à jour), puis les 12 rubriques vues
+    par un visiteur, avec « Vide » et « Ajouter ». Compteurs dans `src/lib/admin-a-faire.ts` (contenus, signalements, avis,
+    experts, hébergements, fiches pro), partagés par le menu, l'accueil et À valider.
+  - **À valider** : une fiche par contenu, texte complet lisible sur place, boutons Publier / Corriger avant / Refuser.
+  - **Réglages** en 4 onglets (Le site, L'équipe, Les règles, Technique) ; le jargon est réservé à « Technique ».
+  - **Téléphone** : barre en bas de l'écran, tableaux affichés en fiches (`TableShell` + `.table-fiches`).
+  - Jetons propres au back-office sous `.bureau` dans `globals.css` ; aucune adresse de page n'a changé.
+  - **Statistiques d'adhésion corrigées** : le filtre du paiement de vérification écartait aussi les notes vides, donc les
+    adhésions normales (SQL : `note <> …` exclut NULL).
+  Vérifié en local : publier, refuser avec motif, réseaux sociaux (sans effacer les quotas), rôle Régie limité à Publicités.
+  **À corriger avant KKiaPay** : la CSP (`next.config.ts`) bloque `cdn.kkiapay.me` et `widget-v3.kkiapay.me` en production.
 
 ## Ce qui RESTE (ordre)
 1. **Josué / HCBE** : corrections éventuelles du fichier de revue (colonnes « → ») → réinjection ; **les 149 sans e-mail sont ignorés (décision Josué 05/11)** ;

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { CONTENT_LABEL } from "@/lib/routes";
 import { PageHead, StatCard, Card, EmptyState, fmtNumber } from "@/components/admin/ui";
 
-export const metadata: Metadata = { title: "Statistiques" };
+export const metadata: Metadata = { title: "Chiffres" };
 
 /* Statistiques : uniquement des chiffres calculés depuis la base.
    Le trafic web (visites, pages vues) viendra d'un outil d'analytics branché plus tard. */
@@ -13,15 +13,15 @@ function Bars({ rows, vide }: { rows: { label: string; n: number }[]; vide: stri
   if (rows.length === 0) return <EmptyState title={vide} />;
   const max = Math.max(...rows.map((r) => r.n), 1);
   return (
-    <ul className="divide-y divide-line text-sm">
+    <ul className="border-t border-line py-2 text-[0.9375rem]">
       {rows.map((r) => (
-        <li key={r.label} className="px-4 py-2.5">
+        <li key={r.label} className="px-5 py-2">
           <div className="flex items-center justify-between gap-3">
             <span className="font-semibold">{r.label}</span>
             <span className="tabular-nums text-ink-2">{fmtNumber(r.n)}</span>
           </div>
-          <div className="mt-1 h-1.5 w-full rounded bg-paper-2">
-            <div className="h-1.5 rounded bg-primary" style={{ width: `${Math.round((r.n / max) * 100)}%` }} />
+          <div className="mt-1.5 h-2 w-full rounded-full bg-paper-2">
+            <div className="h-2 rounded-full bg-primary" style={{ width: `${Math.round((r.n / max) * 100)}%` }} />
           </div>
         </li>
       ))}
@@ -61,24 +61,24 @@ export default async function AdminStatistiquesPage() {
 
   return (
     <>
-      <PageHead title="Statistiques" desc="Chiffres calculés depuis la base du site. Le trafic web (visites, pages vues, provenance) viendra d'un outil d'analytics branché ultérieurement." />
+      <PageHead title="Chiffres" desc="Combien de membres, d'où ils viennent, ce que contient le site." />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Membres actifs" value={fmtNumber(membresActifs)} hint="e-mail confirmé" />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
+        <StatCard label="Membres actifs" value={fmtNumber(membresActifs)} hint="compte activé" />
         <StatCard label="Contenus en ligne" value={fmtNumber(contenusPublies)} />
-        <StatCard label="Vues cumulées des contenus" value={fmtNumber(vuesTotales._sum.views ?? 0)} hint="compteur interne des fiches" />
+        <StatCard label="Lectures" value={fmtNumber(vuesTotales._sum.views ?? 0)} hint="depuis l'ouverture" />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card title="Contenus en ligne par type">
+        <Card title="Ce que contient le site">
           <Bars rows={parType} vide="Aucun contenu publié." />
         </Card>
-        <Card title="Membres actifs par pays (15 premiers)">
+        <Card title="Où vivent les membres">
           <Bars rows={parPays} vide="Aucun membre actif avec un pays renseigné." />
         </Card>
-        <Card title="Inscriptions par mois (6 derniers mois)">
+        <Card title="Nouveaux inscrits, mois par mois">
           <Bars rows={mois} vide="Aucune inscription." />
-          <p className="border-t border-line px-4 py-2.5 text-xs text-muted">Hors comptes importés depuis la base Excel du HCBE.</p>
+          <p className="border-t border-line px-5 py-3 text-[0.8125rem] text-muted">Sans compter l&apos;ancien fichier du HCBE.</p>
         </Card>
       </div>
     </>

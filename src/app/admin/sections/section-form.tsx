@@ -6,7 +6,7 @@ import { PAYS, PAYS_FREQUENTS } from "@/lib/pays";
 
 /* Section locale du HCBE : pays, ville, nom, présentation, membre responsable (par son e-mail de compte), site. */
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+const INPUT = "w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
 
 export type SectionValues = { id?: string; country: string; city: string; name: string; description: string; contactEmail: string; website: string };
 
@@ -18,10 +18,10 @@ export function SectionForm({ values }: { values?: SectionValues }) {
   if (del.ok) return <p className="p-4 text-sm text-primary-dark">{del.message}</p>;
   const suggestions = [...PAYS_FREQUENTS, ...PAYS.filter((p) => !PAYS_FREQUENTS.includes(p))];
   return (
-    <form action={action} className="space-y-3 p-4">
+    <form action={action} className="space-y-4 px-5 pb-5">
       {v.id && <input type="hidden" name="id" value={v.id} />}
-      {(state.error ?? del.error) && <p role="alert" className="rounded border border-danger bg-danger-light px-3 py-2 text-sm text-danger">{state.error ?? del.error}</p>}
-      {state.ok && <p role="status" className="rounded border border-primary bg-primary-faint px-3 py-2 text-sm text-primary-dark">{state.message}</p>}
+      {(state.error ?? del.error) && <p role="alert" className="rounded-xl border border-danger bg-danger-light px-3 py-2 text-sm text-danger">{state.error ?? del.error}</p>}
+      {state.ok && <p role="status" className="rounded-xl border border-primary bg-primary-faint px-3 py-2 text-sm text-primary-dark">{state.message}</p>}
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <label htmlFor={`s-country-${k}`} className="mb-1 block text-xs font-bold">Pays *</label>
@@ -41,7 +41,7 @@ export function SectionForm({ values }: { values?: SectionValues }) {
           <textarea id={`s-desc-${k}`} name="description" rows={2} maxLength={600} defaultValue={v.description} placeholder="Rôle de la section, permanences, activités." className={INPUT} />
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor={`s-contact-${k}`} className="mb-1 block text-xs font-bold">Responsable : e-mail de son compte membre <span className="font-normal text-muted">(jamais affiché, sert au formulaire relais)</span></label>
+          <label htmlFor={`s-contact-${k}`} className="mb-1 block text-xs font-bold">Responsable : e-mail de son compte membre <span className="font-normal text-muted">(jamais affiché ; les visiteurs lui écrivent par le site)</span></label>
           <input id={`s-contact-${k}`} name="contactEmail" type="email" maxLength={120} defaultValue={v.contactEmail} className={INPUT} />
         </div>
         <div>
@@ -50,7 +50,7 @@ export function SectionForm({ values }: { values?: SectionValues }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} className="rounded bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+        <button type="submit" disabled={pending} className="rounded-xl bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
           {pending ? "Enregistrement…" : v.id ? "Enregistrer" : "Ajouter la section"}
         </button>
         {v.id && (

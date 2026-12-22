@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { PageHead, Card, Badge, TableShell, Th, Td, EmptyState, fmtDateTime, fmtNumber, AUDIT_ACTION_LABEL } from "@/components/admin/ui";
 
-export const metadata: Metadata = { title: "Journal d'activité" };
+export const metadata: Metadata = { title: "Historique" };
 
 /* Journal d'audit : qui a fait quoi, quand (AuditLog), 50 par page. */
 
@@ -28,25 +28,24 @@ export default async function AdminJournalPage({ searchParams }: Props) {
 
   return (
     <>
-      <PageHead title="Journal d'activité" desc={`${fmtNumber(total)} action${total > 1 ? "s" : ""} enregistrée${total > 1 ? "s" : ""} depuis le back-office.`} />
+      <PageHead title="Historique" desc={`Qui a fait quoi, et quand. ${fmtNumber(total)} action${total > 1 ? "s" : ""} au total.`} />
 
       <Card title={`Page ${page} sur ${pages}`}>
         {logs.length === 0 ? (
           <EmptyState title="Aucune action enregistrée.">
-            Chaque validation, refus, publication, archivage, suspension ou ajout de mot-clé fait depuis le back-office est consigné ici.
+            Chaque publication, refus, blocage ou réglage laisse une trace ici.
           </EmptyState>
         ) : (
-          <TableShell head={<><Th>Quand</Th><Th>Action</Th><Th>Entité</Th><Th>Détail</Th><Th>Par</Th></>}>
+          <TableShell head={<><Th>Quand</Th><Th>Action</Th><Th>Détail</Th><Th>Par</Th></>}>
             {logs.map((l) => {
               const meta = (l.meta ?? {}) as Record<string, unknown>;
-              const detail = typeof meta.title === "string" ? meta.title : typeof meta.name === "string" ? meta.name : l.entityId ?? "—";
+              const detail = typeof meta.title === "string" ? meta.title : typeof meta.name === "string" ? meta.name : typeof meta.email === "string" ? meta.email : "—";
               return (
-                <tr key={l.id} className="hover:bg-primary-faint">
+                <tr key={l.id} className="hover:bg-primary-faint/60">
                   <Td className="whitespace-nowrap text-muted">{fmtDateTime(l.createdAt)}</Td>
                   <Td><Badge tone="gray">{AUDIT_ACTION_LABEL[l.action] ?? l.action}</Badge></Td>
-                  <Td className="text-ink-2">{l.entity}</Td>
                   <Td className="max-w-[360px] truncate font-semibold">{detail}</Td>
-                  <Td className="text-ink-2">{l.user?.name ?? l.user?.email ?? "Système"}</Td>
+                  <Td className="text-ink-2">{l.user?.name ?? l.user?.email ?? "Automatique"}</Td>
                 </tr>
               );
             })}

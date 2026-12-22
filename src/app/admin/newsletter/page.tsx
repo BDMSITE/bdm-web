@@ -8,7 +8,7 @@ import { CONTENT_LABEL } from "@/lib/routes";
 import { PageHead, StatCard, Card, Badge, TableShell, Th, Td, EmptyState, fmtDate, fmtDateTime, fmtNumber } from "@/components/admin/ui";
 import { ComposeForm } from "./compose-form";
 
-export const metadata: Metadata = { title: "Newsletter & alertes" };
+export const metadata: Metadata = { title: "Lettre d'information" };
 
 /* Newsletter : abonnés (total, par segment, 50 derniers), composition d'un numéro à partir des
    contenus publiés, envoi par lots via Brevo (limite journalière réglable dans Paramètres),
@@ -43,55 +43,15 @@ export default async function AdminNewsletterPage() {
 
   return (
     <>
-      <PageHead title="Newsletter & alertes" desc="Abonnés à la lettre d'information et numéros envoyés." />
+      <PageHead title="Lettre d'information" desc="Composez un numéro avec les contenus du site, puis envoyez-le aux abonnés." />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Abonnés" value={fmtNumber(total)} />
-        <StatCard label="Adresses confirmées" value={fmtNumber(confirmes)} hint="double opt-in" />
-        <StatCard label="Destinataires" value={fmtNumber(destinataires)} hint="confirmés + membres actifs" />
+        <StatCard label="Adresses vérifiées" value={fmtNumber(confirmes)} hint="ils ont confirmé par e-mail" />
+        <StatCard label="Destinataires" value={fmtNumber(destinataires)} hint="abonnés vérifiés et membres actifs" />
         {segments.slice(0, 1).map(([seg, n]) => (
-          <StatCard key={seg} label={`Segment « ${seg} »`} value={fmtNumber(n)} />
+          <StatCard key={seg} label={`Intérêt « ${seg} »`} value={fmtNumber(n)} />
         ))}
-      </div>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <Card title="Par segment">
-          {segments.length === 0 ? (
-            <EmptyState title="Aucun segment." />
-          ) : (
-            <ul className="divide-y divide-line text-sm">
-              {segments.map(([seg, n]) => (
-                <li key={seg} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                  <span className="font-semibold">{seg}</span>
-                  <span className="tabular-nums text-ink-2">{fmtNumber(n)}</span>
-                </li>
-              ))}
-              {sansSegment > 0 && (
-                <li className="flex items-center justify-between gap-3 px-4 py-2.5">
-                  <span className="text-ink-2">Sans segment</span>
-                  <span className="tabular-nums text-ink-2">{fmtNumber(sansSegment)}</span>
-                </li>
-              )}
-            </ul>
-          )}
-        </Card>
-
-        <Card title="50 derniers abonnés">
-          {derniers.length === 0 ? (
-            <EmptyState title="Aucun abonné pour l'instant." />
-          ) : (
-            <TableShell head={<><Th>E-mail</Th><Th>Segments</Th><Th>Inscrit le</Th><Th>Confirmé</Th></>}>
-              {derniers.map((s) => (
-                <tr key={s.id} className="hover:bg-primary-faint">
-                  <Td className="font-semibold">{s.email}</Td>
-                  <Td className="text-ink-2">{segs(s.segments).join(", ") || "—"}</Td>
-                  <Td className="whitespace-nowrap text-muted">{fmtDate(s.createdAt)}</Td>
-                  <Td>{s.confirmedAt ? <Badge tone="green">Confirmé</Badge> : <Badge tone="gray">Non confirmé</Badge>}</Td>
-                </tr>
-              ))}
-            </TableShell>
-          )}
-        </Card>
       </div>
 
       <Card className="mt-6" title="Composer un numéro">
@@ -106,7 +66,7 @@ export default async function AdminNewsletterPage() {
             {numeros.map((n) => {
               const s = issueStats(n.stats);
               return (
-                <tr key={n.id} className="hover:bg-primary-faint">
+                <tr key={n.id} className="hover:bg-primary-faint/60">
                   <Td className="font-semibold">{n.subject}</Td>
                   <Td className="tabular-nums text-ink-2">{Array.isArray(n.contentIds) ? n.contentIds.length : 0}</Td>
                   <Td>
@@ -132,6 +92,46 @@ export default async function AdminNewsletterPage() {
           </TableShell>
         )}
       </Card>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <Card title="Centres d'intérêt">
+          {segments.length === 0 ? (
+            <EmptyState title="Aucun abonné pour l'instant." />
+          ) : (
+            <ul className="divide-y divide-line text-sm">
+              {segments.map(([seg, n]) => (
+                <li key={seg} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                  <span className="font-semibold">{seg}</span>
+                  <span className="tabular-nums text-ink-2">{fmtNumber(n)}</span>
+                </li>
+              ))}
+              {sansSegment > 0 && (
+                <li className="flex items-center justify-between gap-3 px-4 py-2.5">
+                  <span className="text-ink-2">Sans préférence</span>
+                  <span className="tabular-nums text-ink-2">{fmtNumber(sansSegment)}</span>
+                </li>
+              )}
+            </ul>
+          )}
+        </Card>
+
+        <Card title="Derniers abonnés">
+          {derniers.length === 0 ? (
+            <EmptyState title="Aucun abonné pour l'instant." />
+          ) : (
+            <TableShell head={<><Th>E-mail</Th><Th>Intérêts</Th><Th>Inscrit le</Th><Th>Confirmé</Th></>}>
+              {derniers.map((s) => (
+                <tr key={s.id} className="hover:bg-primary-faint/60">
+                  <Td className="font-semibold">{s.email}</Td>
+                  <Td className="text-ink-2">{segs(s.segments).join(", ") || "—"}</Td>
+                  <Td className="whitespace-nowrap text-muted">{fmtDate(s.createdAt)}</Td>
+                  <Td>{s.confirmedAt ? <Badge tone="green">Confirmé</Badge> : <Badge tone="gray">Non confirmé</Badge>}</Td>
+                </tr>
+              ))}
+            </TableShell>
+          )}
+        </Card>
+      </div>
     </>
   );
 }

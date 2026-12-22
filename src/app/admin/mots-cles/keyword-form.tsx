@@ -18,9 +18,9 @@ export function KeywordForm() {
         maxLength={60}
         placeholder="Nouveau mot-clé"
         aria-label="Nom du mot-clé"
-        className="rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none"
+        className="rounded-xl border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none"
       />
-      <select name="family" defaultValue="THEME" aria-label="Famille" className="rounded border border-line bg-paper px-2 py-2 text-sm">
+      <select name="family" defaultValue="THEME" aria-label="Famille" className="rounded-xl border border-line bg-paper px-2 py-2 text-sm">
         <option value="THEME">Thème</option>
         <option value="SECTOR">Secteur</option>
         <option value="PLACE">Lieu</option>
@@ -28,7 +28,7 @@ export function KeywordForm() {
       <button
         type="submit"
         disabled={pending}
-        className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
+        className="whitespace-nowrap rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
       >
         {pending ? "Ajout…" : "Ajouter"}
       </button>

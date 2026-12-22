@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { PageHead, StatCard, Card, Badge, TableShell, Th, Td } from "@/components/admin/ui";
+import { PageHead, StatCard, Card, Badge, EmptyState, TableShell, Th, Td } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { InviteForm } from "./invite-form";
 
-export const metadata: Metadata = { title: "Imports de membres" };
+export const metadata: Metadata = { title: "Invitations" };
 
 /* Suivi des comptes importés (base Excel HCBE) et envoi des invitations par lots.
    L'import lui-même se fait par script : pnpm import:membres <fichier> --go */
@@ -26,33 +26,30 @@ export default async function AdminImportsPage() {
   return (
     <>
       <PageHead
-        title="Imports de membres"
-        desc="Comptes créés depuis la base Excel du HCBE. Chaque membre reçoit un e-mail d'invitation ; au clic, son compte s'active et il reprend la main sur son espace."
+        title="Invitations"
+        desc="Les personnes de l'ancien fichier du HCBE. Chacune reçoit un e-mail ; en cliquant, elle active son compte."
       >
         <InviteForm aInviter={aInviter} />
       </PageHead>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Comptes importés" value={String(total)} />
-        <StatCard label="Activés" value={String(actives)} hint={total ? `${Math.round((actives / total) * 100)} % des importés` : undefined} />
-        <StatCard label="Invités, en attente" value={String(invites)} hint="relance automatique après 7 jours" />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Dans le fichier" value={String(total)} />
+        <StatCard label="Ont activé leur compte" value={String(actives)} hint={total ? `${Math.round((actives / total) * 100)} % du fichier` : undefined} />
+        <StatCard label="Invités, sans réponse" value={String(invites)} hint="relancés tout seuls après 7 jours" />
         <StatCard label="À inviter" value={String(aInviter)} tone={aInviter ? "warn" : "default"} />
       </div>
 
       <div className="mt-6">
-        <Card title="Derniers comptes importés">
+        <Card title="Personnes du fichier">
           {derniers.length === 0 ? (
-            <p className="p-4 text-sm text-muted">
-              Aucun import pour l&apos;instant. Lancer <code className="rounded bg-paper-2 px-1">pnpm import:membres fichier.xlsx</code> (simulation), puis avec <code className="rounded bg-paper-2 px-1">--go</code>.
-            </p>
+            <EmptyState title="Aucun fichier chargé.">Pour ajouter une liste de membres (Excel), demandez à votre développeur.</EmptyState>
           ) : (
-            <TableShell head={<><Th>Membre</Th><Th>E-mail</Th><Th>Lieu</Th><Th>Source</Th><Th>Invité le</Th><Th>Statut</Th></>}>
+            <TableShell head={<><Th>Membre</Th><Th>E-mail</Th><Th>Lieu</Th><Th>Invité le</Th><Th>État</Th></>}>
               {derniers.map((u) => (
-                <tr key={u.id} className="hover:bg-primary-faint">
+                <tr key={u.id} className="hover:bg-primary-faint/60">
                   <Td className="font-semibold">{u.profile?.displayName ?? "—"}</Td>
                   <Td className="text-ink-2">{u.email}</Td>
                   <Td className="whitespace-nowrap text-ink-2">{[u.profile?.city, u.profile?.country].filter(Boolean).join(" · ") || "—"}</Td>
-                  <Td className="whitespace-nowrap text-muted">{u.importedFrom}</Td>
                   <Td className="whitespace-nowrap text-muted">{fmt(u.invitedAt)}</Td>
                   <Td>
                     {u.status === "ACTIVE" ? <Badge tone="green">Activé</Badge> : u.invitedAt ? <Badge tone="yellow">Invité</Badge> : <Badge tone="gray">À inviter</Badge>}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { createCelebrityAction, updateCelebrityAction, type AdminFormState } from "@/lib/actions/admin";
 import { NewContentPanel } from "../contenus/content-form";
 
@@ -8,7 +9,7 @@ import { NewContentPanel } from "../contenus/content-form";
    MEMORY_PLACE) et formulaire des personnalités (table Celebrity), en création
    (bouton repliable) ou en édition (page /admin/memoire/personnalites/[id]). */
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
+const INPUT = "w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
 const LABEL = "mb-1 block text-sm font-bold";
 
 export function MemoryPlacePanel() {
@@ -73,10 +74,10 @@ function Messages({ state }: { state: AdminFormState }) {
   return (
     <>
       {state.error && (
-        <p role="alert" className="rounded border border-danger bg-danger-light px-3 py-2.5 text-sm text-danger">{state.error}</p>
+        <p role="alert" className="rounded-xl border border-danger bg-danger-light px-3 py-2.5 text-sm text-danger">{state.error}</p>
       )}
       {state.ok && (
-        <p role="status" className="rounded border border-primary bg-primary-faint px-3 py-2.5 text-sm text-primary-dark">{state.message}</p>
+        <p role="status" className="rounded-xl border border-primary bg-primary-faint px-3 py-2.5 text-sm text-primary-dark">{state.message}</p>
       )}
     </>
   );
@@ -84,31 +85,33 @@ function Messages({ state }: { state: AdminFormState }) {
 
 /* Création : bouton « Nouvelle personnalité » qui déplie le formulaire. */
 export function CelebrityForm() {
-  const [open, setOpen] = useState(false);
+  const demande = useSearchParams().get("nouveau") === "PORTRAIT";
+  const [choix, setOpen] = useState<boolean | null>(null);
+  const open = choix ?? demande;
   const [state, action, pending] = useActionState<AdminFormState, FormData>(createCelebrityAction, {});
 
   if (!open) {
     return (
       <>
         {state.ok && (
-          <p role="status" className="rounded border border-primary bg-primary-faint px-3 py-2 text-sm text-primary-dark">{state.message}</p>
+          <p role="status" className="rounded-xl border border-primary bg-primary-faint px-3 py-2 text-sm text-primary-dark">{state.message}</p>
         )}
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="whitespace-nowrap rounded border border-primary px-4 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white"
+          className="whitespace-nowrap rounded-xl border border-primary px-4 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white"
         >
-          Nouvelle personnalité
+          Nouveau portrait
         </button>
       </>
     );
   }
 
   return (
-    <form action={action} noValidate className="w-full space-y-4 rounded border border-line bg-paper p-4">
+    <form action={action} noValidate data-panneau className="w-full space-y-4 rounded-2xl bg-paper p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-bold">Nouvelle personnalité (Béninois qui comptent)</h2>
-        <button type="button" onClick={() => setOpen(false)} className="text-xs font-bold uppercase text-ink-2 hover:text-primary">
+        <h2 className="font-bold">Nouveau portrait (Béninois qui comptent)</h2>
+        <button type="button" onClick={() => setOpen(false)} className="min-h-10 rounded-xl px-3 text-sm font-bold text-ink-2 hover:bg-paper-2 hover:text-ink">
           Fermer
         </button>
       </div>
@@ -118,7 +121,7 @@ export function CelebrityForm() {
         <button
           type="submit"
           disabled={pending}
-          className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
+          className="whitespace-nowrap rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
         >
           {pending ? "Enregistrement…" : "Créer la fiche"}
         </button>
@@ -131,7 +134,7 @@ export function CelebrityForm() {
 export function EditCelebrityForm({ id, values }: { id: string; values: CelebrityFormValues }) {
   const [state, action, pending] = useActionState<AdminFormState, FormData>(updateCelebrityAction, {});
   return (
-    <form action={action} noValidate className="space-y-4 rounded border border-line bg-paper p-5">
+    <form action={action} noValidate className="space-y-4 rounded-2xl bg-paper p-5">
       <input type="hidden" name="id" value={id} />
       <Messages state={state} />
       <CelebrityFields state={state} values={values} />
@@ -139,7 +142,7 @@ export function EditCelebrityForm({ id, values }: { id: string; values: Celebrit
         <button
           type="submit"
           disabled={pending}
-          className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
+          className="whitespace-nowrap rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
         >
           {pending ? "Enregistrement…" : "Enregistrer les modifications"}
         </button>

@@ -226,6 +226,7 @@ Tous les e-mails utilisent un gabarit maison unique (bande tricolore, fresque, b
 | F-155 | Documentation vivante : ETAT-PROJET.md (mémoire du projet), ce référentiel, Notion (décisions, vérification, pages à remplir) | dépôt · Notion | E | ✅ |
 | F-161 | Garde-fou des paiements : quand « encaisser pour de vrai » est coché, un prestataire dont seules les clés de test sont posées est mis hors service (l'autre prend le relais, sinon activation manuelle) et Paramètres explique pourquoi | `src/lib/paiement.ts` · Admin → Paramètres | S | ✅ |
 | F-162 | Paiement de vérification (équipe) : bouton réservé aux rôles d'équipe dans Mon adhésion, montant symbolique réglable (défaut 1 €), traverse la vraie chaîne (session, webhook signé, activation, reçu) sans toucher au tarif public ; visible même quand l'adhésion n'est pas proposée, exclu des statistiques | /compte/adhesion · Paramètres → Quotas | E | ✅ |
+| F-163 | Back-office en 7 espaces pour une équipe non technique : recherche « Que voulez-vous faire ? », accueil centré sur ce qui attend et sur les rubriques vides, réglages en 4 onglets, version téléphone. Les noms de pages cités ailleurs dans ce document (Modération, Paramètres, Communauté, Régie…) correspondent à À valider, Réglages, Tous les membres, Publicités ; les adresses n'ont pas changé | /admin | E | ✅ |
 
 ## L. En attente de décision ou non engagé
 
@@ -239,7 +240,7 @@ Tous les e-mails utilisent un gabarit maison unique (bande tricolore, fresque, b
 
 ---
 
-**Total : 162 fonctionnalités numérotées** — 143 en ligne (✅), 15 en ligne qui attendent un réglage ou une saisie (⚙️), 3 en attente de décision (⏸️), 1 retirée sur décision (✖).
+**Total : 163 fonctionnalités numérotées** — 144 en ligne (✅), 15 en ligne qui attendent un réglage ou une saisie (⚙️), 3 en attente de décision (⏸️), 1 retirée sur décision (✖).
 
 > Revérifié le 23/11/2026 sur https://beninois-du-monde.com : les 29 routes publiques répondent toutes en 200, mais
 > 9 rubriques affichent un état vide (emploi, agenda, adresses, annonces, bons plans, entreprises, associations,

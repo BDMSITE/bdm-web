@@ -9,7 +9,7 @@ import { SLOTS } from "@/lib/pub-slots";
    « image » (visuel fourni, aux dimensions de l'emplacement) ou « carte »
    (logo + accroche + couleur, générée par le site, toujours nette). */
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
+const INPUT = "w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
 const LABEL = "mb-1 block text-sm font-bold";
 const STATUTS = [["DRAFT", "Brouillon"], ["IN_MODERATION", "À valider"], ["PUBLISHED", "En diffusion"], ["REJECTED", "Refusée"], ["ARCHIVED", "Archivée"]] as const;
 
@@ -25,8 +25,8 @@ export function BannerForm({ banner }: { banner?: Banner }) {
   return (
     <form action={action} className="space-y-6">
       {banner && <input type="hidden" name="id" value={banner.id} />}
-      {state.error && <p role="alert" className="rounded border border-danger bg-danger-light px-3 py-2.5 text-sm text-danger">{state.error}</p>}
-      {state.ok && <p role="status" className="rounded border border-primary bg-primary-faint px-3 py-2.5 text-sm text-primary-dark">{state.message}</p>}
+      {state.error && <p role="alert" className="rounded-xl border border-danger bg-danger-light px-3 py-2.5 text-sm text-danger">{state.error}</p>}
+      {state.ok && <p role="status" className="rounded-xl border border-primary bg-primary-faint px-3 py-2.5 text-sm text-primary-dark">{state.message}</p>}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -137,7 +137,7 @@ export function BannerForm({ banner }: { banner?: Banner }) {
       </details>
 
       <div className="flex gap-3 border-t border-line pt-4">
-        <button type="submit" disabled={pending} className="rounded bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+        <button type="submit" disabled={pending} className="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
           {pending ? "Enregistrement…" : banner ? "Enregistrer" : "Créer la campagne"}
         </button>
       </div>
@@ -149,16 +149,16 @@ export function NewBannerPanel() {
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+      <button type="button" onClick={() => setOpen(true)} className="whitespace-nowrap rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">
         Nouvelle campagne
       </button>
     );
   }
   return (
-    <div className="w-full space-y-4 rounded border border-line bg-paper p-4">
+    <div data-panneau className="w-full space-y-4 rounded-2xl bg-paper p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-bold">Nouvelle campagne</h2>
-        <button type="button" onClick={() => setOpen(false)} className="text-xs font-bold uppercase text-ink-2 hover:text-primary">Fermer</button>
+        <button type="button" onClick={() => setOpen(false)} className="min-h-10 rounded-xl px-3 text-sm font-bold text-ink-2 hover:bg-paper-2 hover:text-ink">Fermer</button>
       </div>
       <BannerForm />
     </div>

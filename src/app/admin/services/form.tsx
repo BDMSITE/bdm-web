@@ -8,11 +8,11 @@ import { NewContentPanel, type TypeOption } from "../contenus/content-form";
 const TYPES: TypeOption[] = [
   { value: "PLACE", label: "Bonne adresse" },
   { value: "EVENT", label: "Événement (agenda)" },
-  { value: "DEAL", label: "Bon plan membres" },
+  { value: "DEAL", label: "Bon plan" },
   { value: "CLASSIFIED", label: "Petite annonce" },
-  { value: "HELP_REQUEST", label: "Chercher / trouver (mise en relation)" },
+  { value: "HELP_REQUEST", label: "Demande d'entraide" },
 ];
 
-export function ServiceContentPanel() {
-  return <NewContentPanel label="Nouveau contenu" heading="Nouveau contenu de service" type="PLACE" typeOptions={TYPES} />;
+export function ServiceContentPanel({ type }: { type: TypeOption["value"] }) {
+  return <NewContentPanel key={type} label="Ajouter" heading="Que voulez-vous ajouter ?" type={type} typeOptions={TYPES} />;
 }

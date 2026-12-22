@@ -7,7 +7,7 @@ import { RegieActionButton } from "./action-button";
 import { PageHead, StatCard, Card, Badge, TableShell, Th, Td, EmptyState, fmtDate, fmtNumber } from "@/components/admin/ui";
 import { NewBannerPanel } from "./banner-form";
 
-export const metadata: Metadata = { title: "Régie pub" };
+export const metadata: Metadata = { title: "Publicités" };
 
 /* Régie : campagnes par emplacement (vendues et maison), statuts, stats,
    partenaires. Accessible aux rôles Régie et Admin — les membres n'ont pas
@@ -40,25 +40,25 @@ export default async function AdminRegiePage() {
 
   return (
     <>
-      <PageHead title="Régie pub" desc="Campagnes par emplacement : vendues en priorité, campagnes maison en repli. Un emplacement n'est jamais vide. Rapport mensuel envoyé le 1er à l'adresse de contact.">
-        <a href="/api/admin/export/regie?jours=90" className="whitespace-nowrap rounded border border-line bg-paper px-4 py-2 text-sm font-bold text-ink-2 hover:border-primary hover:text-primary">
-          Rapport 90 j (CSV)
+      <PageHead title="Publicités" desc="Les encarts affichés sur le site. Les publicités vendues passent en premier, vos partenaires remplissent le reste.">
+        <a href="/api/admin/export/regie?jours=90" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl border border-line bg-paper px-4 py-2 text-sm font-bold text-ink hover:border-primary hover:text-primary-dark">
+          Télécharger le bilan (90 jours)
         </a>
         <NewBannerPanel />
       </PageHead>
 
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-4">
         <StatCard label="En diffusion" value={fmtNumber(actives.length)} hint={`${vendues} vendue${vendues > 1 ? "s" : ""}, ${actives.length - vendues} maison`} />
         <StatCard label="À valider" value={fmtNumber(aValider)} tone={aValider ? "warn" : "default"} />
-        <StatCard label="Affichages 30 j" value={fmtNumber(imp30)} />
-        <StatCard label="Clics 30 j" value={fmtNumber(clics30)} hint={imp30 ? `taux ${((clics30 / imp30) * 100).toFixed(2)} %` : undefined} />
+        <StatCard label="Affichages (30 jours)" value={fmtNumber(imp30)} />
+        <StatCard label="Clics (30 jours)" value={fmtNumber(clics30)} hint={imp30 ? `taux ${((clics30 / imp30) * 100).toFixed(2)} %` : undefined} />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-4">
         {SLOTS.map((s) => {
           const n = actives.filter((b) => b.slot === s.code);
           return (
-            <div key={s.code} className="rounded border border-line bg-paper p-4 text-sm">
+            <div key={s.code} className="rounded-xl border border-line bg-paper p-4 text-sm">
               <p className="font-bold">{s.label}</p>
               <p className="text-xs text-muted">{s.desktop.w}×{s.desktop.h} · mobile {s.mobile.w}×{s.mobile.h}</p>
               <p className="mt-2">{n.length === 0 ? <span className="text-danger">Vide : rien ne s&apos;affiche</span> : `${n.length} campagne${n.length > 1 ? "s" : ""} en rotation`}</p>
@@ -70,19 +70,19 @@ export default async function AdminRegiePage() {
       <div className="mt-6 space-y-6">
         <Card title="Campagnes">
           {campagnes.length === 0 ? (
-            <EmptyState title="Aucune campagne.">Créez une campagne ou lancez les campagnes maison des sites du groupe (pnpm pub:maison).</EmptyState>
+            <EmptyState title="Aucune campagne.">Cliquez sur le bouton en haut de la page pour créer la première.</EmptyState>
           ) : (
-            <TableShell head={<><Th>Campagne</Th><Th>Emplacement</Th><Th>Période</Th><Th>Affich.</Th><Th>Clics</Th><Th>État</Th><Th>Actions</Th></>}>
+            <TableShell head={<><Th>Campagne</Th><Th>Emplacement</Th><Th>Période</Th><Th>Affichages</Th><Th>Clics</Th><Th>État</Th><Th>Actions</Th></>}>
               {campagnes.map((b) => {
                 const st = STATUT[b.status];
                 return (
-                  <tr key={b.id} className="hover:bg-primary-faint">
+                  <tr key={b.id} className="hover:bg-primary-faint/60">
                     <Td>
                       <Link href={`/admin/regie/${b.id}`} className="font-semibold hover:text-primary hover:underline">{b.title}</Link>
-                      <p className="text-xs text-muted">{b.advertiser}{b.house ? " · maison" : ""} · {b.kind === "CARD" ? "carte" : "visuel"} · poids {b.weight}</p>
+                      <p className="text-xs text-muted">{b.advertiser}{b.house ? " · maison" : ""} · {b.kind === "CARD" ? "carte" : "visuel"}</p>
                     </Td>
                     <Td className="whitespace-nowrap text-ink-2">{SLOT_BY_CODE[b.slot].label}</Td>
-                    <Td className="whitespace-nowrap text-muted">{fmtDate(b.startsAt)} → {b.endsAt ? fmtDate(b.endsAt) : "∞"}</Td>
+                    <Td className="whitespace-nowrap text-muted">{fmtDate(b.startsAt)} → {b.endsAt ? fmtDate(b.endsAt) : "sans fin"}</Td>
                     <Td className="tabular-nums text-ink-2">{fmtNumber(b.impressions)}</Td>
                     <Td className="tabular-nums text-ink-2">{fmtNumber(b.clicks)}</Td>
                     <Td><Badge tone={st.tone}>{enDiffusion(b) ? "En diffusion" : st.l}</Badge></Td>
@@ -102,11 +102,11 @@ export default async function AdminRegiePage() {
 
         <Card title="Partenaires">
           {partenaires.length === 0 ? (
-            <EmptyState title="Aucun partenaire enregistré.">Un partenaire est un compte entreprise ou association lié à une formule (RH, annonceur, bons plans). Arrive avec le libre-service annonceur et le paiement KKiaPay.</EmptyState>
+            <EmptyState title="Aucun partenaire enregistré.">Un partenaire est un compte entreprise ou association lié à une formule (RH, annonceur, bons plans).</EmptyState>
           ) : (
             <TableShell head={<><Th>Partenaire</Th><Th>Type</Th><Th>Formule</Th><Th>Début</Th><Th>Fin</Th></>}>
               {partenaires.map((p) => (
-                <tr key={p.id} className="hover:bg-primary-faint">
+                <tr key={p.id} className="hover:bg-primary-faint/60">
                   <Td className="font-semibold">{p.profile.displayName}</Td>
                   <Td className="text-ink-2">{PARTNER_LABEL[p.type] ?? p.type}</Td>
                   <Td className="text-ink-2">{p.plan ?? "—"}</Td>

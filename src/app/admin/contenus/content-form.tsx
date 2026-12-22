@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { TimezoneSelect } from "@/components/site/timezone-select";
 import { LieuFields } from "@/components/site/lieu-fields";
 import type { ContentStatus, ContentType } from "@prisma/client";
@@ -13,7 +14,7 @@ import { HELP_CATEGORIES, HELP_KIND_LABEL } from "@/lib/entraide";
    Les règles de validation sont celles du guichet Publier, complétées côté admin
    (src/lib/actions/admin.ts). */
 
-const INPUT = "w-full rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
+const INPUT = "w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
 const LABEL = "mb-1 block text-sm font-bold";
 const HINT = "mt-1 text-xs text-muted";
 
@@ -81,10 +82,10 @@ function Feedback({ state }: { state: AdminFormState }) {
   return (
     <>
       {state.error && (
-        <p role="alert" className="rounded border border-danger bg-danger-light px-3 py-2.5 text-sm text-danger">{state.error}</p>
+        <p role="alert" className="rounded-xl border border-danger bg-danger-light px-3 py-2.5 text-sm text-danger">{state.error}</p>
       )}
       {state.ok && state.message && (
-        <p role="status" className="rounded border border-primary bg-primary-faint px-3 py-2.5 text-sm text-primary-dark">{state.message}</p>
+        <p role="status" className="rounded-xl border border-primary bg-primary-faint px-3 py-2.5 text-sm text-primary-dark">{state.message}</p>
       )}
     </>
   );
@@ -131,22 +132,17 @@ export function ContentForm(props: Props) {
       <div>
         <label htmlFor="title" className={LABEL}>Titre *</label>
         <input id="title" name="title" required minLength={5} maxLength={160} defaultValue={values.title} aria-invalid={invalid("title")} className={INPUT} />
-        {props.mode === "create" ? (
-          <p className={HINT}>L&apos;adresse de la fiche (slug) est dérivée du titre.</p>
-        ) : (
-          <p className={HINT}>L&apos;adresse de la fiche (slug) ne change pas pour ne pas casser les liens existants.</p>
-        )}
       </div>
 
       <div>
-        <label htmlFor="excerpt" className={LABEL}>Chapô <span className="font-normal text-muted">(résumé en une ou deux phrases)</span></label>
+        <label htmlFor="excerpt" className={LABEL}>Résumé <span className="font-normal text-muted">(une ou deux phrases, visibles dans les listes)</span></label>
         <textarea id="excerpt" name="excerpt" rows={2} maxLength={400} defaultValue={values.excerpt} aria-invalid={invalid("excerpt")} className={INPUT} />
       </div>
 
       <div>
         <label htmlFor="body" className={LABEL}>Texte *</label>
         <textarea id="body" name="body" rows={isArticle ? 14 : 8} required minLength={30} defaultValue={values.body} aria-invalid={invalid("body")} className={INPUT} />
-        <p className={HINT}>Texte brut ou Markdown simple (paragraphes séparés par une ligne vide). Aucune coordonnée personnelle : le contact passe par le formulaire relais.</p>
+        <p className={HINT}>Laissez une ligne vide entre deux paragraphes. Ne mettez ni téléphone ni e-mail : les visiteurs écrivent par le site.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -158,7 +154,7 @@ export function ContentForm(props: Props) {
         <div>
           <label htmlFor="lng" className={LABEL}>Longitude <span className="font-normal text-muted">(facultatif)</span></label>
           <input id="lng" name="lng" type="number" step="any" min={-180} max={180} defaultValue={values.lng} aria-invalid={invalid("lng")} className={INPUT} />
-          <p className={HINT}>Vides : les coordonnées sont cherchées à partir de la ville et du pays (OpenStreetMap).</p>
+          <p className={HINT}>Laissez vide : le point sur la carte est trouvé avec la ville et le pays.</p>
         </div>
       </div>
 
@@ -166,7 +162,7 @@ export function ContentForm(props: Props) {
         <div>
           <label htmlFor="keywords" className={LABEL}>Mots-clés <span className="font-normal text-muted">(séparés par des virgules, 15 max.)</span></label>
           <input id="keywords" name="keywords" maxLength={500} defaultValue={values.keywords} className={INPUT} />
-          <p className={HINT}>Les nouveaux mots-clés sont créés dans la famille « Thème ».</p>
+          <p className={HINT}>Ils aident les visiteurs à retrouver la fiche. Exemple : Portrait, Cotonou.</p>
         </div>
         <div>
           <label htmlFor="cover" className={LABEL}>Image de couverture <span className="font-normal text-muted">(adresse web, facultatif)</span></label>
@@ -336,11 +332,11 @@ export function ContentForm(props: Props) {
 
       <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="status" className={LABEL}>Statut</label>
+          <label htmlFor="status" className={LABEL}>Que faire maintenant ?</label>
           {props.mode === "create" ? (
             <select id="status" name="status" defaultValue="DRAFT" className={INPUT}>
-              <option value="DRAFT">Brouillon</option>
-              <option value="PUBLISHED">Publier maintenant</option>
+              <option value="DRAFT">Garder en brouillon (invisible)</option>
+              <option value="PUBLISHED">Publier tout de suite</option>
             </select>
           ) : (
             <select id="status" name="status" defaultValue={ADMIN_STATUSES.includes(props.status as (typeof ADMIN_STATUSES)[number]) ? props.status : "DRAFT"} className={INPUT}>
@@ -348,12 +344,12 @@ export function ContentForm(props: Props) {
             </select>
           )}
           {props.mode === "edit" && (props.status === "SCHEDULED" || props.status === "EXPIRED") && (
-            <p className={HINT}>Statut actuel : {CONTENT_STATUS_LABEL[props.status]} (choisissez le nouveau statut ci-dessus).</p>
+            <p className={HINT}>État actuel : {CONTENT_STATUS_LABEL[props.status]} (choisissez le nouvel état ci-dessus).</p>
           )}
         </div>
         {hasExpiry && (
           <div>
-            <label htmlFor="expiresAt" className={LABEL}>Date d&apos;expiration {isJob ? "" : <span className="font-normal text-muted">(facultatif)</span>}</label>
+            <label htmlFor="expiresAt" className={LABEL}>Retirer du site le {isJob ? "" : <span className="font-normal text-muted">(facultatif)</span>}</label>
             <input id="expiresAt" name="expiresAt" type="date" defaultValue={values.expiresAt} aria-invalid={invalid("expiresAt")} className={INPUT} />
           </div>
         )}
@@ -366,7 +362,7 @@ export function ContentForm(props: Props) {
             <input type="checkbox" name="asAuthor" defaultChecked={isArticle} className="mt-0.5 h-4 w-4 accent-primary" />
             <span>
               Signer de mon profil
-              <span className="block text-xs text-muted">Affiche l&apos;auteur et reçoit les réponses du formulaire relais. Sinon, « publié par la rédaction ».</span>
+              <span className="block text-xs text-muted">Votre nom apparaît et vous recevez les réponses. Sinon : « publié par la rédaction ».</span>
             </span>
           </label>
         )}
@@ -376,7 +372,7 @@ export function ContentForm(props: Props) {
         <button
           type="submit"
           disabled={pending}
-          className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
+          className="whitespace-nowrap rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
         >
           {pending ? "Enregistrement…" : props.mode === "create" ? "Enregistrer" : "Enregistrer les modifications"}
         </button>
@@ -387,14 +383,18 @@ export function ContentForm(props: Props) {
 
 /* Panneau repliable « Nouveau … » posé dans l'en-tête des pages de liste. */
 export function NewContentPanel({ label, heading, type, typeOptions }: { label: string; heading: string; type: AdminContentType; typeOptions?: TypeOption[] }) {
-  const [open, setOpen] = useState(false);
+  /* « ?nouveau=EVENT » dans l'adresse ouvre directement le bon formulaire (accueil, recherche). */
+  const demande = useSearchParams().get("nouveau");
+  const demandeOk = [type, ...(typeOptions ?? []).map((o) => o.value)].find((t) => t === demande);
+  const [choix, setOpen] = useState<boolean | null>(null);
+  const open = choix ?? Boolean(demandeOk);
 
   if (!open) {
     return (
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="whitespace-nowrap rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark"
+        className="whitespace-nowrap rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark"
       >
         {label}
       </button>
@@ -402,14 +402,14 @@ export function NewContentPanel({ label, heading, type, typeOptions }: { label: 
   }
 
   return (
-    <div className="w-full space-y-4 rounded border border-line bg-paper p-4">
+    <div data-panneau className="w-full space-y-4 rounded-2xl bg-paper p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-bold">{heading}</h2>
-        <button type="button" onClick={() => setOpen(false)} className="text-xs font-bold uppercase text-ink-2 hover:text-primary">
+        <h2 className="font-display text-xl font-bold">{heading}</h2>
+        <button type="button" onClick={() => setOpen(false)} className="min-h-10 rounded-xl px-3 text-sm font-bold text-ink-2 hover:bg-paper-2 hover:text-ink">
           Fermer
         </button>
       </div>
-      <ContentForm mode="create" type={type} typeOptions={typeOptions} />
+      <ContentForm key={demandeOk ?? type} mode="create" type={(demandeOk as AdminContentType | undefined) ?? type} typeOptions={typeOptions} />
     </div>
   );
 }

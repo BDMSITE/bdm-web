@@ -1,31 +1,23 @@
+import { Children, isValidElement } from "react";
 import Link from "next/link";
-import { Search, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import type { ContentStatus, UserStatus, ContentType } from "@prisma/client";
 import { CONTENT_LABEL } from "@/lib/routes";
+import { AdminGuide } from "./guide";
 
 /* Briques partagées du back-office. */
 
-export function AdminTopbar() {
+/* Boutons : trois niveaux, les mêmes partout. */
+export const BTN = "inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition-colors duration-150 disabled:opacity-50";
+export const BTN_PRINCIPAL = `${BTN} bg-primary text-white hover:bg-primary-dark`;
+export const BTN_SIMPLE = `${BTN} border border-line bg-paper text-ink hover:border-primary hover:text-primary-dark`;
+
+export function AdminTopbar({ only }: { only?: string[] }) {
   return (
-    <div className="sticky top-0 z-20 flex items-center gap-4 border-b border-line bg-paper px-6 py-3">
-      <form action="/recherche" method="get" role="search" className="relative max-w-sm flex-1">
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-        />
-        <input
-          type="search"
-          name="q"
-          placeholder="Rechercher sur le site…"
-          aria-label="Rechercher sur le site"
-          className="w-full rounded border border-line bg-paper-2 py-2 pl-9 pr-3 text-sm focus:border-primary focus:outline-none"
-        />
-      </form>
-      <Link
-        href="/"
-        className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded bg-primary px-3 py-1.5 text-xs font-bold uppercase text-white hover:bg-primary-dark"
-      >
-        <ExternalLink aria-hidden className="h-3.5 w-3.5" /> Retour au site
+    <div className="flex items-center gap-3 px-4 pb-3 pt-4 sm:px-8 sm:pt-5">
+      <AdminGuide only={only} />
+      <Link href="/" className={`${BTN_SIMPLE} ml-auto min-h-11 rounded-full max-sm:w-11 max-sm:px-0`} aria-label="Voir le site">
+        <ExternalLink aria-hidden className="h-4 w-4" /> <span className="max-sm:hidden">Voir le site</span>
       </Link>
     </div>
   );
@@ -41,16 +33,18 @@ export function PageHead({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold">{title}</h1>
-        {desc && <p className="mt-1 text-sm text-ink-2">{desc}</p>}
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <div className="min-w-0 max-w-2xl">
+        <h1 className="text-balance font-display text-[1.75rem] font-extrabold leading-tight tracking-[-0.015em]">{title}</h1>
+        {desc && <p className="mt-1.5 text-[0.9375rem] text-ink-2">{desc}</p>}
       </div>
-      {children && <div className="flex flex-wrap gap-2">{children}</div>}
+      {/* Un formulaire déplié (data-panneau) prend toute la largeur sous le titre. */}
+      {children && <div className="flex flex-wrap items-center gap-2 has-[[data-panneau]]:basis-full">{children}</div>}
     </div>
   );
 }
 
+/* Chiffre clé : l'intitulé d'abord, le nombre ensuite. */
 export function StatCard({
   label,
   value,
@@ -62,23 +56,12 @@ export function StatCard({
   hint?: string;
   tone?: "default" | "warn" | "danger" | "ok";
 }) {
-  const tones = {
-    default: "border-line bg-paper",
-    ok: "border-line bg-paper",
-    warn: "border-accent bg-accent-light",
-    danger: "border-danger bg-danger-light",
-  } as const;
-  const valueTones = {
-    default: "text-primary",
-    ok: "text-primary",
-    warn: "text-ink",
-    danger: "text-danger",
-  } as const;
+  const tones = { default: "bg-paper", ok: "bg-paper", warn: "bg-accent", danger: "bg-danger-light" } as const;
   return (
-    <div className={`rounded border p-4 ${tones[tone]}`}>
-      <span className={`font-display text-3xl font-extrabold ${valueTones[tone]}`}>{value}</span>
-      <p className="mt-0.5 text-sm font-semibold text-ink">{label}</p>
-      {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
+    <div className={`rounded-2xl px-5 py-4 ${tones[tone]}`}>
+      <p className="text-sm font-semibold text-ink-2">{label}</p>
+      <p className={`mt-1 font-display text-2xl font-extrabold tabular-nums ${tone === "danger" ? "text-danger" : "text-ink"}`}>{value}</p>
+      {hint && <p className={`mt-0.5 text-[0.8125rem] ${tone === "warn" ? "text-ink-2" : "text-muted"}`}>{hint}</p>}
     </div>
   );
 }
@@ -91,14 +74,14 @@ export function Badge({
   children: React.ReactNode;
 }) {
   const tones = {
-    gray: "bg-paper-2 text-ink-2 border border-line",
+    gray: "bg-paper-2 text-ink-2",
     green: "bg-primary-light text-primary-dark",
     yellow: "bg-accent-light text-ink",
     red: "bg-danger-light text-danger",
     blue: "bg-primary-light text-primary-dark",
   } as const;
   return (
-    <span className={`whitespace-nowrap rounded px-2 py-0.5 text-xs font-bold ${tones[tone]}`}>{children}</span>
+    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold ${tones[tone]}`}>{children}</span>
   );
 }
 
@@ -114,10 +97,10 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded border border-line bg-paper ${className}`}>
+    <section className={`overflow-hidden rounded-2xl bg-paper ${className}`}>
       {title && (
-        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-          <h2 className="font-bold">{title}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-4">
+          <h2 className="font-display text-lg font-bold">{title}</h2>
           {action}
         </div>
       )}
@@ -127,11 +110,7 @@ export function Card({
 }
 
 export function Th({ children }: { children: React.ReactNode }) {
-  return (
-    <th className="whitespace-nowrap px-4 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-ink-2">
-      {children}
-    </th>
-  );
+  return <th scope="col" className="whitespace-nowrap px-5 py-2.5 text-left text-[0.8125rem] font-semibold text-muted">{children}</th>;
 }
 
 export function Td({
@@ -141,15 +120,26 @@ export function Td({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <td className={`px-4 py-3 align-middle ${className}`}>{children}</td>;
+  return <td className={`px-5 py-3.5 align-middle ${className}`}>{children}</td>;
+}
+
+/* Intitulés de colonnes repris en CSS sur téléphone : chaque ligne s'y lit comme une fiche. */
+function intitules(head: React.ReactNode): React.CSSProperties {
+  const racine = isValidElement<{ children?: React.ReactNode }>(head) ? head.props.children : head;
+  const vars: Record<string, string> = {};
+  Children.toArray(racine).forEach((th, i) => {
+    const texte = isValidElement<{ children?: React.ReactNode }>(th) ? th.props.children : null;
+    vars[`--c${i + 1}`] = typeof texte === "string" ? JSON.stringify(texte) : '""';
+  });
+  return vars as React.CSSProperties;
 }
 
 export function TableShell({ head, children }: { head: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-paper-2">
-          <tr>{head}</tr>
+    <div className="border-t border-line md:overflow-x-auto">
+      <table className="table-fiches w-full text-sm md:min-w-[640px]" style={intitules(head)}>
+        <thead>
+          <tr className="border-b border-line">{head}</tr>
         </thead>
         <tbody className="divide-y divide-line">{children}</tbody>
       </table>
@@ -157,43 +147,25 @@ export function TableShell({ head, children }: { head: React.ReactNode; children
   );
 }
 
-export function RowActions({ items }: { items: string[] }) {
+/* Rangée de choix (liens) : filtre une page par l'adresse, sans script. */
+export function Choix({ items, label }: { items: { href: string; label: string; n?: number; actif: boolean }[]; label: string }) {
   return (
-    <div className="flex flex-nowrap justify-end gap-2">
-      {items.map((a) => (
-        <button
-          key={a}
-          className={`whitespace-nowrap rounded px-2.5 py-1 text-xs font-bold ${
-            a === "Valider"
-              ? "bg-primary text-white hover:bg-primary-dark"
-              : a === "Refuser" || a === "Bannir" || a === "Supprimer"
-                ? "border border-danger text-danger hover:bg-danger hover:text-white"
-                : "border border-line text-ink-2 hover:border-primary hover:text-primary"
-          }`}
-        >
-          {a}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function FilterChips({ items }: { items: string[] }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {items.map((f, i) => (
-        <button
-          key={f}
-          className={
-            i === 0
-              ? "whitespace-nowrap rounded-full bg-primary px-3 py-1 text-xs font-bold text-white"
-              : "whitespace-nowrap rounded-full border border-line bg-paper px-3 py-1 text-xs font-semibold text-ink-2 hover:border-primary hover:text-primary"
-          }
-        >
-          {f}
-        </button>
-      ))}
-    </div>
+    <nav aria-label={label} className="-mx-4 mb-5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+      <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+        {items.map((it) => (
+          <li key={it.href}>
+            <Link
+              href={it.href}
+              aria-current={it.actif ? "page" : undefined}
+              className={`inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm transition-colors duration-150 ${it.actif ? "bg-primary-darker font-bold text-white" : "bg-paper font-semibold text-ink-2 hover:text-ink"}`}
+            >
+              {it.label}
+              {it.n !== undefined && <span className={`tabular-nums ${it.actif ? "text-white/80" : "text-muted"}`}>{it.n}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -201,21 +173,21 @@ export function FilterChips({ items }: { items: string[] }) {
 
 export function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="px-4 py-8 text-center">
+    <div className="border-t border-line px-5 py-9">
       <p className="font-semibold text-ink">{title}</p>
-      {children && <div className="mx-auto mt-1 max-w-prose text-sm text-muted">{children}</div>}
+      {children && <div className="mt-1 max-w-prose text-sm text-ink-2">{children}</div>}
     </div>
   );
 }
 
 export const CONTENT_STATUS_LABEL: Record<ContentStatus, string> = {
   DRAFT: "Brouillon",
-  IN_MODERATION: "En modération",
+  IN_MODERATION: "À valider",
   SCHEDULED: "Programmé",
   PUBLISHED: "En ligne",
   REJECTED: "Refusé",
-  EXPIRED: "Expiré",
-  ARCHIVED: "Archivé",
+  EXPIRED: "Terminé",
+  ARCHIVED: "Retiré du site",
 };
 
 const CONTENT_STATUS_TONE: Record<ContentStatus, "gray" | "green" | "yellow" | "red" | "blue"> = {
@@ -235,7 +207,7 @@ export function ContentStatusBadge({ status }: { status: ContentStatus }) {
 export const USER_STATUS_LABEL: Record<UserStatus, string> = {
   PENDING_EMAIL: "E-mail à confirmer",
   ACTIVE: "Actif",
-  SUSPENDED: "Suspendu",
+  SUSPENDED: "Bloqué",
   DELETED: "Supprimé",
 };
 
@@ -271,11 +243,14 @@ export const ADMIN_LIST_HREF: Record<ContentType, string> = {
   MEMORY_PLACE: "/admin/memoire",
 };
 
+/* Bouton de ligne (tableaux) : plus compact, toujours cliquable au doigt. */
+export const BTN_LIGNE = "inline-flex min-h-9 items-center whitespace-nowrap rounded-lg border border-line bg-paper px-3 text-[0.8125rem] font-bold text-ink hover:border-primary hover:text-primary-dark";
+
 /* Lien « Modifier » vers l'édition admin d'un contenu. */
-export function EditLink({ id }: { id: string }) {
+export function EditLink({ id, label = "Modifier", grand = false }: { id: string; label?: string; grand?: boolean }) {
   return (
-    <Link href={`/admin/contenus/${id}`} className="whitespace-nowrap rounded border border-line px-2.5 py-1 text-xs font-bold text-ink-2 hover:border-primary hover:text-primary">
-      Modifier
+    <Link href={`/admin/contenus/${id}`} className={grand ? `${BTN_SIMPLE} min-h-11 px-5 text-[0.9375rem]` : BTN_LIGNE}>
+      {label}
     </Link>
   );
 }
@@ -298,14 +273,27 @@ export function fmtNumber(n: number) {
   return n.toLocaleString("fr-FR");
 }
 
+const relatif = new Intl.RelativeTimeFormat("fr", { numeric: "auto" });
+
+/** « il y a 3 jours », « hier », « il y a 20 minutes ». */
+export function fmtDepuis(d: Date, maintenant = new Date()) {
+  const min = Math.round((d.getTime() - maintenant.getTime()) / 60000);
+  if (Math.abs(min) < 1) return "à l'instant";
+  if (Math.abs(min) < 60) return relatif.format(min, "minute");
+  const h = Math.round(min / 60);
+  if (Math.abs(h) < 24) return relatif.format(h, "hour");
+  const j = Math.round(h / 24);
+  return Math.abs(j) < 60 ? relatif.format(j, "day") : relatif.format(Math.round(j / 30), "month");
+}
+
 /* Libellés des actions du journal (AuditLog.action). */
 export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "content.publish": "Publication",
   "content.reject": "Refus",
-  "content.archive": "Archivage",
+  "content.archive": "Retiré du site",
   "content.create": "Création",
   "content.update": "Modification",
-  "content.feature": "Épinglage (bandeau En direct)",
+  "content.feature": "Épinglé au bandeau",
   "report.close": "Signalement clôturé",
   "report.remove": "Signalement : contenu retiré",
   "celebrity.create": "Personnalité ajoutée",
@@ -316,8 +304,8 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "user.2fa_on": "Double authentification activée",
   "user.password_set": "Mot de passe défini",
   "user.2fa_off": "Double authentification désactivée",
-  "user.suspend": "Suspension",
-  "user.reactivate": "Réactivation",
+  "user.suspend": "Compte bloqué",
+  "user.reactivate": "Compte débloqué",
   "settings.update": "Réglages du site modifiés",
   "user.role": "Rôle modifié",
   "keyword.create": "Mot-clé ajouté",
@@ -345,7 +333,7 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "newsletter.compose": "Newsletter composée",
   "newsletter.send": "Newsletter envoyée",
   "export.annuaire": "Export de l'annuaire",
-  "membership.paid": "Adhésion HCBE payée (KKiaPay)",
+  "membership.paid": "Adhésion HCBE payée",
   "membership.manual": "Adhésion HCBE activée à la main",
   "membership.cancel": "Adhésion HCBE retirée",
   "membership.reminder": "Rappel d'échéance d'adhésion envoyé",

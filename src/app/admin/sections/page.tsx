@@ -16,7 +16,7 @@ export default async function AdminSectionsPage() {
   return (
     <>
       <PageHead title="Sections locales du HCBE" desc="Une section par pays ou par région : nom, présentation, membre responsable (joignable par la messagerie du site), lien. Visible sur la page HCBE et sur chaque page pays." />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatCard label="Sections" value={fmtNumber(rows.length)} />
         <StatCard label="Pays couverts" value={fmtNumber(pays.length)} />
         <StatCard label="Avec un responsable joignable" value={fmtNumber(rows.filter((r) => r.contactProfileId).length)} />
@@ -32,11 +32,11 @@ export default async function AdminSectionsPage() {
             {rows.map((r) => (
               <li key={r.id}>
                 <details>
-                  <summary className="flex cursor-pointer flex-wrap items-center gap-3 px-4 py-3 text-sm hover:bg-primary-faint">
+                  <summary className="flex cursor-pointer flex-wrap items-center gap-3 px-4 py-3 text-sm hover:bg-primary-faint/60">
                     <span className="font-bold">{r.name}</span>
                     <span className="text-ink-2">{[r.city, r.country].filter(Boolean).join(" · ")}</span>
                     {r.contactProfile && <span className="text-xs text-muted">responsable : {r.contactProfile.displayName}</span>}
-                    <Link href={`/pays/${slugify(r.country)}`} className="ml-auto text-xs font-bold uppercase text-primary hover:underline">Page pays</Link>
+                    <Link href={`/pays/${slugify(r.country)}`} className="ml-auto text-sm font-bold text-primary hover:underline">Page pays</Link>
                   </summary>
                   <SectionForm values={{ id: r.id, country: r.country, city: r.city ?? "", name: r.name, description: r.description ?? "", contactEmail: r.contactProfile?.user.email ?? "", website: r.website ?? "" }} />
                 </details>

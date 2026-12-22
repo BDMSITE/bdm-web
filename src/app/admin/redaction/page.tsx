@@ -7,7 +7,7 @@ import { ActionButton } from "@/components/admin/action-button";
 import { PageHead, StatCard, Card, TableShell, Th, Td, EmptyState, TypeBadge, ContentStatusBadge, EditLink, fmtDate, fmtNumber } from "@/components/admin/ui";
 import { ArticleForm } from "./article-form";
 
-export const metadata: Metadata = { title: "Rédaction" };
+export const metadata: Metadata = { title: "Articles" };
 
 /* Rédaction : tous les articles (rédaction + membres, tous statuts) et création d'un article. */
 
@@ -37,25 +37,25 @@ export default async function RedactionPage() {
 
   return (
     <>
-      <PageHead title="Rédaction" desc="Articles de la rédaction et des membres, tous statuts confondus.">
+      <PageHead title="Articles" desc="Les articles du magazine, écrits par l'équipe ou proposés par les membres.">
         <ArticleForm />
       </PageHead>
 
-      <div className="mb-4 grid gap-4 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatCard label="Articles en ligne" value={fmtNumber(publies)} />
         <StatCard label="Brouillons" value={fmtNumber(brouillons)} />
-        <StatCard label="Articles membres en modération" value={fmtNumber(enModeration)} tone={enModeration ? "warn" : "default"} />
+        <StatCard label="Proposés, à valider" value={fmtNumber(enModeration)} tone={enModeration ? "warn" : "default"} />
       </div>
 
       <Card title={`Articles (${articles.length}${articles.length === 100 ? ", 100 plus récents" : ""})`}>
         {articles.length === 0 ? (
           <EmptyState title="Aucun article pour l'instant.">
-            Utilisez « Écrire un article » ci-dessus. Les articles déposés par les membres apparaîtront aussi ici.
+            Cliquez sur « Écrire un article ». Ceux que proposent les membres apparaîtront aussi ici.
           </EmptyState>
         ) : (
-          <TableShell head={<><Th>Titre</Th><Th>Type</Th><Th>Auteur</Th><Th>Statut</Th><Th>Publié</Th><Th>Vues</Th><Th>&nbsp;</Th></>}>
+          <TableShell head={<><Th>Titre</Th><Th>Origine</Th><Th>Auteur</Th><Th>État</Th><Th>Publié</Th><Th>Vues</Th><Th>&nbsp;</Th></>}>
             {articles.map((a) => (
-              <tr key={a.id} className="hover:bg-primary-faint">
+              <tr key={a.id} className="hover:bg-primary-faint/60">
                 <Td className="max-w-[320px]">
                   <p className="truncate font-semibold">{a.title}</p>
                   {a.featured && <p className="text-xs text-muted">À la une</p>}
@@ -69,14 +69,14 @@ export default async function RedactionPage() {
                   <div className="flex flex-nowrap justify-end gap-2">
                     <EditLink id={a.id} />
                     {a.status === "PUBLISHED" ? (
-                      <Link href={contentHref(a.type, a.slug)} className="whitespace-nowrap rounded border border-line px-2.5 py-1 text-xs font-bold text-ink-2 hover:border-primary hover:text-primary">
+                      <Link href={contentHref(a.type, a.slug)} className="inline-flex min-h-9 items-center whitespace-nowrap rounded-lg border border-line bg-paper px-3 text-[0.8125rem] font-bold text-ink hover:border-primary hover:text-primary-dark">
                         Voir
                       </Link>
                     ) : a.status === "DRAFT" ? (
                       <ActionButton action={setContentStatusAction} fields={{ id: a.id, status: "PUBLISHED" }} label="Publier" tone="primary" />
                     ) : null}
                     {a.status !== "ARCHIVED" && a.status !== "IN_MODERATION" && (
-                      <ActionButton action={setContentStatusAction} fields={{ id: a.id, status: "ARCHIVED" }} label="Archiver" confirm={`Archiver « ${a.title} » ?`} />
+                      <ActionButton action={setContentStatusAction} fields={{ id: a.id, status: "ARCHIVED" }} label="Retirer" confirm={`Retirer « ${a.title} » du site ? Vous pourrez le remettre en ligne.`} />
                     )}
                   </div>
                 </Td>
@@ -84,9 +84,6 @@ export default async function RedactionPage() {
             ))}
           </TableShell>
         )}
-        <p className="border-t border-line px-4 py-2.5 text-xs text-muted">
-          « Modifier » ouvre l&apos;édition complète (texte, lieu, mots-clés, mise à la une, statut).
-        </p>
       </Card>
     </>
   );

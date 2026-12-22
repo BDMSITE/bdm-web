@@ -12,7 +12,7 @@ import { ActionButton } from "@/components/admin/action-button";
 import { PageHead, StatCard, Card, Badge, TableShell, Th, Td, EmptyState, fmtDate, fmtNumber } from "@/components/admin/ui";
 import { ManualMembershipForm } from "./manual-form";
 
-export const metadata: Metadata = { title: "Adhésions HCBE" };
+export const metadata: Metadata = { title: "Adhésions" };
 
 /* Adhésions HCBE (F-156) : adhérents en cours, échéances proches, encaissements KKiaPay,
    activation manuelle (paiement hors ligne, membre d'honneur), retrait, export CSV. */
@@ -38,14 +38,17 @@ export default async function AdminAdhesionsPage({ searchParams }: { searchParam
     ...(q && { user: { OR: [{ email: { contains: q, mode: "insensitive" as const } }, { profile: { displayName: { contains: q, mode: "insensitive" as const } } }] } }),
   };
 
+  /* En SQL, « note <> … » écarte aussi les notes vides : on les compte explicitement. */
+  const horsVerification = { OR: [{ note: null }, { note: { not: NOTE_VERIFICATION } }] };
+
   const [session, proposee, config, actifs, expirant, payeesAnnee, encaisseAnnee, enAttente, total, lignes] = await Promise.all([
     auth(),
     adhesionProposee(),
     paiementConfig(),
-    db.membership.count({ where: { status: "ACTIVE", endsAt: { gt: now }, note: { not: NOTE_VERIFICATION } } }),
-    db.membership.count({ where: { status: "ACTIVE", endsAt: { gt: now, lte: dans30j }, note: { not: NOTE_VERIFICATION } } }),
-    db.membership.count({ where: { status: "ACTIVE", live: true, paymentRef: { not: null }, amount: { gt: 0 }, startsAt: { gte: debutAnnee }, note: { not: NOTE_VERIFICATION } } }),
-    db.membership.groupBy({ by: ["currency"], where: { status: { in: ["ACTIVE", "EXPIRED"] }, live: true, paymentRef: { not: null }, startsAt: { gte: debutAnnee }, note: { not: NOTE_VERIFICATION } }, _sum: { amount: true } }),
+    db.membership.count({ where: { status: "ACTIVE", endsAt: { gt: now }, ...horsVerification } }),
+    db.membership.count({ where: { status: "ACTIVE", endsAt: { gt: now, lte: dans30j }, ...horsVerification } }),
+    db.membership.count({ where: { status: "ACTIVE", live: true, paymentRef: { not: null }, amount: { gt: 0 }, startsAt: { gte: debutAnnee }, ...horsVerification } }),
+    db.membership.groupBy({ by: ["currency"], where: { status: { in: ["ACTIVE", "EXPIRED"] }, live: true, paymentRef: { not: null }, startsAt: { gte: debutAnnee }, ...horsVerification }, _sum: { amount: true } }),
     db.membership.count({ where: { status: "PENDING" } }),
     db.membership.count({ where }),
     db.membership.findMany({
@@ -66,64 +69,67 @@ export default async function AdminAdhesionsPage({ searchParams }: { searchParam
     const s = u.toString();
     return `/admin/adhesions${s ? `?${s}` : ""}`;
   };
-  const INPUT = "rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+  const INPUT = "rounded-xl border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
 
   return (
     <>
-      <PageHead title="Adhésions HCBE" desc="Inscription gratuite pour tous ; adhésion annuelle facultative (20 €, 5 € jeunes et étudiants), payée via KKiaPay ou activée ici à la main. Aucun prélèvement automatique : rappel 30 jours avant l'échéance.">
+      <PageHead title="Adhésions" desc="Les membres qui cotisent au HCBE. L'inscription au site reste gratuite ; l'adhésion est un choix, valable un an.">
         {isAdmin && (
-          <a href="/api/admin/export/adhesions" className="whitespace-nowrap rounded border border-line bg-paper px-4 py-2 text-sm font-bold text-ink-2 hover:border-primary hover:text-primary">Exporter (CSV)</a>
+          <a href="/api/admin/export/adhesions" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl border border-line bg-paper px-4 py-2 text-sm font-bold text-ink hover:border-primary hover:text-primary-dark">Télécharger la liste</a>
         )}
-        <Link href="/admin/parametres" className="whitespace-nowrap rounded border border-line bg-paper px-4 py-2 text-sm font-bold text-ink-2 hover:border-primary hover:text-primary">Tarifs & interrupteur</Link>
+        <Link href="/admin/parametres?onglet=regles" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl border border-line bg-paper px-4 py-2 text-sm font-bold text-ink hover:border-primary hover:text-primary-dark">Changer les tarifs</Link>
       </PageHead>
 
       {!proposee && (
-        <p className="mb-4 rounded border border-accent bg-accent-light px-3 py-2.5 text-sm">
-          L&apos;adhésion n&apos;est <strong>pas encore proposée</strong> aux membres : la page « Mon adhésion » et le badge sont masqués. Activer « Proposer l&apos;adhésion HCBE » dans Paramètres → Sécurité &amp; validation quand le HCBE est prêt. L&apos;activation manuelle ci-dessous fonctionne dès maintenant.
+        <p className="mb-4 rounded-xl border border-accent bg-accent-light px-3 py-2.5 text-sm">
+          L&apos;adhésion n&apos;est <strong>pas encore proposée</strong> aux membres : la page « Mon adhésion » et le badge sont masqués. Quand le HCBE est prêt, activez « Proposer l&apos;adhésion » dans Réglages, Les règles.
         </p>
       )}
-      <div className="mb-4 grid gap-3 text-sm lg:grid-cols-2">
-        <p className={`rounded border px-3 py-2.5 ${!config.kkia.ready ? "border-line bg-paper-2" : config.kkia.live ? "border-primary bg-primary-faint" : "border-accent bg-accent-light"}`}>
+      <details className="mb-4 rounded-2xl bg-paper px-5 py-3 text-sm">
+        <summary className="cursor-pointer font-bold">État du paiement en ligne (pour le développeur)</summary>
+      <div className="mt-3 grid gap-3 text-sm lg:grid-cols-2">
+        <p className={`rounded-xl border px-3 py-2.5 ${!config.kkia.ready ? "border-line bg-paper-2" : config.kkia.live ? "border-primary bg-primary-faint" : "border-accent bg-accent-light"}`}>
           <strong>KKiaPay</strong> (zone franc : Mobile Money, carte, wallet, en FCFA) :{" "}
-          {!config.kkia.ready ? <>non configuré. Poser <code className="rounded bg-paper px-1">KKIAPAY_SANDBOX_*</code> (publique, privée, secrète) dans Vercel.</> : config.kkia.live ? "mode live, paiements réels." : "mode test (sandbox), paiements simulés."}
+          {!config.kkia.ready ? <>non configuré. Poser <code className="rounded-xl bg-paper px-1">KKIAPAY_SANDBOX_*</code> (publique, privée, secrète) dans Vercel.</> : config.kkia.live ? "mode live, paiements réels." : "mode test (sandbox), paiements simulés."}
           {config.kkia.ready && !config.kkia.webhookReady && " Hash du webhook manquant : un paiement n'est confirmé que si le membre reste sur la page."}
           {config.kkia.ready && !config.kkia.live && !keysPresent("live") && " Clés live absentes."}
         </p>
-        <p className={`rounded border px-3 py-2.5 ${!config.stripe.ready ? "border-line bg-paper-2" : config.stripe.live ? "border-primary bg-primary-faint" : "border-accent bg-accent-light"}`}>
+        <p className={`rounded-xl border px-3 py-2.5 ${!config.stripe.ready ? "border-line bg-paper-2" : config.stripe.live ? "border-primary bg-primary-faint" : "border-accent bg-accent-light"}`}>
           <strong>Stripe</strong> (reste du monde : carte en €, $ US, $ CA) :{" "}
-          {!config.stripe.ready ? <>non configuré. Poser <code className="rounded bg-paper px-1">STRIPE_TEST_SECRET_KEY</code> (puis <code className="rounded bg-paper px-1">STRIPE_LIVE_*</code>) dans Vercel ; sans Stripe, les cartes hors zone franc passent par KKiaPay en FCFA.</> : config.stripe.live ? "mode live, paiements réels." : "mode test, paiements simulés."}
+          {!config.stripe.ready ? <>non configuré. Poser <code className="rounded-xl bg-paper px-1">STRIPE_TEST_SECRET_KEY</code> (puis <code className="rounded-xl bg-paper px-1">STRIPE_LIVE_*</code>) dans Vercel ; sans Stripe, les cartes hors zone franc passent par KKiaPay en FCFA.</> : config.stripe.live ? "mode live, paiements réels." : "mode test, paiements simulés."}
           {config.stripe.ready && !config.stripe.webhookReady && " Secret du webhook manquant : un paiement n'est confirmé qu'au retour du membre sur le site."}
           {config.stripe.ready && !config.stripe.live && !stripeKeysPresent("live") && " Clés live absentes."}
         </p>
       </div>
-      {!config.enLigne && <p className="mb-4 rounded border border-accent bg-accent-light px-3 py-2.5 text-sm">Paiement en ligne indisponible : les membres sont invités à écrire au HCBE et vous activez ici. La bascule test / réel se fait dans Paramètres → Sécurité &amp; validation.</p>}
+      </details>
+      {!config.enLigne && <p className="mb-4 rounded-xl border border-accent bg-accent-light px-3 py-2.5 text-sm">Le paiement en ligne n&apos;est pas disponible : les membres écrivent au HCBE et vous activez leur adhésion ici.</p>}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Adhérents en cours" value={fmtNumber(actifs)} />
-        <StatCard label={`Échéance sous ${RAPPEL_JOURS} jours`} value={fmtNumber(expirant)} tone={expirant ? "warn" : "default"} hint="Rappel envoyé automatiquement par le cron" />
-        <StatCard label={`Paiements en ligne ${now.getUTCFullYear()}`} value={fmtNumber(payeesAnnee)} hint={encaisseAnnee.length ? `Encaissé (hors tests) : ${encaisseAnnee.map((e) => montant(e._sum.amount ?? 0, e.currency)).join(" · ")}` : "Rien encaissé pour le moment (hors tests)"} />
-        <StatCard label="Paiements en attente" value={fmtNumber(enAttente)} hint="Tentatives non abouties (nettoyées automatiquement)" />
+        <StatCard label={`Se terminent sous ${RAPPEL_JOURS} jours`} value={fmtNumber(expirant)} tone={expirant ? "warn" : "default"} hint="Un rappel part tout seul" />
+        <StatCard label={`Paiements en ligne ${now.getUTCFullYear()}`} value={fmtNumber(payeesAnnee)} hint={encaisseAnnee.length ? `Encaissé : ${encaisseAnnee.map((e) => montant(e._sum.amount ?? 0, e.currency)).join(" · ")}` : "Rien encaissé pour le moment"} />
+        <StatCard label="Paiements en attente" value={fmtNumber(enAttente)} hint="Commencés mais pas terminés" />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div>
           <form action="/admin/adhesions" className="flex flex-wrap items-center gap-2">
             <input type="search" name="q" defaultValue={q} aria-label="Rechercher un adhérent" placeholder="Nom ou e-mail…" className={`${INPUT} w-full sm:w-64`} />
-            <select name="statut" defaultValue={statut ?? ""} aria-label="Statut" className={INPUT}>
-              <option value="">Tous les statuts</option>
+            <select name="statut" defaultValue={statut ?? ""} aria-label="État" className={INPUT}>
+              <option value="">Tous les états</option>
               {(Object.keys(STATUT_LABEL) as MembershipStatus[]).map((s) => <option key={s} value={s}>{STATUT_LABEL[s]}</option>)}
             </select>
-            <button className="rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Filtrer</button>
+            <button className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Filtrer</button>
             {(q || statut) && <Link href="/admin/adhesions" className="text-sm font-semibold text-ink-2 hover:text-primary">Effacer</Link>}
           </form>
 
-          <Card className="mt-4" title={`${fmtNumber(total)} adhésion${total > 1 ? "s" : ""} · page ${page} / ${pages}`}>
+          <Card className="mt-4" title={`${fmtNumber(total)} adhésion${total > 1 ? "s" : ""}${pages > 1 ? `, page ${page} sur ${pages}` : ""}`}>
             {lignes.length === 0 ? (
-              <EmptyState title="Aucune adhésion pour l'instant.">Les paiements KKiaPay vérifiés et les activations manuelles apparaîtront ici.</EmptyState>
+              <EmptyState title="Aucune adhésion pour l'instant.">Elles apparaîtront ici dès le premier paiement ou la première activation à la main.</EmptyState>
             ) : (
-              <TableShell head={<><Th>Membre</Th><Th>Formule</Th><Th>Période</Th><Th>Montant</Th><Th>Statut</Th><Th>&nbsp;</Th></>}>
+              <TableShell head={<><Th>Membre</Th><Th>Formule</Th><Th>Période</Th><Th>Montant</Th><Th>État</Th><Th>&nbsp;</Th></>}>
                 {lignes.map((m) => (
-                  <tr key={m.id} className="hover:bg-primary-faint">
+                  <tr key={m.id} className="hover:bg-primary-faint/60">
                     <Td>
                       <p className="font-semibold">
                         {m.user.profile ? <Link href={`/communaute/membres/${m.user.profile.slug}`} className="hover:text-primary hover:underline">{m.user.profile.displayName}</Link> : m.user.email}
@@ -159,8 +165,8 @@ export default async function AdminAdhesionsPage({ searchParams }: { searchParam
                 {page < pages ? <Link href={lien(page + 1)} className="font-bold text-primary hover:underline">Suivantes →</Link> : <span />}
               </nav>
             )}
-            <p className="border-t border-line px-4 py-2.5 text-xs text-muted">
-              KKiaPay encaisse en francs CFA (zone franc) ; Stripe encaisse en €, $ US ou $ CA (reste du monde) au prix affiché au membre. Un renouvellement démarre à la fin de l&apos;adhésion en cours. Les adhésions échues passent automatiquement en « Échue » chaque matin.
+            <p className="border-t border-line px-5 py-3 text-[0.8125rem] text-muted">
+              Un renouvellement commence à la fin de l&apos;adhésion en cours. Une adhésion terminée passe toute seule en « Échue ».
             </p>
           </Card>
         </div>
@@ -171,7 +177,7 @@ export default async function AdminAdhesionsPage({ searchParams }: { searchParam
           ) : (
             <p className="p-4 text-sm text-muted">Réservé aux administrateurs.</p>
           )}
-          <p className="border-t border-line px-4 py-2.5 text-xs text-muted">
+          <p className="border-t border-line px-5 py-3 text-[0.8125rem] text-muted">
             Pour un paiement reçu hors ligne (virement, main propre) ou un membre d&apos;honneur. Le membre reçoit un e-mail de confirmation ; l&apos;adhésion court 12 mois (ou prolonge celle en cours).
           </p>
         </Card>

@@ -39,7 +39,7 @@ export default async function AdminEditCelebrityPage({ params }: { params: Promi
         <Link href="/admin/memoire" className="font-bold text-primary hover:underline">← Retour à Mémoire &amp; HCBE</Link>
       </p>
       <PageHead title={celebrity.name} desc={`Personnalité${celebrity.domain ? ` · ${celebrity.domain}` : ""} · adresse : ${celebrity.slug} (inchangée à la modification)`}>
-        <Link href="/magazine/beninois-qui-comptent" className="whitespace-nowrap rounded border border-line bg-paper px-4 py-2 text-sm font-bold text-ink-2 hover:border-primary hover:text-primary">
+        <Link href="/magazine/beninois-qui-comptent" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl border border-line bg-paper px-4 py-2 text-sm font-bold text-ink hover:border-primary hover:text-primary-dark">
           Page publique
         </Link>
       </PageHead>

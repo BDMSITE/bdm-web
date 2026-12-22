@@ -10,8 +10,8 @@ type Action = (prev: AdminActionState, formData: FormData) => Promise<AdminActio
 
 const TONES = {
   primary: "bg-primary text-white hover:bg-primary-dark",
-  neutral: "border border-line text-ink-2 hover:border-primary hover:text-primary",
-  danger: "border border-danger text-danger hover:bg-danger hover:text-white",
+  neutral: "border border-line bg-paper text-ink hover:border-primary hover:text-primary-dark",
+  danger: "text-danger hover:bg-danger-light",
 } as const;
 
 export function ActionButton({
@@ -20,18 +20,21 @@ export function ActionButton({
   label,
   tone = "neutral",
   confirm,
+  grand = false,
 }: {
   action: Action;
   fields: Record<string, string>;
   label: string;
   tone?: keyof typeof TONES;
   confirm?: string;
+  /** Taille confortable (fiches à valider) ; sinon taille de ligne de tableau. */
+  grand?: boolean;
 }) {
   const [state, formAction, pending] = useActionState<AdminActionState, FormData>(action, {});
   return (
     <form
       action={formAction}
-      className="inline-flex flex-col items-end gap-1"
+      className={`inline-flex flex-col gap-1 ${grand ? "items-start" : "items-end"}`}
       onSubmit={(e) => {
         if (confirm && !window.confirm(confirm)) e.preventDefault();
       }}
@@ -42,12 +45,12 @@ export function ActionButton({
       <button
         type="submit"
         disabled={pending}
-        className={`whitespace-nowrap rounded px-2.5 py-1 text-xs font-bold disabled:opacity-50 ${TONES[tone]}`}
+        className={`inline-flex items-center whitespace-nowrap font-bold transition-colors duration-150 disabled:opacity-50 ${grand ? "min-h-11 rounded-xl px-5 text-[0.9375rem]" : "min-h-9 rounded-lg px-3 text-[0.8125rem]"} ${TONES[tone]}`}
       >
-        {pending ? "…" : label}
+        {pending ? "Un instant…" : label}
       </button>
       {state.error && (
-        <span role="alert" className="max-w-[220px] text-right text-xs text-danger">{state.error}</span>
+        <span role="alert" className="max-w-[220px] text-sm font-semibold text-danger">{state.error}</span>
       )}
     </form>
   );

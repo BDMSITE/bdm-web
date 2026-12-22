@@ -8,24 +8,24 @@ import { flag } from "@/lib/settings";
 import { ActionButton } from "@/components/admin/action-button";
 import { PageHead, StatCard, Card, Badge, TableShell, Th, Td, EmptyState, UserStatusBadge, fmtDate, fmtNumber } from "@/components/admin/ui";
 
-export const metadata: Metadata = { title: "Communauté" };
+export const metadata: Metadata = { title: "Membres" };
 
 /* Communauté : comptes par type (chiffres réels), recherche (nom, e-mail, ville), filtres type / statut,
    pagination par 50, suspension / réactivation. */
 
 const PAR_PAGE = 50;
 const STATUTS = ["ACTIVE", "PENDING_EMAIL", "SUSPENDED", "PRO_A_VALIDER"] as const;
-const STATUT_LABEL: Record<string, string> = { ACTIVE: "Actifs", PENDING_EMAIL: "E-mail non confirmé", SUSPENDED: "Suspendus", PRO_A_VALIDER: "Fiches pro à valider" };
+const STATUT_LABEL: Record<string, string> = { ACTIVE: "Actifs", PENDING_EMAIL: "Jamais connectés (e-mail à confirmer)", SUSPENDED: "Bloqués", PRO_A_VALIDER: "Fiches pro à valider" };
 
 const TYPE_LABEL: Record<AccountType, string> = {
-  MEMBER: "Membres",
+  MEMBER: "Particuliers",
   COMPANY: "Entreprises",
   ASSOCIATION: "Associations",
   ARTIST: "Artistes",
 };
 
 const TYPE_LABEL_SINGULIER: Record<AccountType, string> = {
-  MEMBER: "Membre",
+  MEMBER: "Particulier",
   COMPANY: "Entreprise",
   ASSOCIATION: "Association",
   ARTIST: "Artiste",
@@ -87,22 +87,19 @@ export default async function AdminCommunautePage({ searchParams }: { searchPara
     const s = u.toString();
     return `/admin/communaute${s ? `?${s}` : ""}`;
   };
-  const INPUT = "rounded border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
+  const INPUT = "rounded-xl border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none";
 
   return (
     <>
-      <PageHead title="Communauté" desc="Tous les comptes du portail (membres, entreprises, associations, artistes), hors comptes supprimés.">
-        <a href="/api/admin/export/annuaire" className="whitespace-nowrap rounded border border-line bg-paper px-4 py-2 text-sm font-bold text-ink-2 hover:border-primary hover:text-primary">
-          Exporter l&apos;annuaire (CSV)
+      <PageHead title="Tous les membres" desc="Particuliers, entreprises, associations et artistes inscrits sur le site.">
+        <a href="/api/admin/export/annuaire" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl border border-line bg-paper px-4 py-2 text-sm font-bold text-ink hover:border-primary hover:text-primary-dark">
+          Télécharger la liste
         </a>
-        <Link href="/admin/imports" className="whitespace-nowrap rounded border border-line bg-paper px-4 py-2 text-sm font-bold text-ink-2 hover:border-primary hover:text-primary">
-          Imports de membres
-        </Link>
       </PageHead>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {types.map((t) => (
-          <StatCard key={t} label={TYPE_LABEL[t]} value={fmtNumber(count(parType, t))} hint={`${fmtNumber(count(parTypeActifs, t))} actif${count(parTypeActifs, t) > 1 ? "s" : ""} (e-mail confirmé)`} />
+          <StatCard key={t} label={TYPE_LABEL[t]} value={fmtNumber(count(parType, t))} hint={`${fmtNumber(count(parTypeActifs, t))} actif${count(parTypeActifs, t) > 1 ? "s" : ""} `} />
         ))}
       </div>
 
@@ -112,21 +109,21 @@ export default async function AdminCommunautePage({ searchParams }: { searchPara
           <option value="">Tous les types</option>
           {types.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
         </select>
-        <select name="statut" defaultValue={statut ?? ""} aria-label="Statut" className={INPUT}>
-          <option value="">Tous les statuts (hors supprimés)</option>
+        <select name="statut" defaultValue={statut ?? ""} aria-label="État" className={INPUT}>
+          <option value="">Tous les états</option>
           {STATUTS.map((s) => <option key={s} value={s}>{STATUT_LABEL[s]}</option>)}
         </select>
-        <button className="rounded bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Rechercher</button>
+        <button className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Rechercher</button>
         {(q || type || statut) && <Link href="/admin/communaute" className="text-sm font-semibold text-ink-2 hover:text-primary">Effacer</Link>}
       </form>
 
-      <Card className="mt-4" title={`${fmtNumber(total)} compte${total > 1 ? "s" : ""}${q ? ` pour « ${q} »` : ""} · page ${page} / ${pages}`}>
+      <Card className="mt-4" title={`${fmtNumber(total)} compte${total > 1 ? "s" : ""}${q ? ` pour « ${q} »` : ""}${pages > 1 ? `, page ${page} sur ${pages}` : ""}`}>
         {derniers.length === 0 ? (
           <EmptyState title="Aucun compte ne correspond." />
         ) : (
-          <TableShell head={<><Th>Compte</Th><Th>Type</Th><Th>Lieu</Th><Th>Inscrit le</Th><Th>Statut</Th><Th>&nbsp;</Th></>}>
+          <TableShell head={<><Th>Compte</Th><Th>Type</Th><Th>Lieu</Th><Th>Inscrit le</Th><Th>État</Th><Th>&nbsp;</Th></>}>
             {derniers.map((u) => (
-              <tr key={u.id} className="hover:bg-primary-faint">
+              <tr key={u.id} className="hover:bg-primary-faint/60">
                 <Td>
                   <p className="font-semibold">
                     {u.profile ? (
@@ -136,7 +133,7 @@ export default async function AdminCommunautePage({ searchParams }: { searchPara
                     )}
                     {u.role !== "USER" && <Badge tone="gray">{u.role === "ADMIN" ? "Admin" : u.role === "MODERATOR" ? "Modération" : u.role === "REGIE" ? "Régie" : "Rédaction"}</Badge>}
                   </p>
-                  <p className="text-xs text-muted">{u.email}{u.importedFrom ? ` · importé (${u.importedFrom})` : ""}</p>
+                  <p className="text-xs text-muted">{u.email}{u.importedFrom ? ", ancien fichier du HCBE" : ""}</p>
                 </Td>
                 <Td className="text-ink-2">
                   {TYPE_LABEL_SINGULIER[u.accountType]}
@@ -155,9 +152,9 @@ export default async function AdminCommunautePage({ searchParams }: { searchPara
                     {u.id === session?.user?.id ? (
                       <span className="text-xs text-muted">vous</span>
                     ) : u.status === "SUSPENDED" ? (
-                      <ActionButton action={setUserStatusAction} fields={{ id: u.id, status: "ACTIVE" }} label="Réactiver" tone="primary" />
+                      <ActionButton action={setUserStatusAction} fields={{ id: u.id, status: "ACTIVE" }} label="Débloquer" tone="primary" />
                     ) : u.status === "ACTIVE" ? (
-                      <ActionButton action={setUserStatusAction} fields={{ id: u.id, status: "SUSPENDED" }} label="Suspendre" tone="danger" confirm={`Suspendre le compte ${u.email} ?`} />
+                      <ActionButton action={setUserStatusAction} fields={{ id: u.id, status: "SUSPENDED" }} label="Bloquer" tone="danger" confirm={`Bloquer le compte ${u.email} ? Cette personne ne pourra plus se connecter. Vous pourrez la débloquer.`} />
                     ) : null}
                   </div>
                 </Td>
@@ -172,9 +169,9 @@ export default async function AdminCommunautePage({ searchParams }: { searchPara
             {page < pages ? <Link href={lien(page + 1)} className="font-bold text-primary hover:underline">Suivants →</Link> : <span />}
           </nav>
         )}
-        <p className="border-t border-line px-4 py-2.5 text-xs text-muted">
-          Un compte suspendu ne peut plus se connecter (effectif en 5 minutes) ; ses contenus restent visibles.
-          {validationPro ? " Les fiches entreprise, association et artiste n'apparaissent dans leur annuaire qu'après « Valider la fiche »." : " La validation manuelle des fiches pro est désactivée (Paramètres → Sécurité & validation)."}
+        <p className="border-t border-line px-5 py-3 text-[0.8125rem] text-muted">
+          Une personne bloquée ne peut plus se connecter (sous 5 minutes) ; ce qu&apos;elle a publié reste visible.
+          {validationPro ? " Les fiches entreprise, association et artiste n'apparaissent dans leur annuaire qu'après « Valider la fiche »." : ""}
         </p>
       </Card>
     </>

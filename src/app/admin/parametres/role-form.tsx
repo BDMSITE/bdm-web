@@ -13,8 +13,8 @@ export const ROLE_OPTIONS = [
   { value: "ADMIN", label: "Administrateur" },
 ] as const;
 
-const SELECT = "rounded border border-line bg-paper px-2 py-1 text-xs font-semibold focus:border-primary focus:outline-none";
-const BTN = "whitespace-nowrap rounded border border-line px-2.5 py-1 text-xs font-bold text-ink-2 hover:border-primary hover:text-primary disabled:opacity-50";
+const SELECT = "rounded-xl border border-line bg-paper px-2 py-1 text-xs font-semibold focus:border-primary focus:outline-none";
+const BTN = "inline-flex min-h-9 items-center whitespace-nowrap rounded-lg border border-line bg-paper px-3 text-[0.8125rem] font-bold text-ink hover:border-primary hover:text-primary-dark disabled:opacity-50";
 
 function Retour({ state }: { state: AdminActionState }) {
   if (state.error) return <span role="alert" className="text-xs text-danger">{state.error}</span>;
@@ -43,9 +43,9 @@ export function RoleSelect({ id, role, self }: { id: string; role: string; self:
 export function AddTeamMemberForm() {
   const [state, action, pending] = useActionState<AdminActionState, FormData>(addTeamMemberAction, {});
   return (
-    <form action={action} noValidate className="flex flex-wrap items-end gap-3 px-4 py-3">
+    <form action={action} noValidate className="mt-4 flex flex-wrap items-end gap-3">
       <div className="min-w-[240px] flex-1">
-        <label htmlFor="team-email" className="mb-1 block text-xs font-bold">E-mail d&apos;un compte existant</label>
+        <label htmlFor="team-email" className="mb-1 block text-sm font-bold">E-mail d&apos;un compte existant</label>
         <input
           id="team-email"
           name="email"
@@ -53,12 +53,12 @@ export function AddTeamMemberForm() {
           required
           maxLength={200}
           placeholder="prenom.nom@exemple.org"
-          className="w-full rounded border border-line bg-paper px-3 py-1.5 text-sm focus:border-primary focus:outline-none"
+          className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none"
         />
       </div>
       <div>
-        <label htmlFor="team-role" className="mb-1 block text-xs font-bold">Rôle</label>
-        <select id="team-role" name="role" defaultValue="ADMIN" className="rounded border border-line bg-paper px-3 py-1.5 text-sm focus:border-primary focus:outline-none">
+        <label htmlFor="team-role" className="mb-1 block text-sm font-bold">Rôle</label>
+        <select id="team-role" name="role" defaultValue="ADMIN" className="rounded-xl border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none">
           {ROLE_OPTIONS.filter((o) => o.value !== "USER").map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
@@ -67,7 +67,7 @@ export function AddTeamMemberForm() {
       <button
         type="submit"
         disabled={pending}
-        className="whitespace-nowrap rounded bg-primary px-4 py-1.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
+        className="min-h-11 whitespace-nowrap rounded-xl bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50"
       >
         {pending ? "…" : "Nommer administrateur"}
       </button>

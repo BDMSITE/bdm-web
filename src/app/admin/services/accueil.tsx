@@ -15,13 +15,13 @@ export async function AccueilAdminCard() {
   });
   const aRelire = fiches.filter((f) => f.status === "IN_MODERATION").length;
   return (
-    <Card title={`Accueil & hébergement (${fiches.length}${aRelire ? ` · ${aRelire} à relire` : ""})`}>
+    <Card title={`Offres d'hébergement (${fiches.length}${aRelire ? ` · ${aRelire} à valider` : ""})`}>
       {fiches.length === 0 ? (
-        <EmptyState title="Aucune fiche d'accueil pour l'instant.">Les membres proposent un accueil depuis leur espace (Ma fiche d&apos;accueil).</EmptyState>
+        <EmptyState title="Aucune offre d'hébergement pour l'instant.">Les membres qui peuvent loger ou accueillir quelqu&apos;un le proposent depuis leur espace.</EmptyState>
       ) : (
         <TableShell head={<><Th>Hôte</Th><Th>Accueil</Th><Th>Public</Th><Th>Lieu</Th><Th>Conditions</Th><Th>État</Th><Th>Actions</Th></>}>
           {fiches.map((f) => (
-            <tr key={f.id} className="hover:bg-primary-faint align-top">
+            <tr key={f.id} className="hover:bg-primary-faint/60 align-top">
               <Td className="font-semibold"><Link href={`/communaute/membres/${f.profile.slug}`} className="hover:underline">{f.profile.displayName}</Link><br /><span className="text-xs font-normal text-muted">{fmtDate(f.updatedAt)}</span></Td>
               <Td>{HOSTING_KIND_LABEL[f.kind]}{f.capacity ? ` · ${f.capacity} pers.` : ""}{f.duration ? <><br /><span className="text-xs text-muted">{f.duration}</span></> : null}</Td>
               <Td>{hostingAudience(f.audience).map((a) => <Badge key={a} tone="gray">{HOSTING_AUDIENCE_LABEL[a]}</Badge>)}</Td>

@@ -8,6 +8,7 @@ import type { ContentStatus, ContentType } from "@prisma/client";
 import { createContentAction, updateContentAdminAction, type AdminFormState } from "@/lib/actions/admin";
 import { ADMIN_STATUSES, CONTENT_STATUS_LABEL, type AdminContentType } from "@/components/admin/ui";
 import { HELP_CATEGORIES, HELP_KIND_LABEL } from "@/lib/entraide";
+import { ChampImage } from "@/components/admin/champ-image";
 
 /* Formulaire générique de contenu du back-office (création et modification).
    Champs communs + champs de détails selon le type ; l'équipe choisit le statut.
@@ -165,8 +166,7 @@ export function ContentForm(props: Props) {
           <p className={HINT}>Ils aident les visiteurs à retrouver la fiche. Exemple : Portrait, Cotonou.</p>
         </div>
         <div>
-          <label htmlFor="cover" className={LABEL}>Image de couverture <span className="font-normal text-muted">(adresse web, facultatif)</span></label>
-          <input id="cover" name="cover" type="url" maxLength={500} placeholder="https://…" defaultValue={values.cover} aria-invalid={invalid("cover")} className={INPUT} />
+          <ChampImage key={values.cover} name="cover" label="Image de couverture" actuelle={values.cover} invalide={invalid("cover")} />
         </div>
       </div>
 

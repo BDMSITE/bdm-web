@@ -32,3 +32,16 @@ export async function uploadCover(file: FormDataEntryValue | null): Promise<stri
   const r = await put(`contenus/${Date.now()}.${ext}`, file, { access: "public", contentType: file.type, addRandomSuffix: true });
   return r.url;
 }
+
+/** Image choisie dans le back-office (components/admin/champ-image.tsx) : fichier envoyé,
+    sinon adresse web, sinon retrait demandé, sinon l'image actuelle est gardée. */
+export async function imageAdmin(formData: FormData, name: string, actuelle: string | null = null): Promise<string | null> {
+  const envoyee = await uploadCover(formData.get(`${name}Fichier`));
+  if (envoyee) return envoyee;
+  const adresse = formData.get(name);
+  if (typeof adresse === "string" && adresse.trim()) {
+    if (!/^https?:\/\/[^\s]+$/i.test(adresse.trim())) throw new Error("Adresse de l'image invalide (commencez par https://).");
+    return adresse.trim();
+  }
+  return formData.get(`${name}Retirer`) === "on" ? null : actuelle;
+}

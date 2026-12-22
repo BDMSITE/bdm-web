@@ -229,7 +229,8 @@ Tous les e-mails utilisent un gabarit maison unique (bande tricolore, fresque, b
 | F-163 | Back-office en 7 espaces pour une équipe non technique : recherche « Que voulez-vous faire ? », accueil centré sur ce qui attend et sur les rubriques vides, réglages en 4 onglets, version téléphone. Les noms de pages cités ailleurs dans ce document (Modération, Paramètres, Communauté, Régie…) correspondent à À valider, Réglages, Tous les membres, Publicités ; les adresses n'ont pas changé | /admin | E | ✅ |
 | F-164 | Accueil et en-tête refaits : fresque en grand avec « Rejoindre » et « Explorer », lieux de mémoire, entraide et magazine d'abord, carte plus bas, rubriques vides réunies dans « Soyez le premier à publier » (chaque lien ouvre le bon formulaire), une seule publicité et les partenaires en ligne ; en-tête qui reste en haut, menu plein écran sur téléphone et tablette | / · toutes les pages publiques | V | ✅ |
 | F-165 | Nouveau design étendu à toutes les pages publiques et à l'espace membre : bandeaux, filtres et boutons plus grands, listes en lignes lisibles au lieu de petites cartes, fiches et articles aérés, résultats de recherche, annuaires, page 404, menu de l'espace membre replié sur téléphone | toutes les pages publiques · /compte | V · M | ✅ |
-| F-166 | Envois plus sûrs : photos de téléphone réduites automatiquement, refus de fichier expliqué, saisie conservée quand un formulaire signale une erreur, recherche sans tenir compte des accents, écran d'erreur en français | tout le site | V · M · E | 🚧 branche `fix/verification-complete`, pas en ligne |
+| F-166 | Envois plus sûrs : photos de téléphone réduites automatiquement, refus de fichier expliqué, saisie conservée quand un formulaire signale une erreur, recherche sans tenir compte des accents, écran d'erreur en français | tout le site | V · M · E | ✅ |
+| F-167 | Image choisie depuis l'ordinateur ou le téléphone pour les articles, tous les contenus et les portraits, avec aperçu, remplacement et retrait | /admin/redaction · /admin/contenus/[id] · /admin/memoire | E | 🚧 branche `feat/image-back-office`, pas en ligne |
 
 ## L. En attente de décision ou non engagé
 
@@ -243,7 +244,7 @@ Tous les e-mails utilisent un gabarit maison unique (bande tricolore, fresque, b
 
 ---
 
-**Total : 166 fonctionnalités numérotées** (dont F-166 pas encore en ligne) — 146 en ligne (✅), 15 en ligne qui attendent un réglage ou une saisie (⚙️), 3 en attente de décision (⏸️), 1 retirée sur décision (✖).
+**Total : 167 fonctionnalités numérotées** (dont F-167 pas encore en ligne) — 147 en ligne (✅), 15 en ligne qui attendent un réglage ou une saisie (⚙️), 3 en attente de décision (⏸️), 1 retirée sur décision (✖).
 
 > Revérifié le 23/11/2026 sur https://beninois-du-monde.com : les 29 routes publiques répondent toutes en 200, mais
 > 9 rubriques affichent un état vide (emploi, agenda, adresses, annonces, bons plans, entreprises, associations,

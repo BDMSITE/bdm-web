@@ -12,6 +12,7 @@ import { activerAdhesion, fmtEcheance, PLAN_LABEL } from "@/lib/adhesion";
 import { notifyHelpVolunteers } from "@/lib/entraide-alertes";
 import { SITE_URL } from "@/lib/site-url";
 import { slugify } from "@/lib/slug";
+import { imageAdmin, removePhotoBlob } from "@/lib/photo";
 import { indexContent } from "@/lib/search";
 import { geocode } from "@/lib/geocode";
 import { contentHref, profileHref, SECTION } from "@/lib/routes";
@@ -34,6 +35,8 @@ async function requireStaff() {
 }
 
 const REFUS = { error: "Accès réservé à l'administration." } as const;
+
+const imageRefusee = (e: unknown, champ: string) => ({ error: e instanceof Error ? e.message : "Image impossible à enregistrer.", champ });
 
 function audit(userId: string, action: string, entity: string, entityId: string | null, meta?: Prisma.InputJsonValue) {
   return db.auditLog.create({ data: { userId, action, entity, entityId, meta } });
@@ -250,6 +253,9 @@ export async function createArticleAction(_prev: AdminActionState, formData: For
   const keywordNames = [...new Set(d.keywords.split(",").map((k) => k.trim()).filter(Boolean))].slice(0, 15);
   const slug = await uniqueSlug(d.title);
 
+  let cover: string | null;
+  try { cover = await imageAdmin(formData, "cover"); } catch (e) { return imageRefusee(e, "cover"); }
+
   const created = await db.content.create({
     data: {
       type: "ARTICLE",
@@ -257,6 +263,7 @@ export async function createArticleAction(_prev: AdminActionState, formData: For
       slug,
       excerpt: d.excerpt || null,
       body: d.body,
+      cover,
       country: normalizeCountry(d.country) || null,
       city: normalizeCity(d.city) || null,
       status: d.status,
@@ -429,13 +436,16 @@ export async function createContentAction(_prev: AdminFormState, formData: FormD
   const slug = await uniqueSlug(d.title, "contenu");
   const coords = await resolveCoords(d);
 
+  let cover: string | null;
+  try { cover = await imageAdmin(formData, "cover"); } catch (e) { return imageRefusee(e, "cover"); }
+
   const data: Prisma.ContentCreateInput = {
     type: d.type,
     title: d.title,
     slug,
     excerpt: d.excerpt || null,
     body: d.body,
-    cover: d.cover ?? null,
+    cover,
     country: normalizeCountry(d.country) || null,
     city: normalizeCity(d.city) || null,
     lat: coords.lat,
@@ -480,7 +490,7 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
   if (!user) return REFUS;
 
   const id = String(formData.get("id") ?? "");
-  const content = await db.content.findUnique({ where: { id }, select: { id: true, type: true, slug: true, status: true, publishedAt: true, lat: true, lng: true } });
+  const content = await db.content.findUnique({ where: { id }, select: { id: true, type: true, slug: true, status: true, publishedAt: true, lat: true, lng: true, cover: true } });
   if (!content) return { error: "Contenu introuvable." };
 
   const parsed = updateContentSchema.superRefine((d, ctx) => refineAdmin(content.type, d, ctx)).safeParse(Object.fromEntries(formData));
@@ -488,11 +498,14 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
   const d = parsed.data;
 
   const coords = await resolveCoords(d);
+  let cover: string | null;
+  try { cover = await imageAdmin(formData, "cover", content.cover); } catch (e) { return imageRefusee(e, "cover"); }
+
   const data: Prisma.ContentUpdateInput = {
     title: d.title,
     excerpt: d.excerpt || null,
     body: d.body,
-    cover: d.cover ?? null,
+    cover,
     country: normalizeCountry(d.country) || null,
     city: normalizeCity(d.city) || null,
     lat: coords.lat,
@@ -512,6 +525,7 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
   if (v.help) data.help = { upsert: { create: v.help, update: v.help } };
 
   await db.content.update({ where: { id: content.id }, data });
+  if (content.cover !== cover) await removePhotoBlob(content.cover);
 
   await audit(user.id, "content.update", "Content", content.id, {
     title: d.title,
@@ -567,8 +581,11 @@ export async function createCelebrityAction(_prev: AdminFormState, formData: For
   let slug = root;
   for (let i = 2; await db.celebrity.findUnique({ where: { slug }, select: { id: true } }); i++) slug = `${root}-${i}`;
 
+  let photo: string | null;
+  try { photo = await imageAdmin(formData, "photo"); } catch (e) { return imageRefusee(e, "photo"); }
+
   const created = await db.celebrity.create({
-    data: { name: d.name, slug, domain: d.domain ?? null, bio: d.bio ?? null, photo: d.photo ?? null, links: links.length ? links : undefined },
+    data: { name: d.name, slug, domain: d.domain ?? null, bio: d.bio ?? null, photo, links: links.length ? links : undefined },
     select: { id: true },
   });
   await audit(user.id, "celebrity.create", "Celebrity", created.id, { name: d.name, domain: d.domain ?? null });
@@ -590,14 +607,18 @@ export async function updateCelebrityAction(_prev: AdminFormState, formData: For
   if (!parsed.success) return firstIssueWithField(parsed.error);
   const d = parsed.data;
 
-  const existing = await db.celebrity.findUnique({ where: { id: d.id }, select: { id: true, name: true, domain: true } });
+  const existing = await db.celebrity.findUnique({ where: { id: d.id }, select: { id: true, name: true, domain: true, photo: true } });
   if (!existing) return { error: "Fiche introuvable." };
   const links = celebrityLinks(d);
 
+  let photo: string | null;
+  try { photo = await imageAdmin(formData, "photo", existing.photo); } catch (e) { return imageRefusee(e, "photo"); }
+
   await db.celebrity.update({
     where: { id: existing.id },
-    data: { name: d.name, domain: d.domain ?? null, bio: d.bio ?? null, photo: d.photo ?? null, links: links.length ? links : Prisma.DbNull },
+    data: { name: d.name, domain: d.domain ?? null, bio: d.bio ?? null, photo, links: links.length ? links : Prisma.DbNull },
   });
+  if (existing.photo !== photo) await removePhotoBlob(existing.photo);
   await audit(user.id, "celebrity.update", "Celebrity", existing.id, {
     name: d.name,
     domain: d.domain ?? null,

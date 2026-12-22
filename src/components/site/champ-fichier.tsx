@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /* Champ « choisir un fichier ». Le serveur refuse les envois trop lourds sans pouvoir
    l'expliquer : le contrôle se fait donc ici, avant l'envoi. Une photo de téléphone
@@ -46,6 +46,15 @@ type Props = Omit<React.ComponentProps<"input">, "type" | "onChange"> & {
 export function ChampFichier({ maxMo, formats, className = "", ...props }: Props) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const champRef = useRef<HTMLInputElement>(null);
+
+  /* Formulaire vidé après un envoi réussi : le message du fichier précédent s'efface aussi. */
+  useEffect(() => {
+    const form = champRef.current?.form;
+    const vider = (e: Event) => { if (!e.defaultPrevented) { setErreur(null); setInfo(null); } };
+    form?.addEventListener("reset", vider);
+    return () => form?.removeEventListener("reset", vider);
+  }, []);
 
   async function choisir(e: React.ChangeEvent<HTMLInputElement>) {
     const champ = e.currentTarget;
@@ -88,6 +97,7 @@ export function ChampFichier({ maxMo, formats, className = "", ...props }: Props
     <>
       <input
         {...props}
+        ref={champRef}
         type="file"
         onChange={choisir}
         className={`block w-full text-sm file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white hover:file:bg-primary-dark ${className}`}

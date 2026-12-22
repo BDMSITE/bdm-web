@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createArticleAction, type AdminActionState } from "@/lib/actions/admin";
+import { ChampImage } from "@/components/admin/champ-image";
 
 /* Formulaire « Nouvel article » de la rédaction (repliable). */
 
@@ -60,6 +61,9 @@ export function ArticleForm() {
           <label htmlFor="body" className="mb-1 block text-sm font-bold">Texte *</label>
           <textarea id="body" name="body" rows={12} required minLength={20} className={`${INPUT} leading-relaxed`} />
           <p className="mt-1 text-xs text-muted">Laissez une ligne vide entre deux paragraphes. Pour du gras : **mot**. Pour une liste : un tiret en début de ligne.</p>
+        </div>
+        <div className="sm:col-span-2">
+          <ChampImage name="cover" label="Image de couverture" aide="Vérifiez que vous avez le droit de l'utiliser." />
         </div>
         <div>
           <label htmlFor="country" className="mb-1 block text-sm font-bold">Pays</label>

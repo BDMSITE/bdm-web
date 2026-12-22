@@ -1,7 +1,7 @@
 # ÉTAT DU PROJET — Béninois du Monde
 
 > ⚠️ **Claude : lis ce fichier en début de session et METS-LE À JOUR à chaque étape franchie.**
-> Il est la mémoire du projet en cas de compactage de contexte. Dernière mise à jour : **22/12/2026** (nouveau design en ligne ; vérification complète faite, corrections F-166 à mettre en ligne).
+> Il est la mémoire du projet en cas de compactage de contexte. Dernière mise à jour : **22/12/2026** (nouveau design et corrections F-166 en ligne ; images du back-office F-167 à mettre en ligne).
 
 ## Le projet en une phrase
 Média + réseau de la diaspora béninoise pour le HCBE, calqué sur reunionnaisdumonde.com,
@@ -50,7 +50,7 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   fiches (`ContentDetail`), bandeau `PageBanner` (`ton="jaune"` pour Mémoire), états vides `EmptyState`, `src/lib/typo.ts`
   (espaces insécables), menu de l'espace membre replié sur téléphone. Aucune logique, adresse ni donnée modifiée.
   Mis en ligne le 22/12 avec l'accord de Josué (commit 88b45fa), carte de la diaspora réparée comprise.
-- **Vérification complète du site (F-166, 22/12/2026) — PAS EN LIGNE**, branche `fix/verification-complete`. Visiteur, membre,
+- **Vérification complète du site (F-166, 22/12/2026) — EN LIGNE le 22/12** (commit 5b1316d). Visiteur, membre,
   back-office, images, PDF, rôles et 72 écrans (téléphone + ordinateur) testés sur une copie locale isolée (build de production,
   base séparée, faux stockage de fichiers). Aucun paiement testé. Défauts corrigés :
   (1) **déconnexion annulée** environ 1 fois sur 5 juste après l'ouverture d'une page : un préchargement remettait le cookie de
@@ -60,7 +60,9 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   sensible aux accents (`sans-accent.ts`, sans migration) ; (5) export des publicités refusé au rôle Régie ; (6) filtre par
   catégorie qui laissait revenir des contenus expirés ; (7) boutons coupés, menu membre à double sélection, codes techniques
   dans le fil d'Ariane, petits boutons sur téléphone.
-  Constaté, non fait : dans le back-office, l'image d'un article ou d'un portrait se donne par adresse web, pas par fichier.
+- **Images du back-office (F-167, 22/12/2026) — PAS EN LIGNE**, branche `feat/image-back-office`. Articles, tous les contenus et
+  portraits : on choisit un fichier (`components/admin/champ-image.tsx`), l'adresse web reste en second choix ; image actuelle
+  affichée, remplaçable, retirable. Côté serveur : `imageAdmin` (`lib/photo.ts`), l'ancien fichier est supprimé du Blob.
 - Audit ancien WordPress (14/09) → décision from scratch → CDC v2 « modèle média RDM » validé
 - **62 écrans maquette** (public + espace membre 9 + admin dashboard 13 + fiches détail + 404), données d'exemple
 - Design validé par Josué : header A « institutionnel inversé » (bandeau vert + nav claire + sticky + recherche + fil d'Ariane),

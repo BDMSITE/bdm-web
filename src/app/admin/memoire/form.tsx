@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createCelebrityAction, updateCelebrityAction, type AdminFormState } from "@/lib/actions/admin";
 import { NewContentPanel } from "../contenus/content-form";
+import { ChampImage } from "@/components/admin/champ-image";
 
 /* Mémoire : panneau « Nouveau lieu de mémoire » (formulaire générique, type
    MEMORY_PLACE) et formulaire des personnalités (table Celebrity), en création
@@ -47,9 +48,7 @@ function CelebrityFields({ state, values }: { state: AdminFormState; values: Cel
         <textarea id="bio" name="bio" rows={6} maxLength={5000} defaultValue={values.bio} aria-invalid={invalid("bio")} className={INPUT} />
       </div>
       <div className="sm:col-span-2">
-        <label htmlFor="photo" className={LABEL}>Photo <span className="font-normal text-muted">(adresse web, facultatif)</span></label>
-        <input id="photo" name="photo" type="url" maxLength={500} placeholder="https://…" defaultValue={values.photo} aria-invalid={invalid("photo")} className={INPUT} />
-        <p className="mt-1 text-xs text-muted">Vérifiez le droit d&apos;utilisation de l&apos;image (licence, crédit).</p>
+        <ChampImage key={values.photo} name="photo" label="Photo" actuelle={values.photo} invalide={invalid("photo")} aide="Vérifiez le droit d'utilisation de l'image (licence, crédit)." />
       </div>
       {[1, 2, 3].map((n) => {
         const link = values.links[n - 1];

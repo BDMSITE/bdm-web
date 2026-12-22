@@ -7,6 +7,7 @@ import { TimezoneSelect } from "@/components/site/timezone-select";
 import { LieuFields } from "@/components/site/lieu-fields";
 import { HELP_CATEGORIES } from "@/lib/entraide";
 import { ChampFichier } from "@/components/site/champ-fichier";
+import { ChampDocument } from "@/components/site/champ-document";
 
 /* Formulaire du guichet « Publier » : type, champs communs, champs selon le type.
    Le contenu est en ligne dès l'envoi ; l'équipe peut le supprimer ensuite. */
@@ -88,10 +89,12 @@ export function PublierForm({ typeInitial }: { typeInitial?: string }) {
           <p className="mt-1 text-xs text-muted">JPG, PNG ou WebP. Une photo trop lourde est réduite automatiquement. Une annonce ou un événement illustré est bien plus lu.</p>
         </div>
 
+        <ChampDocument invalide={invalid("document")} inputClass={INPUT} />
+
         <div>
           <label htmlFor="body" className="mb-1 block text-sm font-bold">Texte *</label>
           <textarea id="body" name="body" rows={8} required aria-invalid={invalid("body")} className={INPUT} />
-          <p className="mt-1 text-xs text-muted">Pas de coordonnées personnelles dans le texte : le contact passe par le formulaire relais du site.</p>
+          <p className="mt-1 text-xs text-muted">Laissez une ligne vide entre deux paragraphes. Pour du gras : **mot**. Pour une liste : un tiret en début de ligne. Pas de coordonnées personnelles dans le texte : le contact passe par le formulaire relais du site.</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

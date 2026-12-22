@@ -232,6 +232,7 @@ Tous les e-mails utilisent un gabarit maison unique (bande tricolore, fresque, b
 | F-166 | Envois plus sûrs : photos de téléphone réduites automatiquement, refus de fichier expliqué, saisie conservée quand un formulaire signale une erreur, recherche sans tenir compte des accents, écran d'erreur en français | tout le site | V · M · E | ✅ |
 | F-167 | Image choisie depuis l'ordinateur ou le téléphone pour les articles, tous les contenus et les portraits, avec aperçu, remplacement et retrait | /admin/redaction · /admin/contenus/[id] · /admin/memoire | E | ✅ |
 | F-168 | Publication directe : les contenus des membres sont en ligne dès leur dépôt ; l'équipe supprime ce qui n'est pas conforme, avec motif envoyé à l'auteur, onglet « Supprimées » et recherche ; un contenu supprimé ne revient qu'avec l'accord de l'équipe ; 10 publications par jour au plus. Remplace la relecture préalable de F-049, F-075, F-076 et F-093 | /publier · /compte/publications · /admin/moderation | M · E | ✅ |
+| F-169 | Document PDF joint à une publication : aperçu page par page sur la fiche, bouton « Télécharger », ajout, remplacement et retrait par l'équipe comme par les membres (testé en local, mise en ligne à valider) | /publier · /compte/publications · /admin/redaction · /admin/contenus | V · M · E | ✅ |
 
 ## L. En attente de décision ou non engagé
 

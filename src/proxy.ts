@@ -37,5 +37,5 @@ export default async function proxy(req: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|images/|pub/|icons/|maplibre/|manifest.webmanifest|sw.js|robots.txt|sitemap.xml|flux.xml|api/).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|images/|pub/|icons/|maplibre/|pdfjs/|manifest.webmanifest|sw.js|robots.txt|sitemap.xml|flux.xml|api/).*)"],
 };

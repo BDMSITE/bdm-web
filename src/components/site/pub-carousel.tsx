@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { clickHref } from "@/lib/pub-slots";
+import { typo } from "@/lib/typo";
 
 /* Carrousel publicitaire : toutes les campagnes de l'emplacement défilent
    (glissement horizontal, 6 s par vue, pause au survol, balayage tactile,
@@ -157,7 +158,7 @@ function SlideView({ s, tall, active }: { s: Slide; tall: boolean; active: boole
             </span>
           )}
           <div>
-            <p className="line-clamp-3 font-display text-[2rem] font-extrabold leading-[1.02] tracking-tight drop-shadow-md">{s.headline ?? s.advertiser}</p>
+            <p className="line-clamp-3 font-display text-[2rem] font-extrabold leading-[1.02] tracking-tight drop-shadow-md">{typo(s.headline ?? s.advertiser)}</p>
             {s.tagline && <p className="mt-3 line-clamp-3 text-[15px] leading-snug opacity-95 drop-shadow">{s.tagline}</p>}
             <span className="mt-5 inline-flex items-center gap-2 bg-accent px-5 py-3 text-sm font-extrabold tracking-wide text-ink transition group-hover:bg-accent-dark">
               {s.cta ?? "Découvrir"} <span aria-hidden>→</span>
@@ -172,7 +173,7 @@ function SlideView({ s, tall, active }: { s: Slide; tall: boolean; active: boole
             </span>
           )}
           <div className="flex min-w-0 max-w-[64%] flex-col justify-center sm:max-w-[58%]">
-            <p className="line-clamp-2 font-display text-[clamp(1.25rem,3.4cqw,2.5rem)] font-extrabold leading-[1.05] tracking-tight drop-shadow-md">{s.headline ?? s.advertiser}</p>
+            <p className="line-clamp-2 font-display text-[clamp(1.25rem,3.4cqw,2.5rem)] font-extrabold leading-[1.05] tracking-tight drop-shadow-md">{typo(s.headline ?? s.advertiser)}</p>
             {s.tagline && <p className="mt-[0.6em] line-clamp-2 text-[clamp(12px,1.55cqw,16px)] leading-snug opacity-95 drop-shadow">{s.tagline}</p>}
             <span className="mt-[clamp(8px,1.6cqw,18px)] inline-flex w-fit items-center gap-2 bg-accent px-[clamp(12px,2cqw,24px)] py-[clamp(7px,1.1cqw,12px)] text-[clamp(11px,1.3cqw,14px)] font-extrabold tracking-wide text-ink transition group-hover:bg-accent-dark">
               {s.cta ?? "Découvrir"} <span aria-hidden>→</span>

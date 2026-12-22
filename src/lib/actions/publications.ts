@@ -7,6 +7,7 @@ import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { uploadCover, removePhotoBlob } from "@/lib/photo";
+import { documentChoisi, type DocumentJoint } from "@/lib/document";
 import { normalizeCountry, normalizeCity } from "@/lib/pays";
 import { indexContent } from "@/lib/search";
 import { aFaireRelire, apresMiseEnLigne, quotaOffresAtteint } from "@/lib/mise-en-ligne";
@@ -34,7 +35,7 @@ async function requireUserId() {
 async function ownedContent(id: string, userId: string) {
   return db.content.findFirst({
     where: { id, ownerProfile: { userId } },
-    select: { id: true, type: true, slug: true, status: true, publishedAt: true, cover: true, city: true, country: true, ownerProfileId: true },
+    select: { id: true, type: true, slug: true, status: true, publishedAt: true, cover: true, document: true, documentTitle: true, documentSize: true, city: true, country: true, ownerProfileId: true },
   });
 }
 
@@ -81,10 +82,17 @@ export async function updateContentAction(_prev: PublicationState, formData: For
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Visuel impossible à enregistrer.", champ: "cover" };
   }
+  let joint: DocumentJoint;
+  try {
+    joint = await documentChoisi(formData, content);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Document impossible à enregistrer.", champ: "document" };
+  }
 
   const data: Prisma.ContentUpdateInput = {
     title: d.title,
     ...(cover !== undefined && { cover }),
+    ...joint,
     excerpt: d.excerpt || null,
     body: d.body,
     country,
@@ -102,6 +110,7 @@ export async function updateContentAction(_prev: PublicationState, formData: For
   if (v.help) data.help = { upsert: { create: v.help, update: v.help } };
 
   await db.content.update({ where: { id: content.id }, data });
+  if (content.document !== joint.document) await removePhotoBlob(content.document);
   await afterChange(content);
   if (content.status === "PUBLISHED" && demenage) apresMiseEnLigne(content.id);
 

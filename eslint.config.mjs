@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Bibliothèques copiées depuis node_modules (scripts/copier-*.mjs) :
+    "public/maplibre/**",
+    "public/pdfjs/**",
   ]),
 ]);
 

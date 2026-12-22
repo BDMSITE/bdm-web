@@ -53,7 +53,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
       where: sp.id ? { id: sp.id } : { ...filtreVue, ...(q && { OR: [{ id: { in: parTitre } }, { ownerProfile: { userId: { in: parAuteur } } }] }) },
       orderBy: vue === "contenus" ? { updatedAt: "asc" } : vue === "supprimees" ? { updatedAt: "desc" } : { publishedAt: "desc" },
       take: PAR_VUE,
-      select: { id: true, type: true, slug: true, status: true, title: true, excerpt: true, body: true, cover: true, city: true, country: true, createdAt: true, publishedAt: true, moderationNote: true, ownerProfile: { select: { displayName: true, slug: true } } },
+      select: { id: true, type: true, slug: true, status: true, title: true, excerpt: true, body: true, cover: true, document: true, city: true, country: true, createdAt: true, publishedAt: true, moderationNote: true, ownerProfile: { select: { displayName: true, slug: true } } },
     }),
     vue !== "signalements" ? [] : db.report.findMany({
       where: { status: "open" },
@@ -126,6 +126,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
                         <summary className="inline-flex min-h-9 cursor-pointer items-center text-sm font-bold text-primary-dark hover:underline">Lire le texte complet</summary>
                         <p className="mt-2 max-w-prose whitespace-pre-line rounded-xl bg-paper-2 px-4 py-3 text-[0.9375rem] leading-relaxed">{c.body}</p>
                         {c.cover && <p className="mt-2 text-sm"><a href={c.cover} target="_blank" rel="noopener noreferrer" className="font-bold text-primary-dark underline underline-offset-4">Voir l&apos;image jointe</a></p>}
+                        {c.document && <p className="mt-2 text-sm"><a href={c.document} target="_blank" rel="noopener noreferrer" className="font-bold text-primary-dark underline underline-offset-4">Voir le document joint (PDF)</a></p>}
                       </details>
                     )}
                   </div>

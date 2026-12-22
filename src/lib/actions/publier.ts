@@ -7,6 +7,7 @@ import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { uploadCover } from "@/lib/photo";
+import { documentChoisi, type DocumentJoint } from "@/lib/document";
 import { normalizeCountry, normalizeCity } from "@/lib/pays";
 import { rateLimit } from "@/lib/ratelimit";
 import { SECTION } from "@/lib/routes";
@@ -67,10 +68,17 @@ export async function publishAction(_prev: PublishState, formData: FormData): Pr
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Visuel impossible à enregistrer.", champ: "cover" };
   }
+  let joint: DocumentJoint;
+  try {
+    joint = await documentChoisi(formData);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Document impossible à enregistrer.", champ: "document" };
+  }
 
   const details: Prisma.ContentCreateInput = {
     type: d.type,
     cover,
+    ...joint,
     title: d.title,
     slug: await uniqueSlug(d.title),
     excerpt: d.excerpt || null,

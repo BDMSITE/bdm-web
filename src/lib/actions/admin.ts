@@ -13,6 +13,7 @@ import { notifyHelpVolunteers } from "@/lib/entraide-alertes";
 import { SITE_URL } from "@/lib/site-url";
 import { slugify } from "@/lib/slug";
 import { imageAdmin, removePhotoBlob } from "@/lib/photo";
+import { documentChoisi, type DocumentJoint } from "@/lib/document";
 import { indexContent } from "@/lib/search";
 import { geocode } from "@/lib/geocode";
 import { contentHref, profileHref, SECTION } from "@/lib/routes";
@@ -302,6 +303,8 @@ export async function createArticleAction(_prev: AdminActionState, formData: For
 
   let cover: string | null;
   try { cover = await imageAdmin(formData, "cover"); } catch (e) { return imageRefusee(e, "cover"); }
+  let joint: DocumentJoint;
+  try { joint = await documentChoisi(formData); } catch (e) { return imageRefusee(e, "document"); }
 
   const created = await db.content.create({
     data: {
@@ -311,6 +314,7 @@ export async function createArticleAction(_prev: AdminActionState, formData: For
       excerpt: d.excerpt || null,
       body: d.body,
       cover,
+      ...joint,
       country: normalizeCountry(d.country) || null,
       city: normalizeCity(d.city) || null,
       status: d.status,
@@ -485,6 +489,8 @@ export async function createContentAction(_prev: AdminFormState, formData: FormD
 
   let cover: string | null;
   try { cover = await imageAdmin(formData, "cover"); } catch (e) { return imageRefusee(e, "cover"); }
+  let joint: DocumentJoint;
+  try { joint = await documentChoisi(formData); } catch (e) { return imageRefusee(e, "document"); }
 
   const data: Prisma.ContentCreateInput = {
     type: d.type,
@@ -493,6 +499,7 @@ export async function createContentAction(_prev: AdminFormState, formData: FormD
     excerpt: d.excerpt || null,
     body: d.body,
     cover,
+    ...joint,
     country: normalizeCountry(d.country) || null,
     city: normalizeCity(d.city) || null,
     lat: coords.lat,
@@ -537,7 +544,7 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
   if (!user) return REFUS;
 
   const id = String(formData.get("id") ?? "");
-  const content = await db.content.findUnique({ where: { id }, select: { id: true, type: true, slug: true, status: true, publishedAt: true, lat: true, lng: true, cover: true } });
+  const content = await db.content.findUnique({ where: { id }, select: { id: true, type: true, slug: true, status: true, publishedAt: true, lat: true, lng: true, cover: true, document: true, documentTitle: true, documentSize: true } });
   if (!content) return { error: "Contenu introuvable." };
 
   const parsed = updateContentSchema.superRefine((d, ctx) => refineAdmin(content.type, d, ctx)).safeParse(Object.fromEntries(formData));
@@ -547,12 +554,15 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
   const coords = await resolveCoords(d);
   let cover: string | null;
   try { cover = await imageAdmin(formData, "cover", content.cover); } catch (e) { return imageRefusee(e, "cover"); }
+  let joint: DocumentJoint;
+  try { joint = await documentChoisi(formData, content); } catch (e) { return imageRefusee(e, "document"); }
 
   const data: Prisma.ContentUpdateInput = {
     title: d.title,
     excerpt: d.excerpt || null,
     body: d.body,
     cover,
+    ...joint,
     country: normalizeCountry(d.country) || null,
     city: normalizeCity(d.city) || null,
     lat: coords.lat,
@@ -573,6 +583,7 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
 
   await db.content.update({ where: { id: content.id }, data });
   if (content.cover !== cover) await removePhotoBlob(content.cover);
+  if (content.document !== joint.document) await removePhotoBlob(content.document);
 
   await audit(user.id, "content.update", "Content", content.id, {
     title: d.title,

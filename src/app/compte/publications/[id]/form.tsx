@@ -7,6 +7,7 @@ import type { ContentStatus, ContentType } from "@prisma/client";
 import { updateContentAction, withdrawContentAction, republishContentAction, resolveHelpAction, type PublicationState } from "@/lib/actions/publications";
 import { HELP_CATEGORIES, HELP_KIND_LABEL } from "@/lib/entraide";
 import { ChampFichier } from "@/components/site/champ-fichier";
+import { ChampDocument } from "@/components/site/champ-document";
 
 /* Édition d'une publication du membre : mêmes champs que le guichet Publier,
    pré-remplis. Le type ne change pas. Un contenu en ligne le reste ; un contenu
@@ -22,6 +23,9 @@ export type PublicationFormValues = {
   city: string;
   keywords: string;
   cover: string;
+  document: string;
+  documentTitle: string;
+  documentSize: number | null;
   contractType: string;
   startsAt: string;
   timezone: string;
@@ -82,7 +86,7 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
       <div>
         <label htmlFor="body" className="mb-1 block text-sm font-bold">Texte *</label>
         <textarea id="body" name="body" rows={10} required defaultValue={values.body} aria-invalid={invalid("body")} className={INPUT} />
-        <p className="mt-1 text-xs text-muted">Pas de coordonnées personnelles dans le texte : le contact passe par le formulaire relais du site.</p>
+        <p className="mt-1 text-xs text-muted">Laissez une ligne vide entre deux paragraphes. Pour du gras : **mot**. Pour une liste : un tiret en début de ligne. Pas de coordonnées personnelles dans le texte : le contact passe par le formulaire relais du site.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -105,6 +109,7 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
         )}
         <p className="mt-1 text-xs text-muted">JPG, PNG ou WebP. Une photo trop lourde est réduite automatiquement.</p>
       </div>
+      <ChampDocument key={values.document} actuel={values.document} titre={values.documentTitle} taille={values.documentSize} invalide={invalid("document")} inputClass={INPUT} />
 
       {isJob && (
         <div className="border-t border-line pt-5">

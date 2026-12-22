@@ -270,6 +270,9 @@ model Content {
   excerpt        String?
   body           String?
   cover          String?
+  document       String?       // PDF joint, affiché page par page sur la fiche (lib/document.ts)
+  documentTitle  String?
+  documentSize   Int?          // en octets
   country        String?
   city           String?
   lat            Float?

@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createArticleAction, type AdminActionState } from "@/lib/actions/admin";
 import { ChampImage } from "@/components/admin/champ-image";
+import { ChampDocument } from "@/components/site/champ-document";
 
 /* Formulaire « Nouvel article » de la rédaction (repliable). */
 
@@ -64,6 +65,9 @@ export function ArticleForm() {
         </div>
         <div className="sm:col-span-2">
           <ChampImage name="cover" label="Image de couverture" aide="Vérifiez que vous avez le droit de l'utiliser." />
+        </div>
+        <div className="sm:col-span-2">
+          <ChampDocument inputClass={INPUT} />
         </div>
         <div>
           <label htmlFor="country" className="mb-1 block text-sm font-bold">Pays</label>

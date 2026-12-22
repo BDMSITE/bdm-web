@@ -225,6 +225,9 @@ export async function deleteAccountAction(_prev: ActionState, formData: FormData
   if (profile) {
     await removeHostedCv(profile.id, profile.cvUrl);
     await removePhotoBlob(profile.photo);
+    // Documents joints à ses publications ; les articles de la rédaction restent en place.
+    const joints = await db.content.findMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" }, document: { not: null } }, select: { document: true } });
+    await Promise.all(joints.map((j) => removePhotoBlob(j.document)));
   }
   const visibility = ((profile?.visibility as Record<string, unknown> | null) ?? {}) as Record<string, unknown>;
 
@@ -255,6 +258,7 @@ export async function deleteAccountAction(_prev: ActionState, formData: FormData
           db.education.deleteMany({ where: { profileId: profile.id } }),
           db.recommendation.deleteMany({ where: { profileId: profile.id } }),
           db.profileKeyword.deleteMany({ where: { profileId: profile.id } }),
+          db.content.updateMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" } }, data: { document: null, documentTitle: null, documentSize: null } }),
           db.content.updateMany({ where: { ownerProfileId: profile.id, status: { in: ["PUBLISHED", "IN_MODERATION", "DRAFT", "SCHEDULED"] } }, data: { status: "ARCHIVED" } }),
           db.profile.update({
             where: { id: profile.id },

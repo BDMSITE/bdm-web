@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import type { ContentFull } from "@/lib/content";
+import { DocumentPdf } from "@/components/site/document-pdf";
 import { CONTENT_LABEL, contentHref, keywordHref, profileHref } from "@/lib/routes";
 import { RelayForm, ApplyForm } from "@/components/site/relay-form";
 import { ReportButton } from "@/components/site/report-button";
@@ -285,6 +286,7 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
         </div>
       )}
       {item.body && <Body text={item.body} emails={item.type === "ARTICLE"} />}
+      {item.document && <DocumentPdf key={item.document} url={item.document} titre={typo(item.documentTitle ?? "Document")} taille={item.documentSize} />}
 
       {cta && (
         <div className="mt-10 bg-primary-faint p-6 sm:p-8">

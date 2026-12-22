@@ -75,9 +75,14 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Liens cliquables dans les textes (22/12/2026)** : `src/lib/liens.ts`, affiché par `Body` (`components/site/content.tsx`). Adresses
   web partout (`nofollow ugc`, nouvel onglet) ; e-mails seulement dans les articles de l'équipe. Aucune donnée modifiée.
   Mise en forme affichée : `**gras**`, listes à tirets, montants et dates jamais coupés en fin de ligne (`src/lib/typo.ts`).
+- **Document PDF joint (F-169, 22/12/2026)** : champ commun `components/site/champ-document.tsx` (article, contenus, Publier, Mes
+  publications), règles dans `src/lib/document.ts` (3,5 Mo, limite des envois), aperçu page par page `document-pdf.tsx` (pdf.js copié
+  dans `public/pdfjs/` par `scripts/copier-pdf.mjs`, chargé à l'approche du document). ⚠️ Migration `document_joint` à appliquer
+  sur Neon **avant** la mise en ligne. Testé en local, pas encore en ligne.
 - **Relais de posts LinkedIn (22/12/2026)** : LinkedIn interdit la lecture automatique, donc pas d'import par lien seul. Outil proposé,
   non commencé : coller texte + lien dans le back-office, analyse par IA, relecture puis publication. Premier article relayé à la main :
-  « 1 idée pour le Bénin » (conditions de l'appel et accord sur le visuel à obtenir).
+  « 1 idée pour le Bénin » (document de l'appel reçu, à joindre après la mise en ligne de F-169).
+  Les posts envoyés par Josué viennent de membres et partenaires du réseau.
 - Audit ancien WordPress (14/09) → décision from scratch → CDC v2 « modèle média RDM » validé
 - **62 écrans maquette** (public + espace membre 9 + admin dashboard 13 + fiches détail + 404), données d'exemple
 - Design validé par Josué : header A « institutionnel inversé » (bandeau vert + nav claire + sticky + recherche + fil d'Ariane),

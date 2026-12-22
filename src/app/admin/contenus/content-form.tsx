@@ -9,6 +9,7 @@ import { createContentAction, updateContentAdminAction, type AdminFormState } fr
 import { ADMIN_STATUSES, CONTENT_STATUS_LABEL, type AdminContentType } from "@/components/admin/ui";
 import { HELP_CATEGORIES, HELP_KIND_LABEL } from "@/lib/entraide";
 import { ChampImage } from "@/components/admin/champ-image";
+import { ChampDocument } from "@/components/site/champ-document";
 
 /* Formulaire générique de contenu du back-office (création et modification).
    Champs communs + champs de détails selon le type ; l'équipe choisit le statut.
@@ -27,6 +28,9 @@ export type ContentFormValues = {
   city: string;
   keywords: string;
   cover: string;
+  document: string;
+  documentTitle: string;
+  documentSize: number | null;
   lat: string;
   lng: string;
   featured: boolean;
@@ -57,7 +61,7 @@ export type ContentFormValues = {
 };
 
 export const EMPTY_VALUES: ContentFormValues = {
-  title: "", excerpt: "", body: "", country: "", city: "", keywords: "", cover: "", lat: "", lng: "", featured: false, expiresAt: "",
+  title: "", excerpt: "", body: "", country: "", city: "", keywords: "", cover: "", document: "", documentTitle: "", documentSize: null, lat: "", lng: "", featured: false, expiresAt: "",
   contractType: "", salary: "", applyMode: "relay_email", applyTarget: "",
   startsAt: "", endsAt: "", timezone: "", venue: "", isOnline: false, category: "", ticketUrl: "",
   address: "", phone: "", hours: "", verified: false,
@@ -143,7 +147,7 @@ export function ContentForm(props: Props) {
       <div>
         <label htmlFor="body" className={LABEL}>Texte *</label>
         <textarea id="body" name="body" rows={isArticle ? 14 : 8} required minLength={30} defaultValue={values.body} aria-invalid={invalid("body")} className={INPUT} />
-        <p className={HINT}>Laissez une ligne vide entre deux paragraphes. Ne mettez ni téléphone ni e-mail : les visiteurs écrivent par le site.</p>
+        <p className={HINT}>Laissez une ligne vide entre deux paragraphes. Pour du gras : **mot**. Pour une liste : un tiret en début de ligne. Ne mettez ni téléphone ni e-mail : les visiteurs écrivent par le site.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -167,6 +171,9 @@ export function ContentForm(props: Props) {
         </div>
         <div>
           <ChampImage key={values.cover} name="cover" label="Image de couverture" actuelle={values.cover} invalide={invalid("cover")} />
+        </div>
+        <div className="sm:col-span-2">
+          <ChampDocument key={values.document} actuel={values.document} titre={values.documentTitle} taille={values.documentSize} invalide={invalid("document")} inputClass={INPUT} />
         </div>
       </div>
 

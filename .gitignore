@@ -48,3 +48,6 @@ DNS-HOSTINGER-A-FAIRE.md
 
 # worker de la carte, copié depuis node_modules (scripts/copier-carte.mjs)
 /public/maplibre/
+
+# lecteur PDF, copié depuis node_modules (scripts/copier-pdf.mjs)
+/public/pdfjs/

@@ -30,6 +30,8 @@ export function MapBand({ defaultOpen = false, data, membres, pays }: { defaultO
   useEffect(() => {
     if (!open || !containerRef.current || mapRef.current) return;
     try {
+      /* Worker servi par le site (copié par scripts/copier-carte.mjs) : sans cette ligne, carte grise. */
+      maplibregl.setWorkerUrl(`/maplibre/worker-${maplibregl.getVersion()}.mjs`);
       const map = new maplibregl.Map({
         container: containerRef.current,
         style: {

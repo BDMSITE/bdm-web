@@ -613,6 +613,12 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   Vérifié en local : publier, refuser avec motif, réseaux sociaux (sans effacer les quotas), rôle Régie limité à Publicités.
   **À corriger avant KKiaPay** : la CSP (`next.config.ts`) bloque `cdn.kkiapay.me` et `widget-v3.kkiapay.me` en production.
 
+- **22/12 — WORKER DE LA CARTE (branche `fix/carte-worker`, à mettre en ligne).** En production, la carte de la diaspora est
+  grise : MapLibre cherche son « worker » à côté du code compilé, où Next ne le met pas (404). La branche le fait servir par
+  le site : `scripts/copier-carte.mjs` le copie dans `public/maplibre/` (postinstall + build), `map-band.tsx` donne l'adresse.
+  Date de début de la panne inconnue. Après toute mise à jour de `maplibre-gl`, regarder la carte dans un **build de
+  production** : le build passe même quand elle est cassée.
+
 ## Ce qui RESTE (ordre)
 1. **Josué / HCBE** : corrections éventuelles du fichier de revue (colonnes « → ») → réinjection ; **les 149 sans e-mail sont ignorés (décision Josué 05/11)** ;
    saisies admin (textes /hcbe, sections locales, consulats, réseaux sociaux, directeur de publication + juridiction,

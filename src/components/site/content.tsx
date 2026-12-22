@@ -9,6 +9,7 @@ import { ShareButtons } from "@/components/site/share-buttons";
 import { RsvpButton } from "@/components/site/rsvp-button";
 import { SITE_URL } from "@/lib/site-url";
 import { typo } from "@/lib/typo";
+import { decouperLiens } from "@/lib/liens";
 import { fmtEventDate, fmtCotonou, googleCalendarUrl } from "@/lib/temps";
 import { FavoriteButton } from "@/components/site/favorite-button";
 import { HELP_KIND_LABEL, HELP_KIND_SHORT } from "@/lib/entraide";
@@ -123,11 +124,24 @@ export function ContentList({ items, empty, cols = 1 }: { items: ContentFull[]; 
   );
 }
 
-function Body({ text }: { text: string }) {
+const LIEN_TEXTE = "break-words font-semibold text-primary-dark underline underline-offset-4 hover:text-primary";
+
+/* Les liens d'un texte sont cliquables. Vers un autre site : nouvel onglet, et `nofollow ugc` car
+   les membres publient sans relecture. Les e-mails ne le sont que dans les textes de l'équipe. */
+function TexteAvecLiens({ texte, emails }: { texte: string; emails: boolean }) {
+  return decouperLiens(texte, { emails }).map((m, i) =>
+    m.type === "texte" ? m.texte
+      : m.type === "email" ? <a key={i} href={m.href} className={LIEN_TEXTE}>{m.texte}</a>
+        : m.interne ? <a key={i} href={m.href} className={LIEN_TEXTE}>{m.texte}</a>
+          : <a key={i} href={m.href} target="_blank" rel="noopener nofollow ugc" className={LIEN_TEXTE}>{m.texte}<span className="sr-only"> (nouvel onglet)</span></a>,
+  );
+}
+
+function Body({ text, emails = false }: { text: string; emails?: boolean }) {
   return (
     <div className="mt-8 max-w-[68ch] space-y-5 text-pretty text-lg leading-[1.75]">
       {text.split(/\n{2,}/).map((p, i) => (
-        <p key={i} className="whitespace-pre-line">{p.replace(/\*\*/g, "")}</p>
+        <p key={i} className="whitespace-pre-line"><TexteAvecLiens texte={p.replace(/\*\*/g, "")} emails={emails} /></p>
       ))}
     </div>
   );
@@ -241,7 +255,7 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
           )}
         </div>
       )}
-      {item.body && <Body text={item.body} />}
+      {item.body && <Body text={item.body} emails={item.type === "ARTICLE"} />}
 
       {cta && (
         <div className="mt-10 bg-primary-faint p-6 sm:p-8">

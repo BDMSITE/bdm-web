@@ -72,6 +72,11 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   **Inchangés** : fiches d'hébergement, experts et avis entre membres restent relus avant parution.
   **À trancher par le HCBE** : sa charte (`src/content/charte-communaute.json`) dit encore « les contributions sont validées
   avant publication » ; texte adopté par le HCBE, non modifié, et affiché sur `/legal/cgu` sous notre §3 qui dit l'inverse. Les CGU promettent un e-mail aux membres en cas de changement substantiel.
+- **Liens cliquables dans les textes (22/12/2026)** : `src/lib/liens.ts`, affiché par `Body` (`components/site/content.tsx`). Adresses
+  web partout (`nofollow ugc`, nouvel onglet) ; e-mails seulement dans les articles de l'équipe. Aucune donnée modifiée.
+- **Relais de posts LinkedIn (22/12/2026)** : LinkedIn interdit la lecture automatique, donc pas d'import par lien seul. Outil proposé,
+  non commencé : coller texte + lien dans le back-office, analyse par IA, relecture puis publication. Premier article relayé à la main :
+  « 1 idée pour le Bénin » (conditions de l'appel et accord sur le visuel à obtenir).
 - Audit ancien WordPress (14/09) → décision from scratch → CDC v2 « modèle média RDM » validé
 - **62 écrans maquette** (public + espace membre 9 + admin dashboard 13 + fiches détail + 404), données d'exemple
 - Design validé par Josué : header A « institutionnel inversé » (bandeau vert + nav claire + sticky + recherche + fil d'Ariane),

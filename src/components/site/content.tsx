@@ -137,11 +137,19 @@ function TexteAvecLiens({ texte, emails }: { texte: string; emails: boolean }) {
   );
 }
 
+/* `**mot**` s'affiche en gras ; des étoiles sans leur paire sont retirées. Un morceau sur deux est en gras. */
+function TexteMisEnForme({ texte, emails }: { texte: string; emails: boolean }) {
+  return texte.split(/\*\*([^*]+)\*\*/).map((t, i) => {
+    const contenu = <TexteAvecLiens key={i} texte={t.replace(/\*\*/g, "")} emails={emails} />;
+    return i % 2 ? <strong key={i} className="font-bold">{contenu}</strong> : contenu;
+  });
+}
+
 function Body({ text, emails = false }: { text: string; emails?: boolean }) {
   return (
     <div className="mt-8 max-w-[68ch] space-y-5 text-pretty text-lg leading-[1.75]">
-      {text.split(/\n{2,}/).map((p, i) => (
-        <p key={i} className="whitespace-pre-line"><TexteAvecLiens texte={p.replace(/\*\*/g, "")} emails={emails} /></p>
+      {text.split(/(?:\r?\n){2,}/).map((p, i) => (
+        <p key={i} className="whitespace-pre-line"><TexteMisEnForme texte={p} emails={emails} /></p>
       ))}
     </div>
   );

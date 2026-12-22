@@ -74,6 +74,7 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   avant publication » ; texte adopté par le HCBE, non modifié, et affiché sur `/legal/cgu` sous notre §3 qui dit l'inverse. Les CGU promettent un e-mail aux membres en cas de changement substantiel.
 - **Liens cliquables dans les textes (22/12/2026)** : `src/lib/liens.ts`, affiché par `Body` (`components/site/content.tsx`). Adresses
   web partout (`nofollow ugc`, nouvel onglet) ; e-mails seulement dans les articles de l'équipe. Aucune donnée modifiée.
+  Mise en forme affichée : `**gras**`, listes à tirets, montants et dates jamais coupés en fin de ligne (`src/lib/typo.ts`).
 - **Relais de posts LinkedIn (22/12/2026)** : LinkedIn interdit la lecture automatique, donc pas d'import par lien seul. Outil proposé,
   non commencé : coller texte + lien dans le back-office, analyse par IA, relecture puis publication. Premier article relayé à la main :
   « 1 idée pour le Bénin » (conditions de l'appel et accord sur le visuel à obtenir).

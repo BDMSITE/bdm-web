@@ -65,7 +65,7 @@ export function ContentCard({ item, compact = false, label = true }: { item: Con
         <h3 className="text-balance font-display text-lg font-bold leading-snug group-hover:text-primary-dark">
           <Link href={contentHref(item.type, item.slug)} className="after:absolute after:inset-0">{typo(item.title)}</Link>
         </h3>
-        {!compact && item.excerpt && <p className="mt-2 line-clamp-3 leading-relaxed text-ink-2">{item.excerpt}</p>}
+        {!compact && item.excerpt && <p className="mt-2 line-clamp-3 leading-relaxed text-ink-2">{typo(item.excerpt)}</p>}
         <p className="card-location mt-2.5">
           {item.help?.urgent && <strong className="mr-2 text-danger">Urgent</strong>}
           {[...(label ? [CONTENT_LABEL[item.type]] : []), ...contentMeta(item)].join(" · ")}
@@ -95,7 +95,7 @@ function ContentRow({ item, label, serre }: { item: ContentFull; label: boolean;
         <h3 className={`text-balance break-words font-display font-extrabold leading-snug group-hover:text-primary ${serre ? "text-lg" : "text-xl sm:text-2xl"}`}>
           <Link href={contentHref(item.type, item.slug)} className="after:absolute after:inset-0">{typo(item.title)}</Link>
         </h3>
-        {item.excerpt && <p className="mt-2 line-clamp-2 max-w-[65ch] leading-relaxed text-ink-2">{item.excerpt}</p>}
+        {item.excerpt && <p className="mt-2 line-clamp-2 max-w-[65ch] leading-relaxed text-ink-2">{typo(item.excerpt)}</p>}
         <p className="card-location mt-2.5">
           {item.help?.urgent && <strong className="mr-2 text-danger">Urgent</strong>}
           {[...(label ? [CONTENT_LABEL[item.type]] : []), ...contentMeta(item)].join(" · ")}
@@ -145,12 +145,33 @@ function TexteMisEnForme({ texte, emails }: { texte: string; emails: boolean }) 
   });
 }
 
+/* Un bloc = un paragraphe, ou une liste pour les lignes qui commencent par un tiret. */
+const PUCE = /^\s*[-•]\s+/;
+function decouperBlocs(texte: string) {
+  const blocs: { liste: boolean; lignes: string[] }[] = [];
+  for (const partie of typo(texte).split(/(?:\r?\n){2,}/)) {
+    let bloc: (typeof blocs)[number] | null = null;
+    for (const ligne of partie.split(/\r?\n/)) {
+      const liste = PUCE.test(ligne);
+      if (!bloc || bloc.liste !== liste) blocs.push((bloc = { liste, lignes: [] }));
+      bloc.lignes.push(liste ? ligne.replace(PUCE, "") : ligne);
+    }
+  }
+  return blocs;
+}
+
 function Body({ text, emails = false }: { text: string; emails?: boolean }) {
   return (
     <div className="mt-8 max-w-[68ch] space-y-5 text-pretty text-lg leading-[1.75]">
-      {text.split(/(?:\r?\n){2,}/).map((p, i) => (
-        <p key={i} className="whitespace-pre-line"><TexteMisEnForme texte={p} emails={emails} /></p>
-      ))}
+      {decouperBlocs(text).map((b, i) =>
+        b.liste ? (
+          <ul key={i} className="list-disc space-y-1.5 pl-6 marker:text-primary">
+            {b.lignes.map((l, j) => <li key={j}><TexteMisEnForme texte={l} emails={emails} /></li>)}
+          </ul>
+        ) : (
+          <p key={i} className="whitespace-pre-line"><TexteMisEnForme texte={b.lignes.join("\n")} emails={emails} /></p>
+        ),
+      )}
     </div>
   );
 }
@@ -206,7 +227,7 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
         {item.event && <DateBlock date={item.event.startsAt} tz={item.event.timezone} />}
         <h1 className="min-w-0 text-balance break-words font-display text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">{typo(item.title)}</h1>
       </div>
-      {item.excerpt && <p className="mt-5 max-w-[60ch] text-pretty text-xl leading-relaxed text-ink-2">{item.excerpt}</p>}
+      {item.excerpt && <p className="mt-5 max-w-[60ch] text-pretty text-xl leading-relaxed text-ink-2">{typo(item.excerpt)}</p>}
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-line py-3">
         <p className="card-location">

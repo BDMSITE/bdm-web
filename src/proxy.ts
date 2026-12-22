@@ -1,5 +1,5 @@
 import NextAuth from "next-auth";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextProxy, type NextRequest } from "next/server";
 import { authConfig, STAFF_ROLES, REGIE_ONLY } from "@/lib/auth.config";
 
 /* Protection des routes (Next 16 : proxy = ex-middleware). Ne lit que le JWT de
@@ -9,7 +9,7 @@ import { authConfig, STAFF_ROLES, REGIE_ONLY } from "@/lib/auth.config";
    Les règles sont appliquées ici explicitement : avec la forme auth(fn), le callback
    « authorized » n'est pas appliqué automatiquement. */
 
-export default NextAuth(authConfig).auth((req) => {
+const garde = NextAuth(authConfig).auth((req) => {
   const { pathname } = req.nextUrl;
   const user = req.auth?.user;
   const connexion = () => NextResponse.redirect(new URL(`/connexion?callbackUrl=${encodeURIComponent(pathname)}`, req.nextUrl));
@@ -24,7 +24,17 @@ export default NextAuth(authConfig).auth((req) => {
   const headers = new Headers(req.headers);
   headers.set("x-pathname", pathname);
   return NextResponse.next({ request: { headers } });
-});
+}) as unknown as NextProxy;
+
+/* Auth.js renouvelle le cookie de session à chaque réponse. Un préchargement parti juste
+   avant « Se déconnecter » et revenu juste après remettait donc la session en place : on
+   ne la renouvelle que sur un vrai chargement de page (qui demande du HTML), jamais en
+   arrière-plan. « Sec-Fetch-Dest » ne convient pas : le service worker l'efface. */
+export default async function proxy(req: NextRequest, event: NextFetchEvent) {
+  const res = await garde(req, event);
+  if (res && !req.headers.get("accept")?.includes("text/html")) res.headers.delete("set-cookie");
+  return res;
+}
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|images/|pub/|icons/|maplibre/|manifest.webmanifest|sw.js|robots.txt|sitemap.xml|flux.xml|api/).*)"],

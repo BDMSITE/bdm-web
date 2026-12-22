@@ -1,7 +1,7 @@
 # ÉTAT DU PROJET — Béninois du Monde
 
 > ⚠️ **Claude : lis ce fichier en début de session et METS-LE À JOUR à chaque étape franchie.**
-> Il est la mémoire du projet en cas de compactage de contexte. Dernière mise à jour : **22/12/2026** (back-office refondu ; nouvel accueil en local, à valider).
+> Il est la mémoire du projet en cas de compactage de contexte. Dernière mise à jour : **22/12/2026** (nouveau design en ligne ; vérification complète faite, corrections F-166 à mettre en ligne).
 
 ## Le projet en une phrase
 Média + réseau de la diaspora béninoise pour le HCBE, calqué sur reunionnaisdumonde.com,
@@ -42,14 +42,25 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
-- **Nouvel accueil et nouvel en-tête (F-164, 22/12/2026) — PAS EN LIGNE**, branche `feat/refonte-accueil` : `src/app/page.tsx`,
+- **Nouvel accueil et nouvel en-tête (F-164, 22/12/2026) — EN LIGNE le 22/12**, branche `feat/refonte-accueil` : `src/app/page.tsx`,
   `SiteHeader accueil`, `MainNav` et `MobileMenu` (`header-extras.tsx`), `MapBand fixe`, `SiteFooter fresque={false}`.
   Image `public/images/fresque-accueil.jpg` = recadrage de la fresque du pied de page. L'accueil ne diffuse plus que
   l'emplacement MID (plus de SIDE ni BOTTOM : catalogue `pub-slots.ts` à jour). `/publier?type=EVENT` présélectionne le formulaire.
   **Étendu à tout le site public et à l'espace membre (F-165, 22/12/2026)** : listes en lignes (`ContentList`, `ContentRow`),
   fiches (`ContentDetail`), bandeau `PageBanner` (`ton="jaune"` pour Mémoire), états vides `EmptyState`, `src/lib/typo.ts`
   (espaces insécables), menu de l'espace membre replié sur téléphone. Aucune logique, adresse ni donnée modifiée.
-  Reste : validation de Josué et du HCBE, puis mise en ligne (avec `fix/carte-worker`, qui répare la carte).
+  Mis en ligne le 22/12 avec l'accord de Josué (commit 88b45fa), carte de la diaspora réparée comprise.
+- **Vérification complète du site (F-166, 22/12/2026) — PAS EN LIGNE**, branche `fix/verification-complete`. Visiteur, membre,
+  back-office, images, PDF, rôles et 72 écrans (téléphone + ordinateur) testés sur une copie locale isolée (build de production,
+  base séparée, faux stockage de fichiers). Aucun paiement testé. Défauts corrigés :
+  (1) **déconnexion annulée** environ 1 fois sur 5 juste après l'ouverture d'une page : un préchargement remettait le cookie de
+  session. `src/proxy.ts` ne le renouvelle plus que sur un vrai chargement de page ; (2) un formulaire en erreur effaçait la
+  saisie (`garde-saisie.tsx`, posé dans le layout) ; (3) photo de téléphone ou PDF au-dessus de 4 Mo : écran d'erreur anglais.
+  `champ-fichier.tsx` réduit les photos dans le navigateur et explique les refus ; `error.tsx` en français ; (4) recherche
+  sensible aux accents (`sans-accent.ts`, sans migration) ; (5) export des publicités refusé au rôle Régie ; (6) filtre par
+  catégorie qui laissait revenir des contenus expirés ; (7) boutons coupés, menu membre à double sélection, codes techniques
+  dans le fil d'Ariane, petits boutons sur téléphone.
+  Constaté, non fait : dans le back-office, l'image d'un article ou d'un portrait se donne par adresse web, pas par fichier.
 - Audit ancien WordPress (14/09) → décision from scratch → CDC v2 « modèle média RDM » validé
 - **62 écrans maquette** (public + espace membre 9 + admin dashboard 13 + fiches détail + 404), données d'exemple
 - Design validé par Josué : header A « institutionnel inversé » (bandeau vert + nav claire + sticky + recherche + fil d'Ariane),
@@ -621,7 +632,7 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   Vérifié en local : publier, refuser avec motif, réseaux sociaux (sans effacer les quotas), rôle Régie limité à Publicités.
   **À corriger avant KKiaPay** : la CSP (`next.config.ts`) bloque `cdn.kkiapay.me` et `widget-v3.kkiapay.me` en production.
 
-- **22/12 — WORKER DE LA CARTE (branche `fix/carte-worker`, à mettre en ligne).** En production, la carte de la diaspora est
+- **22/12 — WORKER DE LA CARTE (en ligne le 22/12).** En production, la carte de la diaspora est
   grise : MapLibre cherche son « worker » à côté du code compilé, où Next ne le met pas (404). La branche le fait servir par
   le site : `scripts/copier-carte.mjs` le copie dans `public/maplibre/` (postinstall + build), `map-band.tsx` donne l'adresse.
   Date de début de la panne inconnue. Après toute mise à jour de `maplibre-gl`, regarder la carte dans un **build de

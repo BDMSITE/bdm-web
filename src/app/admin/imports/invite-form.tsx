@@ -8,7 +8,7 @@ export function InviteForm({ aInviter }: { aInviter: number }) {
 
   return (
     <form action={action} className="flex flex-wrap items-center gap-2">
-      {state.error && <span className="text-sm text-danger">{state.error}</span>}
+      {state.error && <span role="alert" className="text-sm text-danger">{state.error}</span>}
       {state.envoyees !== undefined && (
         <span className="text-sm text-ink-2">
           {state.envoyees} invitation{state.envoyees > 1 ? "s" : ""} envoyée{state.envoyees > 1 ? "s" : ""}

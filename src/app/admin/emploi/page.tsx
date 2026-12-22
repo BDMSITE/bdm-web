@@ -66,8 +66,8 @@ export default async function AdminEmploiPage() {
               const expiree = o.expiresAt && o.expiresAt < now;
               return (
                 <tr key={o.id} className="hover:bg-primary-faint/60">
-                  <Td className="max-w-[300px]">
-                    <p className="truncate font-semibold">{o.title}</p>
+                  <Td className="max-w-[230px]">
+                    <p className="line-clamp-2 font-semibold">{o.title}</p>
                     <p className="text-xs text-muted">{[o.city, o.country].filter(Boolean).join(", ") || "Lieu non renseigné"}</p>
                   </Td>
                   <Td><TypeBadge type={o.type} /></Td>

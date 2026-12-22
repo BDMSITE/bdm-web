@@ -61,7 +61,7 @@ export function HostingForm({ values, exists }: { values: Values; exists: boolea
       </form>
       {exists && (
         <form action={wAction}>
-          <button type="submit" disabled={wPending} className="text-sm font-semibold text-danger hover:underline disabled:opacity-60">
+          <button type="submit" disabled={wPending} className="inline-flex min-h-10 items-center text-sm font-semibold text-danger hover:underline disabled:opacity-60">
             {wPending ? "Retrait…" : "Retirer ma fiche"}
           </button>
         </form>

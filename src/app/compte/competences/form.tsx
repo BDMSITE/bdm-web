@@ -48,7 +48,7 @@ export function ExpertForm({ values, status }: { values: { domain: string; modes
       </form>
       {status !== "NONE" && (
         <form action={wAction}>
-          <button type="submit" disabled={wPending} className="text-sm font-semibold text-danger hover:underline disabled:opacity-60">
+          <button type="submit" disabled={wPending} className="inline-flex min-h-10 items-center text-sm font-semibold text-danger hover:underline disabled:opacity-60">
             {wPending ? "Retrait…" : "Retirer ma proposition"}
           </button>
         </form>

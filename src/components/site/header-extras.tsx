@@ -99,7 +99,8 @@ const LABELS: Record<string, string> = {
 
 function labelFor(seg: string) {
   if (LABELS[seg]) return LABELS[seg];
-  const s = decodeURIComponent(seg).replace(/-/g, " ");
+  if (/^c[a-z0-9]{20,}$/.test(seg)) return "Modifier"; // identifiant technique
+  const s = decodeURIComponent(seg).replace(/^wp-/, "").replace(/-/g, " ");
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 

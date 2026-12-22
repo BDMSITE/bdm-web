@@ -8,6 +8,7 @@ import { Pagination, pageHref, pageParam } from "@/components/site/pagination";
 import { db } from "@/lib/db";
 import { profileHref } from "@/lib/routes";
 import { publicProfileWhere } from "@/lib/content";
+import { slugify } from "@/lib/slug";
 
 export const metadata: Metadata = {
   title: "Anciens élèves et promotions",
@@ -32,7 +33,7 @@ export default async function AnciensPage({ searchParams }: Props) {
     /* Liste des écoles : regroupées par slug, avec le nombre de membres et le nom le plus fréquent. */
     const rows = await db.education.groupBy({
       by: ["schoolSlug", "school"],
-      where: { profile: visible, ...(q && { school: { contains: q, mode: "insensitive" } }) },
+      where: { profile: visible, ...(q && { schoolSlug: { contains: slugify(q) } }) },
       _count: { profileId: true },
     });
     const parSlug = new Map<string, { slug: string; name: string; n: number }>();

@@ -96,7 +96,7 @@ export function PubCarousel({ slides, tall, width, height }: { slides: Slide[]; 
                 aria-selected={k === i}
                 aria-label={`Voir ${s.advertiser}`}
                 onClick={() => setI(k)}
-                className={`h-1.5 transition-all ${k === i ? "w-7 bg-accent" : "w-2.5 bg-white/60 hover:bg-white"}`}
+                className={`relative h-1.5 transition-all before:absolute before:-inset-x-0.5 before:-inset-y-4 before:content-[''] ${k === i ? "w-7 bg-accent" : "w-2.5 bg-white/60 hover:bg-white"}`}
               />
             ))}
           </div>

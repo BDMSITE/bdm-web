@@ -47,7 +47,7 @@ export function CompteSidebar({ name, meta, adhesion = false, adherent = false }
   const menu = adhesion ? MENU : MENU.filter((m) => m.href !== "/compte/adhesion");
   /* Sur téléphone et tablette le menu est replié : la page demandée passe avant les 15 entrées. */
   const [ouvert, setOuvert] = useState(false);
-  const estActif = (href: string) => (href === "/compte" ? pathname === "/compte" : pathname.startsWith(href));
+  const estActif = (href: string) => (href === "/compte" ? pathname === "/compte" : pathname === href || pathname.startsWith(`${href}/`));
   const courant = menu.find((m) => estActif(m.href));
   return (
     <aside className="h-fit border border-line lg:sticky lg:top-22">

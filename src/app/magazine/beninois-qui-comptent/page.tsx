@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { SiteHeader, SiteFooter, AdSlot, PageBanner } from "@/components/site/chrome";
 import { EmptyState } from "@/components/site/content";
 import { db } from "@/lib/db";
+import { idsPersonnalites } from "@/lib/sans-accent";
 
 export const metadata: Metadata = { title: "Béninois qui comptent" };
 
@@ -19,7 +20,7 @@ export default async function CelebritesPage({ searchParams }: Props) {
   const filtre = Boolean(q || domaine);
 
   const where = {
-    ...(q && { OR: [{ name: { contains: q, mode: "insensitive" as const } }, { bio: { contains: q, mode: "insensitive" as const } }] }),
+    ...(q && { id: { in: await idsPersonnalites(q) } }),
     ...(domaine && { domain: domaine }),
   };
   const [items, total, domaines] = await Promise.all([

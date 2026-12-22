@@ -2,6 +2,7 @@ import type { ContentType, Prisma, AccountType, HelpKind } from "@prisma/client"
 import { contentHref } from "@/lib/routes";
 import { flag } from "@/lib/settings";
 import { db } from "./db";
+import { idsContenus, idsProfils } from "@/lib/sans-accent";
 
 /* Accès aux contenus publiés et aux profils actifs. Toutes les pages publiques
    passent par ici : jamais de donnée inventée, un état vide quand il n'y a rien. */
@@ -36,25 +37,22 @@ export type ListParams = {
 
 const clean = (s?: string) => (s ?? "").trim().slice(0, 100) || undefined;
 
-export function contentWhere(p: ListParams): Prisma.ContentWhereInput {
+export async function contentWhere(p: ListParams): Promise<Prisma.ContentWhereInput> {
   const q = clean(p.q);
   const country = clean(p.country);
   const city = clean(p.city);
   const keyword = clean(p.keyword);
   const category = clean(p.category);
   const contractType = clean(p.contractType);
-  const ci = { mode: "insensitive" as const };
   return {
     type: { in: p.types },
     status: "PUBLISHED",
     OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-    ...(q && {
-      AND: [{ OR: [{ title: { contains: q, ...ci } }, { excerpt: { contains: q, ...ci } }, { city: { contains: q, ...ci } }, { keywords: { some: { keyword: { name: { contains: q, ...ci } } } } }] }],
-    }),
+    ...(q && { id: { in: await idsContenus(q) } }),
     ...(country && { country }),
     ...(city && { city }),
     ...(keyword && { keywords: { some: { keyword: { slug: keyword } } } }),
-    ...(category && { OR: [{ place: { category } }, { classified: { category } }, { event: { category } }, { help: { category } }] }),
+    ...(category && { AND: [{ OR: [{ place: { category } }, { classified: { category } }, { event: { category } }, { help: { category } }] }] }),
     ...(contractType && { job: { contractType } }),
     ...(p.helpKind && { help: { kind: p.helpKind } }),
     ...(p.upcoming && { event: { startsAt: { gte: new Date(Date.now() - 864e5) } } }),
@@ -63,7 +61,7 @@ export function contentWhere(p: ListParams): Prisma.ContentWhereInput {
 }
 
 export async function listContents(p: ListParams) {
-  const where = contentWhere(p);
+  const where = await contentWhere(p);
   const isEvent = p.types.every((t) => t === "EVENT");
   const [items, total] = await Promise.all([
     db.content.findMany({
@@ -147,12 +145,11 @@ export function publicProfileWhere(extra: Prisma.ProfileWhereInput = {}): Prisma
 
 export async function listProfiles(p: { accountType?: AccountType; q?: string; country?: string; keyword?: string; take?: number; skip?: number }) {
   const q = clean(p.q);
-  const ci = { mode: "insensitive" as const };
   const validationPro = p.accountType && p.accountType !== "MEMBER" ? await flag("communaute.validation_pro") : false;
   const where = publicProfileWhere({
     ...(p.accountType && { user: { status: "ACTIVE", accountType: p.accountType } }),
     ...(validationPro && { proVerifiedAt: { not: null } }),
-    ...(q && { OR: [{ displayName: { contains: q, ...ci } }, { bio: { contains: q, ...ci } }, { city: { contains: q, ...ci } }, { keywords: { some: { keyword: { name: { contains: q, ...ci } } } } }] }),
+    ...(q && { id: { in: await idsProfils(q) } }),
     ...(clean(p.country) && { country: clean(p.country) }),
     ...(clean(p.keyword) && { keywords: { some: { keyword: { slug: clean(p.keyword) } } } }),
   });

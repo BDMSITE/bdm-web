@@ -227,8 +227,9 @@ Tous les e-mails utilisent un gabarit maison unique (bande tricolore, fresque, b
 | F-161 | Garde-fou des paiements : quand « encaisser pour de vrai » est coché, un prestataire dont seules les clés de test sont posées est mis hors service (l'autre prend le relais, sinon activation manuelle) et Paramètres explique pourquoi | `src/lib/paiement.ts` · Admin → Paramètres | S | ✅ |
 | F-162 | Paiement de vérification (équipe) : bouton réservé aux rôles d'équipe dans Mon adhésion, montant symbolique réglable (défaut 1 €), traverse la vraie chaîne (session, webhook signé, activation, reçu) sans toucher au tarif public ; visible même quand l'adhésion n'est pas proposée, exclu des statistiques | /compte/adhesion · Paramètres → Quotas | E | ✅ |
 | F-163 | Back-office en 7 espaces pour une équipe non technique : recherche « Que voulez-vous faire ? », accueil centré sur ce qui attend et sur les rubriques vides, réglages en 4 onglets, version téléphone. Les noms de pages cités ailleurs dans ce document (Modération, Paramètres, Communauté, Régie…) correspondent à À valider, Réglages, Tous les membres, Publicités ; les adresses n'ont pas changé | /admin | E | ✅ |
-| F-164 | Accueil et en-tête refaits : fresque en grand avec « Rejoindre » et « Explorer », lieux de mémoire, entraide et magazine d'abord, carte plus bas, rubriques vides réunies dans « Soyez le premier à publier » (chaque lien ouvre le bon formulaire), une seule publicité et les partenaires en ligne ; en-tête qui reste en haut, menu plein écran sur téléphone et tablette | / · toutes les pages publiques | V | 🚧 en local, branche `feat/refonte-accueil` |
-| F-165 | Nouveau design étendu à toutes les pages publiques et à l'espace membre : bandeaux, filtres et boutons plus grands, listes en lignes lisibles au lieu de petites cartes, fiches et articles aérés, résultats de recherche, annuaires, page 404, menu de l'espace membre replié sur téléphone | toutes les pages publiques · /compte | V · M | 🚧 en local, branche `feat/refonte-accueil` |
+| F-164 | Accueil et en-tête refaits : fresque en grand avec « Rejoindre » et « Explorer », lieux de mémoire, entraide et magazine d'abord, carte plus bas, rubriques vides réunies dans « Soyez le premier à publier » (chaque lien ouvre le bon formulaire), une seule publicité et les partenaires en ligne ; en-tête qui reste en haut, menu plein écran sur téléphone et tablette | / · toutes les pages publiques | V | ✅ |
+| F-165 | Nouveau design étendu à toutes les pages publiques et à l'espace membre : bandeaux, filtres et boutons plus grands, listes en lignes lisibles au lieu de petites cartes, fiches et articles aérés, résultats de recherche, annuaires, page 404, menu de l'espace membre replié sur téléphone | toutes les pages publiques · /compte | V · M | ✅ |
+| F-166 | Envois plus sûrs : photos de téléphone réduites automatiquement, refus de fichier expliqué, saisie conservée quand un formulaire signale une erreur, recherche sans tenir compte des accents, écran d'erreur en français | tout le site | V · M · E | 🚧 branche `fix/verification-complete`, pas en ligne |
 
 ## L. En attente de décision ou non engagé
 
@@ -242,7 +243,7 @@ Tous les e-mails utilisent un gabarit maison unique (bande tricolore, fresque, b
 
 ---
 
-**Total : 165 fonctionnalités numérotées** (dont F-164 et F-165 pas encore en ligne) — 144 en ligne (✅), 15 en ligne qui attendent un réglage ou une saisie (⚙️), 3 en attente de décision (⏸️), 1 retirée sur décision (✖).
+**Total : 166 fonctionnalités numérotées** (dont F-166 pas encore en ligne) — 146 en ligne (✅), 15 en ligne qui attendent un réglage ou une saisie (⚙️), 3 en attente de décision (⏸️), 1 retirée sur décision (✖).
 
 > Revérifié le 23/11/2026 sur https://beninois-du-monde.com : les 29 routes publiques répondent toutes en 200, mais
 > 9 rubriques affichent un état vide (emploi, agenda, adresses, annonces, bons plans, entreprises, associations,

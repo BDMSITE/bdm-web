@@ -82,7 +82,7 @@ const SHORT: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", mo
 /** Date d'événement dans son fuseau, avec le nom du lieu horaire. */
 export function fmtEventDate(date: Date, tz: string, style: "long" | "short" = "long") {
   const safe = isTimezone(tz) ? tz : DEFAULT_TZ;
-  return `${date.toLocaleDateString("fr-FR", { ...(style === "long" ? LONG : SHORT), timeZone: safe })} (${tzLabel(safe)})`;
+  return `${date.toLocaleDateString("fr-FR", { ...(style === "long" ? LONG : SHORT), timeZone: safe })} (${tzLabel(safe).replace(/ \((.+)\)$/, ", $1")})`;
 }
 
 /** Complément « · 18:00 à Cotonou » quand l'événement n'est pas au Bénin. */

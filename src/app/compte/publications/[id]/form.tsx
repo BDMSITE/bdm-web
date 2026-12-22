@@ -6,6 +6,7 @@ import { LieuFields } from "@/components/site/lieu-fields";
 import type { ContentStatus, ContentType } from "@prisma/client";
 import { updateContentAction, withdrawContentAction, republishContentAction, resolveHelpAction, type PublicationState } from "@/lib/actions/publications";
 import { HELP_CATEGORIES, HELP_KIND_LABEL } from "@/lib/entraide";
+import { ChampFichier } from "@/components/site/champ-fichier";
 
 /* Édition d'une publication du membre : mêmes champs que le guichet Publier,
    pré-remplis. Le type ne change pas. Un contenu en ligne ou refusé repasse
@@ -99,11 +100,11 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
           // eslint-disable-next-line @next/next/no-img-element
           <img src={values.cover} alt="" className="mb-2 h-28 w-auto border border-line object-cover" />
         )}
-        <input id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" aria-invalid={invalid("cover")} className="block w-full text-sm file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white hover:file:bg-primary-dark" />
+        <ChampFichier id="cover" name="cover" accept="image/jpeg,image/png,image/webp" maxMo={3} formats="JPG, PNG ou WebP" aria-invalid={invalid("cover")} />
         {values.cover && (
           <label className="mt-2 flex items-center gap-2 text-xs text-ink-2"><input type="checkbox" name="removeCover" className="h-4 w-4 accent-primary" /> Retirer le visuel actuel</label>
         )}
-        <p className="mt-1 text-xs text-muted">JPG, PNG ou WebP, 3 Mo maximum.</p>
+        <p className="mt-1 text-xs text-muted">JPG, PNG ou WebP. Une photo trop lourde est réduite automatiquement.</p>
       </div>
 
       {isJob && (
@@ -222,7 +223,7 @@ export function WithdrawButton({ id, compact = false }: { id: string; compact?: 
         <button
           type="button"
           onClick={() => setConfirm(true)}
-          className={compact ? "text-xs font-bold text-ink-2 hover:text-primary hover:underline" : "whitespace-nowrap rounded border-2 border-line px-4 py-2 text-sm font-bold text-ink hover:border-primary hover:text-primary"}
+          className={compact ? "inline-flex min-h-10 items-center text-sm font-bold text-ink-2 hover:text-primary hover:underline" : "whitespace-nowrap rounded border-2 border-line px-4 py-2 text-sm font-bold text-ink hover:border-primary hover:text-primary"}
         >
           Retirer{compact ? "" : " de la ligne"}
         </button>
@@ -235,10 +236,10 @@ export function WithdrawButton({ id, compact = false }: { id: string; compact?: 
     <form action={action} className={`inline-flex flex-wrap items-center gap-2 ${compact ? "" : "rounded border border-line bg-paper-2 p-3"}`}>
       <input type="hidden" name="id" value={id} />
       {!compact && <span className="text-sm text-ink-2">Le contenu ne sera plus visible sur le site. Vous pourrez le republier.</span>}
-      <button type="submit" disabled={pending} className="whitespace-nowrap rounded bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary-dark disabled:opacity-60">
+      <button type="submit" disabled={pending} className="whitespace-nowrap rounded bg-primary px-3 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-60">
         {pending ? "Retrait…" : "Confirmer le retrait"}
       </button>
-      <button type="button" onClick={() => setConfirm(false)} className="text-xs font-bold text-ink-2 hover:underline">
+      <button type="button" onClick={() => setConfirm(false)} className="inline-flex min-h-10 items-center text-sm font-bold text-ink-2 hover:underline">
         Annuler
       </button>
       {state.error && <span role="alert" className="text-xs text-danger">{state.error}</span>}
@@ -255,7 +256,7 @@ export function RepublishButton({ id, compact = false }: { id: string; compact?:
       <button
         type="submit"
         disabled={pending}
-        className={compact ? "text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark disabled:opacity-60" : "whitespace-nowrap rounded border-2 border-primary px-5 py-2.5 text-[0.95rem] font-bold text-primary hover:bg-primary hover:text-white disabled:opacity-60"}
+        className={compact ? "inline-flex min-h-10 items-center text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark disabled:opacity-60" : "whitespace-nowrap rounded border-2 border-primary px-5 py-2.5 text-[0.95rem] font-bold text-primary hover:bg-primary hover:text-white disabled:opacity-60"}
       >
         {pending ? "Envoi…" : "Republier"}
       </button>

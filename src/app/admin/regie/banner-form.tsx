@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import type { Banner } from "@prisma/client";
 import { createBannerAction, updateBannerAction, type RegieState } from "@/lib/actions/regie";
 import { SLOTS } from "@/lib/pub-slots";
+import { ChampFichier } from "@/components/site/champ-fichier";
 
 /* Formulaire de campagne (création / édition). Deux modèles par emplacement :
    « image » (visuel fourni, aux dimensions de l'emplacement) ou « carte »
@@ -59,14 +60,14 @@ export function BannerForm({ banner }: { banner?: Banner }) {
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="imageFile" className={LABEL}>{kind === "CARD" ? "Logo (PNG/SVG fond transparent)" : `Visuel bureau ${spec.desktop.w}×${spec.desktop.h}`}</label>
-            <input id="imageFile" name="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" className="block w-full text-sm file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white" />
+            <ChampFichier id="imageFile" name="imageFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" maxMo={1.5} formats="PNG, JPG, WebP, GIF ou SVG" />
             <input name="image" type="url" defaultValue={banner?.image ?? ""} aria-invalid={invalid("image")} className={`${INPUT} mt-2`} placeholder="…ou adresse de l'image en ligne (https://)" />
             {banner?.image && <p className="mt-1 truncate text-xs text-muted">Actuel : {banner.image}</p>}
           </div>
           {kind === "IMAGE" ? (
             <div>
               <label htmlFor="imageMobileFile" className={LABEL}>Visuel mobile {spec.mobile.w}×{spec.mobile.h} (facultatif)</label>
-              <input id="imageMobileFile" name="imageMobileFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" className="block w-full text-sm file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white" />
+              <ChampFichier id="imageMobileFile" name="imageMobileFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" maxMo={1.5} formats="PNG, JPG, WebP, GIF ou SVG" />
               <input name="imageMobile" type="url" defaultValue={banner?.imageMobile ?? ""} className={`${INPUT} mt-2`} placeholder="…ou adresse de l'image mobile" />
             </div>
           ) : (
@@ -85,7 +86,7 @@ export function BannerForm({ banner }: { banner?: Banner }) {
               </div>
               <div>
                 <label htmlFor="photoFile" className={LABEL}>Photo d&apos;ambiance (fond, facultative)</label>
-                <input id="photoFile" name="photoFile" type="file" accept="image/png,image/jpeg,image/webp" className="block w-full text-sm file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white" />
+                <ChampFichier id="photoFile" name="photoFile" accept="image/png,image/jpeg,image/webp" maxMo={1.5} formats="JPG, PNG ou WebP" />
                 <input name="photo" type="url" defaultValue={banner?.photo ?? ""} className={`${INPUT} mt-2`} placeholder="…ou adresse d'une photo en ligne" />
               </div>
               <div className="flex gap-4">

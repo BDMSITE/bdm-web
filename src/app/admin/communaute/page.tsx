@@ -7,6 +7,7 @@ import { setUserStatusAction, setProVerifiedAction } from "@/lib/actions/admin";
 import { flag } from "@/lib/settings";
 import { ActionButton } from "@/components/admin/action-button";
 import { PageHead, StatCard, Card, Badge, TableShell, Th, Td, EmptyState, UserStatusBadge, fmtDate, fmtNumber } from "@/components/admin/ui";
+import { idsComptes } from "@/lib/sans-accent";
 
 export const metadata: Metadata = { title: "Membres" };
 
@@ -41,14 +42,7 @@ export default async function AdminCommunautePage({ searchParams }: { searchPara
     status: statut === "PRO_A_VALIDER" ? ("ACTIVE" as const) : (statut ?? { not: "DELETED" as const }),
     ...(statut === "PRO_A_VALIDER" && { accountType: { not: "MEMBER" as const }, profile: { proVerifiedAt: null } }),
     ...(type && { accountType: type }),
-    ...(q && {
-      OR: [
-        { email: { contains: q, mode: "insensitive" as const } },
-        { name: { contains: q, mode: "insensitive" as const } },
-        { profile: { displayName: { contains: q, mode: "insensitive" as const } } },
-        { profile: { city: { contains: q, mode: "insensitive" as const } } },
-      ],
-    }),
+    ...(q && { id: { in: await idsComptes(q) } }),
   };
   const validationPro = await flag("communaute.validation_pro");
   const [session, parType, parTypeActifs, total, derniers] = await Promise.all([

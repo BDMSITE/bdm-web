@@ -26,7 +26,7 @@ export function RsvpButton({ contentId, retour, going, count, connected }: { con
       <span className="text-sm text-ink-2">
         {n === 0 ? "Soyez le premier à vous annoncer." : `${n} participant${n > 1 ? "s" : ""} annoncé${n > 1 ? "s" : ""}`}
       </span>
-      {state.error && <span className="text-xs text-danger">{state.error}</span>}
+      {state.error && <span role="alert" className="text-xs text-danger">{state.error}</span>}
       {isGoing && !state.error && <span className="text-xs text-muted">Vous recevrez un rappel la veille.</span>}
     </form>
   );

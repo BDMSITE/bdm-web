@@ -342,17 +342,19 @@ html:has(.menu-mobile[open]) { overflow: hidden; }
   .table-fiches, .table-fiches tbody, .table-fiches tr, .table-fiches td { display: block; }
   .table-fiches thead { display: none; }
   .table-fiches tr { padding: 0.875rem 1.25rem; }
-  .table-fiches td { padding: 0.1875rem 0; max-width: none; white-space: normal; }
+  .table-fiches td { padding: 0.1875rem 0; max-width: none; white-space: normal; overflow-wrap: anywhere; }
+  .table-fiches td > span { white-space: normal; }
   .table-fiches td .truncate, .table-fiches td.truncate { white-space: normal; }
-  .table-fiches td:not(:first-child):not(:last-child) { display: flex; gap: 0.75rem; align-items: baseline; }
-  .table-fiches td:not(:first-child):not(:last-child)::before { flex: 0 0 6.5rem; font-size: 0.8125rem; color: var(--muted); }
+  .table-fiches td:not(:first-child):is(:not(:last-child), :not(:has(> *))) { display: flex; gap: 0.75rem; align-items: baseline; }
+  .table-fiches td:not(:first-child):is(:not(:last-child), :not(:has(> *)))::before { flex: 0 0 6.5rem; font-size: 0.8125rem; color: var(--muted); }
   .table-fiches td:nth-child(2)::before { content: var(--c2); }
   .table-fiches td:nth-child(3)::before { content: var(--c3); }
   .table-fiches td:nth-child(4)::before { content: var(--c4); }
   .table-fiches td:nth-child(5)::before { content: var(--c5); }
   .table-fiches td:nth-child(6)::before { content: var(--c6); }
   .table-fiches td:nth-child(7)::before { content: var(--c7); }
-  .table-fiches td:last-child:not(:first-child) { padding-top: 0.75rem; }
+  .table-fiches td:last-child:not(:first-child):has(> *) { padding-top: 0.75rem; }
+  .table-fiches td:last-child:has(> *)::before { content: none; }
   .table-fiches td:last-child > div { flex-wrap: wrap; justify-content: flex-start; }
 }
 

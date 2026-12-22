@@ -110,7 +110,7 @@ export function Card({
 }
 
 export function Th({ children }: { children: React.ReactNode }) {
-  return <th scope="col" className="whitespace-nowrap px-5 py-2.5 text-left text-[0.8125rem] font-semibold text-muted">{children}</th>;
+  return <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-left first:pl-5 last:pr-5 text-[0.8125rem] font-semibold text-muted">{children}</th>;
 }
 
 export function Td({
@@ -120,7 +120,7 @@ export function Td({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <td className={`px-5 py-3.5 align-middle ${className}`}>{children}</td>;
+  return <td className={`px-3 py-3.5 align-middle first:pl-5 last:pr-5 ${className}`}>{children}</td>;
 }
 
 /* Intitulés de colonnes repris en CSS sur téléphone : chaque ligne s'y lit comme une fiche. */

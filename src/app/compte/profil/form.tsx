@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Avatar } from "@/components/site/avatar";
 import { LieuFields } from "@/components/site/lieu-fields";
 import { updateProfileAction, type ProfileState } from "@/lib/actions/profile";
+import { ChampFichier } from "@/components/site/champ-fichier";
 
 const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
@@ -102,8 +103,8 @@ export function ProfilForm({ values }: { values: ProfilFormValues }) {
         <Avatar name={values.displayName} photo={values.photo || null} size="lg" />
         <div className="min-w-0 flex-1">
           <label htmlFor="photo" className="mb-1 block text-sm font-bold">Photo de profil</label>
-          <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white hover:file:bg-primary-dark" />
-          <p className="mt-1 text-xs text-muted">JPG, PNG ou WebP, 2 Mo maximum. Visible sur votre fiche et dans l&apos;annuaire.</p>
+          <ChampFichier id="photo" name="photo" accept="image/jpeg,image/png,image/webp" maxMo={2} formats="JPG, PNG ou WebP" />
+          <p className="mt-1 text-xs text-muted">JPG, PNG ou WebP. Une photo trop lourde est réduite automatiquement. Visible sur votre fiche et dans l&apos;annuaire.</p>
           {values.photo && (
             <label className="mt-2 flex items-center gap-2 text-xs text-ink-2">
               <input type="checkbox" name="removePhoto" className="h-4 w-4 accent-primary" /> Retirer ma photo
@@ -165,13 +166,13 @@ export function ProfilForm({ values }: { values: ProfilFormValues }) {
               </div>
               <div className="flex items-end">
                 {edus.length > 1 && (
-                  <button type="button" onClick={() => setEdus(edus.filter((_, j) => j !== i))} className="pb-2 text-xs font-bold text-ink-2 hover:text-danger">Retirer</button>
+                  <button type="button" onClick={() => setEdus(edus.filter((_, j) => j !== i))} className="inline-flex min-h-10 items-center text-sm font-bold text-ink-2 hover:text-danger">Retirer</button>
                 )}
               </div>
             </div>
           ))}
           {edus.length < MAX_EDU && (
-            <button type="button" onClick={() => setEdus([...edus, EDU_VIDE])} className="text-sm font-bold text-primary hover:underline">+ Ajouter une formation</button>
+            <button type="button" onClick={() => setEdus([...edus, EDU_VIDE])} className="inline-flex min-h-10 items-center text-sm font-bold text-primary hover:underline">+ Ajouter une formation</button>
           )}
         </div>
       </div>

@@ -7,6 +7,7 @@ import { Avatar } from "@/components/site/avatar";
 import { db } from "@/lib/db";
 import { profileHref } from "@/lib/routes";
 import { adhesionProposee, adherentsParmi } from "@/lib/adhesion";
+import { idsProfils } from "@/lib/sans-accent";
 
 export const metadata: Metadata = { title: "Annuaire des membres" };
 
@@ -28,14 +29,7 @@ export default async function MembresPage({ searchParams }: Props) {
   const where: Prisma.ProfileWhereInput = {
     user: { status: "ACTIVE" },
     visibility: { path: ["directory"], equals: true },
-    ...(q && {
-      OR: [
-        { displayName: { contains: q, mode: "insensitive" } },
-        { bio: { contains: q, mode: "insensitive" } },
-        { city: { contains: q, mode: "insensitive" } },
-        { keywords: { some: { keyword: { name: { contains: q, mode: "insensitive" } } } } },
-      ],
-    }),
+    ...(q && { id: { in: await idsProfils(q) } }),
     ...(pays && { country: pays }),
     ...(secteur && { keywords: { some: { keyword: { slug: secteur, family: "SECTOR" } } } }),
     ...(lettre && { displayName: { startsWith: lettre, mode: "insensitive" } }),

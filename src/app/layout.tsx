@@ -9,6 +9,7 @@ import { auth } from "@/lib/auth";
 import { maintenance } from "@/lib/settings";
 import { MaintenancePage, MaintenanceBanner } from "@/components/site/maintenance";
 import { OfflineRegister } from "@/components/site/offline";
+import { GardeSaisie } from "@/components/site/garde-saisie";
 
 const STAFF = new Set(["EDITOR", "MODERATOR", "REGIE", "ADMIN"]);
 
@@ -71,6 +72,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {bandeau && <MaintenanceBanner />}
         {contenu}
         <OfflineRegister />
+        <GardeSaisie />
         <Analytics />
       </body>
     </html>

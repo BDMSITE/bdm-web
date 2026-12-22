@@ -4,9 +4,9 @@ import { toCsv, csvResponse } from "@/lib/csv";
 import { SLOTS } from "@/lib/pub-slots";
 
 /* Rapport annonceurs (CSV) : affichages et clics par campagne et par jour sur les 90
-   derniers jours, pour l'équipe (rédaction, modération, administration). */
+   derniers jours, pour l'équipe (rédaction, modération, régie, administration). */
 
-const STAFF = new Set(["EDITOR", "MODERATOR", "ADMIN"]);
+const STAFF = new Set(["EDITOR", "MODERATOR", "REGIE", "ADMIN"]);
 
 export async function GET(req: Request) {
   const session = await auth();

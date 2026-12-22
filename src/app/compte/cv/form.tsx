@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { updateCvAction, removeCvAction, type ActionState } from "@/lib/actions/compte";
+import { ChampFichier } from "@/components/site/champ-fichier";
 
 const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
@@ -20,7 +21,7 @@ export function CvForm({ cvUrl, cvPublished, hosted, uploadEnabled }: { cvUrl: s
       {uploadEnabled && (
         <div className="space-y-3 border border-line p-5">
           <label htmlFor="cvFile" className="block text-sm font-bold">Déposer mon CV (PDF, 3 Mo max.)</label>
-          <input id="cvFile" name="cvFile" type="file" accept="application/pdf,.pdf" className="block w-full text-sm file:mr-3 file:rounded file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-bold file:text-white hover:file:bg-primary-dark" />
+          <ChampFichier id="cvFile" name="cvFile" accept="application/pdf,.pdf" maxMo={3} formats="PDF" />
           <p className="text-xs text-muted">
             {hosted ? "Un CV est déjà déposé : choisir un nouveau fichier le remplace." : "Le fichier est stocké de façon privée : il n'est jamais accessible par un lien public."}
           </p>

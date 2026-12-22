@@ -25,7 +25,7 @@ export function StatusForm({ applicationId, status }: { applicationId: string; s
         {pending ? "…" : "Mettre à jour"}
       </button>
       {state.ok && <span className="text-primary-dark">Statut enregistré, le candidat le voit.</span>}
-      {state.error && <span className="text-danger">{state.error}</span>}
+      {state.error && <span role="alert" className="text-danger">{state.error}</span>}
     </form>
   );
 }

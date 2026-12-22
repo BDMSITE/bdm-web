@@ -56,8 +56,8 @@ export default async function RedactionPage() {
           <TableShell head={<><Th>Titre</Th><Th>Origine</Th><Th>Auteur</Th><Th>État</Th><Th>Publié</Th><Th>Vues</Th><Th>&nbsp;</Th></>}>
             {articles.map((a) => (
               <tr key={a.id} className="hover:bg-primary-faint/60">
-                <Td className="max-w-[320px]">
-                  <p className="truncate font-semibold">{a.title}</p>
+                <Td className="max-w-[230px]">
+                  <p className="line-clamp-2 font-semibold">{a.title}</p>
                   {a.featured && <p className="text-xs text-muted">À la une</p>}
                 </Td>
                 <Td><TypeBadge type={a.type} /></Td>

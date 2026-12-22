@@ -6,6 +6,7 @@ import { publishAction, type PublishState } from "@/lib/actions/publier";
 import { TimezoneSelect } from "@/components/site/timezone-select";
 import { LieuFields } from "@/components/site/lieu-fields";
 import { HELP_CATEGORIES } from "@/lib/entraide";
+import { ChampFichier } from "@/components/site/champ-fichier";
 
 /* Formulaire du guichet « Publier » : type, champs communs, champs selon le type.
    Tout contenu part en modération ; rien n'est mis en ligne directement. */
@@ -83,8 +84,8 @@ export function PublierForm({ typeInitial }: { typeInitial?: string }) {
 
         <div>
           <label htmlFor="cover" className="mb-1 block text-sm font-bold">Photo ou visuel <span className="font-normal text-muted">(facultatif)</span></label>
-          <input id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" aria-invalid={invalid("cover")} className="block w-full text-sm file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white hover:file:bg-primary-dark" />
-          <p className="mt-1 text-xs text-muted">JPG, PNG ou WebP, 3 Mo maximum. Une photo multiplie les lectures d&apos;une annonce ou d&apos;un événement.</p>
+          <ChampFichier id="cover" name="cover" accept="image/jpeg,image/png,image/webp" maxMo={3} formats="JPG, PNG ou WebP" aria-invalid={invalid("cover")} />
+          <p className="mt-1 text-xs text-muted">JPG, PNG ou WebP. Une photo trop lourde est réduite automatiquement. Une annonce ou un événement illustré est bien plus lu.</p>
         </div>
 
         <div>

@@ -1,9 +1,10 @@
 import { Meilisearch } from "meilisearch";
 import type { ContentType, Prisma } from "@prisma/client";
 import { db } from "./db";
+import { idsContenus, idsProfils } from "./sans-accent";
 
 /* Recherche : Meilisearch quand MEILI_HOST est défini (tolérance aux fautes,
-   facettes), sinon repli Postgres via Prisma (ILIKE) — zéro service payant
+   facettes), sinon repli Postgres sans accents (sans-accent.ts) — zéro service payant
    en prod tant que Meilisearch n'est pas hébergé. Même forme de résultat. */
 
 export type ContentDoc = {
@@ -73,18 +74,15 @@ export async function search(query: string, type?: ContentType | "PROFILE"): Pro
     };
   }
 
-  const q = { contains: query, mode: "insensitive" as const };
+  const [contenus, profils] = await Promise.all([idsContenus(query, { texte: true }), wantProfiles ? idsProfils(query) : []]);
   const contentMatch: Prisma.ContentWhereInput = {
     status: "PUBLISHED",
-    OR: [
-      { title: q }, { excerpt: q }, { body: q }, { city: q }, { country: q },
-      { keywords: { some: { keyword: { name: q } } } },
-    ],
+    id: { in: contenus },
   };
   const profileMatch: Prisma.ProfileWhereInput = {
     user: { status: "ACTIVE" },
     visibility: { path: ["directory"], equals: true },
-    OR: [{ displayName: q }, { bio: q }, { city: q }, { country: q }, { keywords: { some: { keyword: { name: q } } } }],
+    id: { in: profils },
   };
 
   const [hits, groups, profiles, profileTotal] = await Promise.all([

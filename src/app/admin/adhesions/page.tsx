@@ -11,6 +11,7 @@ import { cancelMembershipAction } from "@/lib/actions/admin";
 import { ActionButton } from "@/components/admin/action-button";
 import { PageHead, StatCard, Card, Badge, TableShell, Th, Td, EmptyState, fmtDate, fmtNumber } from "@/components/admin/ui";
 import { ManualMembershipForm } from "./manual-form";
+import { idsComptes } from "@/lib/sans-accent";
 
 export const metadata: Metadata = { title: "Adhésions" };
 
@@ -35,7 +36,7 @@ export default async function AdminAdhesionsPage({ searchParams }: { searchParam
   const debutAnnee = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
   const where = {
     ...(statut ? { status: statut } : {}),
-    ...(q && { user: { OR: [{ email: { contains: q, mode: "insensitive" as const } }, { profile: { displayName: { contains: q, mode: "insensitive" as const } } }] } }),
+    ...(q && { userId: { in: await idsComptes(q) } }),
   };
 
   /* En SQL, « note <> … » écarte aussi les notes vides : on les compte explicitement. */

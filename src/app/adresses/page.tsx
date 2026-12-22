@@ -7,7 +7,7 @@ const CONFIG: SectionConfig = {
   section: "/adresses",
   pre: "Les bonnes",
   em: "adresses",
-  desc: "Restaurants, commerces et services béninois dans le monde, proposés par la communauté et vérifiés par la rédaction.",
+  desc: "Restaurants, commerces et services béninois dans le monde, proposés par la communauté.",
   types: [
     "PLACE"
   ],
@@ -16,7 +16,7 @@ const CONFIG: SectionConfig = {
   publishLabel: "Proposer une adresse",
   empty: {
     title: "Aucune adresse référencée",
-    text: "Les bonnes adresses de la communauté apparaîtront ici une fois vérifiées."
+    text: "Les bonnes adresses de la communauté apparaîtront ici."
   }
 };
 

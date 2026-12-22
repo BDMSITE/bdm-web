@@ -185,7 +185,7 @@ export const CONTENT_STATUS_LABEL: Record<ContentStatus, string> = {
   IN_MODERATION: "À valider",
   SCHEDULED: "Programmé",
   PUBLISHED: "En ligne",
-  REJECTED: "Refusé",
+  REJECTED: "Supprimé",
   EXPIRED: "Terminé",
   ARCHIVED: "Retiré du site",
 };
@@ -290,6 +290,7 @@ export function fmtDepuis(d: Date, maintenant = new Date()) {
 export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "content.publish": "Publication",
   "content.reject": "Refus",
+  "content.remove": "Publication de membre supprimée",
   "content.archive": "Retiré du site",
   "content.create": "Création",
   "content.update": "Modification",

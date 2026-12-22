@@ -7,7 +7,7 @@ const CONFIG: SectionConfig = {
   section: "/magazine",
   pre: "Le",
   em: "magazine",
-  desc: "Actualités, portraits, parcours de retour au pays et articles publiés par les membres, relus par la rédaction.",
+  desc: "Actualités, portraits, parcours de retour au pays et articles publiés par les membres.",
   types: [
     "ARTICLE",
     "MEMBER_ARTICLE"
@@ -16,7 +16,7 @@ const CONFIG: SectionConfig = {
   publishLabel: "Proposer un article",
   empty: {
     title: "Les premiers articles arrivent",
-    text: "La rédaction prépare les premiers contenus. Vous pouvez déjà proposer un article."
+    text: "La rédaction prépare les premiers contenus. Vous pouvez déjà publier un article."
   }
 };
 

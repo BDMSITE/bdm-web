@@ -175,7 +175,7 @@ export async function ContentDetailPage({ slug, types }: { slug: string; types: 
           db.favorite.findUnique({ where: { userId_contentId: { userId: session.user.id, contentId: item.id } }, select: { userId: true } }),
           item.type === "EVENT" ? db.eventRsvp.findUnique({ where: { contentId_userId: { contentId: item.id, userId: session.user.id } }, select: { userId: true } }) : null,
         ]);
-        return { id: session.user.id, cvUrl: p?.cvUrl ?? null, favori: Boolean(f), going: Boolean(r), adherent: await isAdherent(session.user.id) };
+        return { id: session.user.id, cvUrl: p?.cvUrl ?? null, favori: Boolean(f), going: Boolean(r), adherent: await isAdherent(session.user.id), equipe: ["EDITOR", "MODERATOR", "ADMIN"].includes(session.user.role ?? "") };
       })()
     : null;
   /* Bons plans : le code partenaire est réservé aux adhérents du HCBE quand l'adhésion est proposée (F-156). */

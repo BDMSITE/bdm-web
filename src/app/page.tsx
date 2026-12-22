@@ -265,7 +265,7 @@ export default async function Home() {
                   Soyez le premier à <span className="font-script text-[1.3em] font-bold leading-[0.8] text-accent">publier</span>
                 </h2>
                 <p className="mt-4 text-pretty leading-relaxed text-white/90">
-                  Ces rubriques attendent leur premier contenu. C&apos;est gratuit, et l&apos;équipe relit avant la mise en ligne.
+                  Ces rubriques attendent leur premier contenu. C&apos;est gratuit et en ligne aussitôt.
                 </p>
                 <Link href="/compte/alertes" className={`${LIEN} mt-4 text-accent hover:text-white`}>Me prévenir par e-mail</Link>
               </div>

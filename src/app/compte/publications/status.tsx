@@ -4,10 +4,10 @@ import type { ContentStatus } from "@prisma/client";
 
 export const STATUS: Record<ContentStatus, { label: string; tone: string }> = {
   PUBLISHED: { label: "En ligne", tone: "bg-primary-light text-primary-dark" },
-  IN_MODERATION: { label: "En modération", tone: "bg-accent-light text-ink" },
+  IN_MODERATION: { label: "En relecture", tone: "bg-accent-light text-ink" },
   DRAFT: { label: "Brouillon", tone: "border border-line bg-paper-2 text-ink-2" },
   SCHEDULED: { label: "Programmé", tone: "bg-accent-light text-ink" },
-  REJECTED: { label: "Refusé", tone: "bg-danger-light text-danger" },
+  REJECTED: { label: "Supprimé par l'équipe", tone: "bg-danger-light text-danger" },
   EXPIRED: { label: "Expiré", tone: "border border-line bg-paper-2 text-ink-2" },
   ARCHIVED: { label: "Retiré", tone: "border border-line bg-paper-2 text-ink-2" },
 };

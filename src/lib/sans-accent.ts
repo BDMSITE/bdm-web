@@ -20,15 +20,16 @@ export function motif(q: string) {
 
 const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
 
-/** Contenus dont le titre, le chapô, le lieu ou un mot-clé contient la recherche (`texte` : corps compris). */
-export async function idsContenus(q: string, { texte = false } = {}) {
+/** Contenus dont le titre, le chapô, le lieu ou un mot-clé contient la recherche (`texte` : corps compris).
+    Seuls ceux en ligne, sauf `tous` (back-office). */
+export async function idsContenus(q: string, { texte = false, tous = false } = {}) {
   const m = motif(q);
   const champs = texte
     ? Prisma.sql`concat_ws(' | ', c.title, c.excerpt, c.city, c.country, c.body)`
     : Prisma.sql`concat_ws(' | ', c.title, c.excerpt, c.city)`;
   return ids(await db.$queryRaw<{ id: string }[]>`
     SELECT c.id FROM "Content" c
-    WHERE c.status = 'PUBLISHED' AND (${nu(champs)} LIKE ${m}
+    WHERE (${tous} OR c.status = 'PUBLISHED') AND (${nu(champs)} LIKE ${m}
       OR EXISTS (SELECT 1 FROM "ContentKeyword" ck JOIN "Keyword" k ON k.id = ck."keywordId" WHERE ck."contentId" = c.id AND ${nu(Prisma.sql`k.name`)} LIKE ${m}))`);
 }
 

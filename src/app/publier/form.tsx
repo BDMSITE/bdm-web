@@ -9,7 +9,7 @@ import { HELP_CATEGORIES } from "@/lib/entraide";
 import { ChampFichier } from "@/components/site/champ-fichier";
 
 /* Formulaire du guichet « Publier » : type, champs communs, champs selon le type.
-   Tout contenu part en modération ; rien n'est mis en ligne directement. */
+   Le contenu est en ligne dès l'envoi ; l'équipe peut le supprimer ensuite. */
 
 const TYPES = [
   { value: "MEMBER_ARTICLE", icon: PenLine, t: "Un article", d: "Votre parcours, un portrait, une actualité de votre communauté." },
@@ -210,9 +210,9 @@ export function PublierForm({ typeInitial }: { typeInitial?: string }) {
             disabled={pending}
             className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60"
           >
-            {pending ? "Envoi…" : "Soumettre à la modération"}
+            {pending ? "Envoi…" : "Publier maintenant"}
           </button>
-          <span className="text-sm text-ink-2">Votre contenu sera relu par la modération avant mise en ligne.</span>
+          <span className="text-sm text-ink-2">Votre contenu est visible sur le site aussitôt. L&apos;équipe peut supprimer ce qui ne respecte pas les règles.</span>
         </div>
       </div>
     </form>

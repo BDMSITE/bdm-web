@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 /* Rubrique Entraide : besoins et offres d'aide des membres, par catégorie et par pays,
-   relus par la modération. Les volontaires d'une ville sont prévenus de chaque besoin publié. */
+   en ligne dès leur dépôt. Les volontaires d'une ville sont prévenus de chaque besoin publié. */
 
 const CONFIG: SectionConfig = {
   section: "/pratique/chercher-trouver",
@@ -22,7 +22,7 @@ const CONFIG: SectionConfig = {
   publishLabel: "Publier un besoin ou une offre d'aide",
   empty: {
     title: "Aucune demande en cours",
-    text: "Les besoins et les offres d'aide des membres apparaîtront ici dès leur relecture.",
+    text: "Les besoins et les offres d'aide des membres apparaîtront ici dès leur publication.",
   },
 };
 

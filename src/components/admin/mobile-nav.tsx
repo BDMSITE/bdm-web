@@ -50,7 +50,7 @@ export function AdminMobileNav({ badges = {}, only }: AdminNavProps) {
           <button type="button" onClick={fermer} aria-label="Fermer le menu" className="flex h-11 w-11 items-center justify-center rounded-full bg-paper-2 text-ink-2"><X aria-hidden className="h-5 w-5" /></button>
         </div>
         <div className="space-y-5 px-5 pb-8">
-          {/* Accueil et À valider sont déjà en bas de l'écran. */}
+          {/* Accueil et Modération sont déjà en bas de l'écran. */}
           {espaces.filter((e) => e.pages.length > 1).map((e) => (
             <div key={e.id}>
               <p className="flex items-center gap-2 text-sm font-bold text-ink-2"><e.icon aria-hidden className="h-4 w-4" />{e.label}</p>

@@ -48,6 +48,14 @@ export default async function EditPublicationPage({ params }: { params: Promise<
         )}
       </div>
 
+      {content.status === "REJECTED" && (
+        <section className="rounded border border-danger bg-danger-light p-5">
+          <h2 className="font-display text-lg font-bold">L&apos;équipe a supprimé cette publication du site</h2>
+          {content.moderationNote && <p className="mt-1 whitespace-pre-line"><strong>Motif :</strong> {content.moderationNote}</p>}
+          <p className="mt-1 text-sm text-ink-2">Corrigez-la ci-dessous et enregistrez : l&apos;équipe la relit avant de la remettre en ligne.</p>
+        </section>
+      )}
+
       <PublicationForm
         id={content.id}
         type={content.type}
@@ -82,17 +90,17 @@ export default async function EditPublicationPage({ params }: { params: Promise<
         </section>
       )}
 
-      <section className="border border-line p-5">
+      {content.status !== "REJECTED" && <section className="border border-line p-5">
         <h2 className="font-display text-lg font-bold">{content.status === "ARCHIVED" ? "Remettre en ligne" : "Retirer de la ligne"}</h2>
         <p className="mt-1 text-sm text-ink-2">
           {content.status === "ARCHIVED"
-            ? "Ce contenu est retiré du site. Republier le renvoie en modération ; il sera remis en ligne après relecture."
+            ? "Ce contenu est retiré du site. Vous pouvez le remettre en ligne quand vous voulez."
             : "Un contenu retiré n'est plus visible sur le site mais reste dans votre espace : vous pourrez le republier plus tard."}
         </p>
         <div className="mt-3">
           {content.status === "ARCHIVED" ? <RepublishButton id={content.id} /> : <WithdrawButton id={content.id} />}
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

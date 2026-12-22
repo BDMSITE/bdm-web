@@ -41,7 +41,7 @@ export default async function RetourPage() {
               <SectionTitle pre="Témoignages &" em="articles" href={articles.total > articles.items.length ? `/magazine?mot=${KEYWORD}` : undefined} />
               <ContentList
                 items={articles.items}
-                empty={{ title: "Aucun témoignage publié pour l'instant", text: "Vous êtes rentré·e au Bénin ou préparez votre retour ? Racontez votre parcours : il sera relu puis publié ici.", href: "/publier", cta: "Raconter mon retour" }}
+                empty={{ title: "Aucun témoignage publié pour l'instant", text: "Vous êtes rentré·e au Bénin ou préparez votre retour ? Racontez votre parcours : il sera publié ici.", href: "/publier", cta: "Raconter mon retour" }}
               />
             </section>
 

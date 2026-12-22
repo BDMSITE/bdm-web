@@ -73,7 +73,7 @@ export default async function AdminAccueil() {
   const vides = rubriques.filter((r) => r.n === 0).length;
 
   const files = [
-    { n: attente.contenus, t: pluriel(attente.contenus, "contenu à relire", "contenus à relire"), href: "/admin/moderation" },
+    { n: attente.contenus, t: pluriel(attente.contenus, "contenu à relire", "contenus à relire"), href: "/admin/moderation?voir=contenus" },
     { n: attente.signalements, t: pluriel(attente.signalements, "signalement", "signalements"), href: "/admin/moderation?voir=signalements" },
     { n: attente.avis, t: pluriel(attente.avis, "avis entre membres", "avis entre membres"), href: "/admin/moderation?voir=avis" },
     { n: attente.experts, t: pluriel(attente.experts, "expert à valider", "experts à valider"), href: "/admin/competences" },
@@ -112,7 +112,7 @@ export default async function AdminAccueil() {
             <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-paper">
               {file.map((c) => (
                 <li key={c.id}>
-                  <Link href={`/admin/moderation#${c.id}`} className="group flex items-center gap-4 px-5 py-3.5 hover:bg-primary-faint">
+                  <Link href={`/admin/moderation?voir=contenus#${c.id}`} className="group flex items-center gap-4 px-5 py-3.5 hover:bg-primary-faint">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{c.title}</span>
                       <span className="block truncate text-sm text-ink-2">{CONTENT_LABEL[c.type]}, {c.ownerProfile ? `par ${c.ownerProfile.displayName}, ` : ""}{fmtDepuis(c.createdAt, now)}</span>

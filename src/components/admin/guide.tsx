@@ -10,7 +10,7 @@ import { TACHES } from "./nav";
 
 const plat = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const INDEX = TACHES.map((t) => ({ ...t, foin: plat(`${t.label} ${t.ou} ${t.mots}`) }));
-const COURANTES = INDEX.filter((t) => ["Valider ou refuser un contenu", "Écrire un article", "Annoncer un événement", "Trouver un membre", "Écrire et envoyer la lettre d'information", "Fermer ou rouvrir le site"].includes(t.label));
+const COURANTES = INDEX.filter((t) => ["Supprimer la publication d'un membre", "Écrire un article", "Annoncer un événement", "Trouver un membre", "Écrire et envoyer la lettre d'information", "Fermer ou rouvrir le site"].includes(t.label));
 
 export function AdminGuide({ only }: { only?: string[] }) {
   const router = useRouter();

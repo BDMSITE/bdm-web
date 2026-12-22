@@ -69,8 +69,8 @@ export async function maintenance() {
 /* Interrupteurs oui / non (Paramètres → Sécurité & validation). */
 export const FLAG_SETTINGS = [
   { key: "securite.2fa_equipe", label: "Double sécurité obligatoire pour l'équipe", hint: "Chaque personne de l'équipe devra entrer un code reçu sur son téléphone en plus de son mot de passe. Conseillé." },
-  { key: "communaute.validation_pro", label: "Vérifier les entreprises, associations et artistes avant de les afficher", hint: "Leur fiche attend votre accord dans « À valider ». Évite les fausses entreprises dans l'annuaire. Conseillé." },
-  { key: "communaute.recommandations_libres", label: "Publier les avis entre membres sans les relire", hint: "Désactivé, chaque avis passe par « À valider ». Activé, il apparaît tout de suite ; un membre peut toujours le signaler." },
+  { key: "communaute.validation_pro", label: "Vérifier les entreprises, associations et artistes avant de les afficher", hint: "Leur fiche attend votre accord dans « Modération ». Évite les fausses entreprises dans l'annuaire. Conseillé." },
+  { key: "communaute.recommandations_libres", label: "Publier les avis entre membres sans les relire", hint: "Désactivé, chaque avis passe par « Modération ». Activé, il apparaît tout de suite ; un membre peut toujours le signaler." },
   { key: "paiement.live", label: "Encaisser les paiements pour de vrai", hint: "Désactivé, les paiements sont des essais et aucun argent n'est débité. Voyez avec votre développeur avant de changer." },
   { key: "adhesion.proposer", label: "Proposer l'adhésion au HCBE", hint: "Les membres voient la page « Mon adhésion » et peuvent cotiser. Les adhérents ont un badge et les codes des bons plans." },
 ] as const;

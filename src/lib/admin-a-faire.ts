@@ -3,7 +3,7 @@ import { db } from "./db";
 import { flag } from "./settings";
 
 /* Tout ce qui attend une décision de l'équipe, compté une seule fois par écran
-   (menu, accueil et page « À valider » lisent la même source). */
+   (menu, accueil et page « Modération » lisent la même source). */
 
 export const aFaire = cache(async () => {
   const validationPro = await flag("communaute.validation_pro");

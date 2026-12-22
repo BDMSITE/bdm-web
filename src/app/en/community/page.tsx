@@ -34,7 +34,7 @@ export default async function CommunityPage() {
       <PageBanner
         pre="The"
         em="community"
-        desc="Members, companies, associations, artists: four directories filled in by the members themselves, in every country where Beninese people live. Free to join; publications are reviewed before going live."
+        desc="Members, companies, associations, artists: four directories filled in by the members themselves, in every country where Beninese people live. Free to join; your publications go online right away."
       >
         <Link href="/en/join" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">Create my free profile</Link>
         <LangSwitch fr="/communaute" en="/en/community" current="en" />
@@ -78,7 +78,7 @@ export default async function CommunityPage() {
           <aside className="space-y-8">
             <div className="bg-primary-faint p-6 text-center">
               <p className="font-display text-lg font-bold">Join, then publish</p>
-              <p className="mt-1 text-sm text-ink-2">Free profile, visible in the directory, publications reviewed by the team.</p>
+              <p className="mt-1 text-sm text-ink-2">Free profile, visible in the directory, publications online right away.</p>
               <Link href="/en/join" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Sign up</Link>
             </div>
             <p className="text-xs text-muted">The member area and most pages are in French. Sign-up and sign-in are available in English.</p>

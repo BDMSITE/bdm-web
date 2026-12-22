@@ -118,7 +118,7 @@ export default async function AssociationsPage({ searchParams }: Props) {
           <aside className="space-y-8">
             <div className="bg-primary-faint p-6 text-center">
               <p className="font-display text-lg font-bold">Votre association a un événement ?</p>
-              <p className="mt-1 text-sm text-ink-2">Publiez-le dans l&apos;agenda : il sera relu puis mis en ligne.</p>
+              <p className="mt-1 text-sm text-ink-2">Publiez-le dans l&apos;agenda : il est en ligne aussitôt.</p>
               <Link href="/publier" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Publier un événement
               </Link>

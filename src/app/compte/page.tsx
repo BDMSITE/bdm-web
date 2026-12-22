@@ -9,10 +9,10 @@ import { adhesionActive, adhesionProposee, fmtEcheance, joursAvant, RAPPEL_JOURS
 
 const STATUS: Record<string, { label: string; ok: boolean }> = {
   PUBLISHED: { label: "En ligne", ok: true },
-  IN_MODERATION: { label: "En modération", ok: false },
+  IN_MODERATION: { label: "En relecture", ok: false },
   DRAFT: { label: "Brouillon", ok: false },
   SCHEDULED: { label: "Programmé", ok: false },
-  REJECTED: { label: "Refusé", ok: false },
+  REJECTED: { label: "Supprimé par l'équipe", ok: false },
   EXPIRED: { label: "Expiré", ok: false },
   ARCHIVED: { label: "Archivé", ok: false },
 };

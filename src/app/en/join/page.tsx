@@ -20,7 +20,7 @@ export default function JoinPage() {
       <PageBanner
         pre="Create a"
         em="free account"
-        desc="Individuals, companies, associations, artists: one free member account. You publish directly, the editorial team reviews."
+        desc="Individuals, companies, associations, artists: one free member account. You publish directly on the site."
       >
         <LangSwitch fr="/inscription" en="/en/join" current="en" />
       </PageBanner>

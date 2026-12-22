@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { uploadCover, removePhotoBlob } from "@/lib/photo";
 import { normalizeCountry, normalizeCity } from "@/lib/pays";
 import { indexContent } from "@/lib/search";
+import { aFaireRelire, apresMiseEnLigne, quotaOffresAtteint } from "@/lib/mise-en-ligne";
 import { SECTION, contentHref } from "@/lib/routes";
 import { publishFields, refinePublish, parseKeywords, keywordsCreate, detailValues } from "@/lib/publier-schema";
 
@@ -23,6 +24,9 @@ const idSchema = z.object({ id: z.string().trim().min(1).max(64) });
 async function requireUserId() {
   const session = await auth();
   if (!session?.user) redirect("/connexion?callbackUrl=/compte/publications");
+  // La session met jusqu'à 5 minutes à voir un blocage : l'état du compte est relu ici.
+  const compte = await db.user.findUnique({ where: { id: session.user.id }, select: { status: true } });
+  if (compte?.status !== "ACTIVE") redirect("/connexion");
   return session.user.id;
 }
 
@@ -30,7 +34,7 @@ async function requireUserId() {
 async function ownedContent(id: string, userId: string) {
   return db.content.findFirst({
     where: { id, ownerProfile: { userId } },
-    select: { id: true, type: true, slug: true, status: true, publishedAt: true, cover: true },
+    select: { id: true, type: true, slug: true, status: true, publishedAt: true, cover: true, city: true, country: true, ownerProfileId: true },
   });
 }
 
@@ -63,8 +67,11 @@ export async function updateContentAction(_prev: PublicationState, formData: For
   }
   const d = parsed.data;
 
-  // Un contenu déjà relu (en ligne ou refusé) repasse en modération ; sinon le statut ne bouge pas.
-  const backToModeration = content.status === "PUBLISHED" || content.status === "REJECTED";
+  // Un contenu supprimé par l'équipe attend son accord après correction ; sinon le statut ne bouge pas.
+  const aRelire = content.status === "REJECTED";
+  const country = normalizeCountry(d.country);
+  const city = normalizeCity(d.city);
+  const demenage = city !== content.city || country !== content.country;
 
   let cover: string | null | undefined;
   try {
@@ -80,9 +87,10 @@ export async function updateContentAction(_prev: PublicationState, formData: For
     ...(cover !== undefined && { cover }),
     excerpt: d.excerpt || null,
     body: d.body,
-    country: normalizeCountry(d.country),
-    city: normalizeCity(d.city),
-    ...(backToModeration && { status: "IN_MODERATION" }),
+    country,
+    city,
+    ...(demenage && { lat: null, lng: null }),
+    ...(aRelire && { status: "IN_MODERATION" }),
     keywords: { deleteMany: {}, create: keywordsCreate(parseKeywords(d.keywords)) },
   };
 
@@ -95,9 +103,10 @@ export async function updateContentAction(_prev: PublicationState, formData: For
 
   await db.content.update({ where: { id: content.id }, data });
   await afterChange(content);
+  if (content.status === "PUBLISHED" && demenage) apresMiseEnLigne(content.id);
 
-  const inModeration = backToModeration || content.status === "IN_MODERATION";
-  return { ok: true, message: inModeration ? "Modifications envoyées, relues par la modération." : "Modifications enregistrées." };
+  if (aRelire || content.status === "IN_MODERATION") return { ok: true, message: "Modifications envoyées : l'équipe les relit avant la remise en ligne." };
+  return { ok: true, message: content.status === "PUBLISHED" ? "Modifications enregistrées et visibles sur le site." : "Modifications enregistrées." };
 }
 
 /* --- Retirer de la ligne (archiver) ------------------------------------ */
@@ -110,14 +119,14 @@ export async function withdrawContentAction(_prev: PublicationState, formData: F
 
   const content = await ownedContent(parsed.data.id, userId);
   if (!content) return { error: "Contenu introuvable." };
-  if (content.status === "ARCHIVED") return { error: "Ce contenu est déjà retiré." };
+  if (content.status === "ARCHIVED" || content.status === "REJECTED") return { error: "Ce contenu n'est déjà plus en ligne." };
 
   await db.content.update({ where: { id: content.id }, data: { status: "ARCHIVED" } });
   await afterChange(content);
   return { ok: true, message: "Contenu retiré de la ligne." };
 }
 
-/* --- Republier (archivé → modération) ---------------------------------- */
+/* --- Republier (archivé → en ligne, ou relecture si l'équipe l'avait retiré) --- */
 
 export async function republishContentAction(_prev: PublicationState, formData: FormData): Promise<PublicationState> {
   const userId = await requireUserId();
@@ -129,9 +138,19 @@ export async function republishContentAction(_prev: PublicationState, formData: 
   if (!content) return { error: "Contenu introuvable." };
   if (content.status !== "ARCHIVED") return { error: "Seul un contenu retiré peut être republié." };
 
-  await db.content.update({ where: { id: content.id }, data: { status: "IN_MODERATION" } });
+  if (await aFaireRelire(content.id)) {
+    await db.content.update({ where: { id: content.id }, data: { status: "IN_MODERATION" } });
+    await afterChange(content);
+    return { ok: true, message: "Demande envoyée : l'équipe avait retiré ce contenu, elle le relit avant de le remettre en ligne." };
+  }
+  if ((content.type === "JOB" || content.type === "INTERNSHIP") && content.ownerProfileId) {
+    const quota = await quotaOffresAtteint(userId, content.ownerProfileId);
+    if (quota) return { error: quota };
+  }
+  await db.content.update({ where: { id: content.id }, data: { status: "PUBLISHED", publishedAt: content.publishedAt ?? new Date() } });
   await afterChange(content);
-  return { ok: true, message: "Demande envoyée : le contenu sera relu par la modération avant remise en ligne." };
+  apresMiseEnLigne(content.id);
+  return { ok: true, message: "Votre contenu est de nouveau en ligne." };
 }
 
 /* --- Entraide : marquer une demande comme résolue ------------------------ */

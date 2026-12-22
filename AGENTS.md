@@ -31,7 +31,7 @@ Next.js 16 (App Router, `next dev --webpack`) + React 19 + TypeScript strict · 
 - **Mobile d'abord** ; la colonne latérale passe en fin de page sur mobile.
 - **Jamais d'e-mail exposé** : tout contact passe par un formulaire relais (`Message`).
 - **Tout contenu** porte lieu (pays/ville) + mots-clés ; toute liste a filtres, compteur et « Voir sur la carte ».
-- **Modération** : contenu membre → statut `IN_MODERATION` avant `PUBLISHED`.
+- **Modération** (décision du 22/12/2026) : le contenu d'un membre est `PUBLISHED` dès son dépôt ; l'équipe le supprime après coup (`REJECTED`, motif envoyé à l'auteur). Un contenu supprimé puis corrigé passe par `IN_MODERATION` : seule l'équipe le remet en ligne (`aFaireRelire`, `src/lib/mise-en-ligne.ts`).
 - **Français** : UI et messages d'erreur en français.
 - Pas de secret dans le code : variables dans `.env` (voir `.env.example`), Gitleaks tourne en CI.
 

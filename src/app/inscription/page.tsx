@@ -19,7 +19,7 @@ export default function InscriptionPage() {
       <PageBanner
         pre="Créer un"
         em="compte gratuit"
-        desc="Particuliers, entreprises, associations, artistes : un seul compte membre, gratuit. Vous publiez directement, la modération valide."
+        desc="Particuliers, entreprises, associations, artistes : un seul compte membre, gratuit. Vous publiez directement sur le site."
       >
         <LangSwitch fr="/inscription" en="/en/join" current="fr" />
       </PageBanner>

@@ -100,7 +100,7 @@ export default async function AdminServicesPage({ searchParams }: { searchParams
                             {c.status !== "PUBLISHED" && c.status !== "IN_MODERATION" && (
                               <ActionButton action={setContentStatusAction} fields={{ id: c.id, status: "PUBLISHED" }} label="Publier" tone="primary" />
                             )}
-                            {c.status !== "ARCHIVED" && c.status !== "IN_MODERATION" && (
+                            {c.status !== "ARCHIVED" && c.status !== "REJECTED" && c.status !== "IN_MODERATION" && (
                               <ActionButton action={setContentStatusAction} fields={{ id: c.id, status: "ARCHIVED" }} label="Retirer" confirm={`Retirer « ${c.title} » du site ? Vous pourrez le remettre en ligne.`} />
                             )}
                           </div>

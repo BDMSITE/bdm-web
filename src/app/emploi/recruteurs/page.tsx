@@ -14,7 +14,7 @@ export default function RecruteursPage() {
       <PageBanner
         pre="Espace"
         em="recruteur"
-        desc="Recrutez au Bénin et dans la diaspora : déposez vos offres d'emploi, de stage et de volontariat, elles sont relues puis publiées dans la rubrique Emploi & stages."
+        desc="Recrutez au Bénin et dans la diaspora : déposez vos offres d'emploi, de stage et de volontariat, elles sont en ligne aussitôt dans la rubrique Emploi & stages."
       >
         <Link href="/publier" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">
           Déposer une offre
@@ -27,7 +27,7 @@ export default function RecruteursPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             {[
               { n: "1", t: "Créez le compte de votre structure", d: "Compte entreprise ou association gratuit, avec une fiche dans l'annuaire." },
-              { n: "2", t: "Déposez votre offre", d: "Titre, contrat, lieu, description et mots-clés depuis le guichet « Publier ». Relecture par la modération avant mise en ligne." },
+              { n: "2", t: "Déposez votre offre", d: "Titre, contrat, lieu, description et mots-clés depuis le guichet « Publier ». Elle est en ligne aussitôt." },
               { n: "3", t: "Recevez les candidatures", d: "Les candidats postulent depuis l'offre ; votre adresse e-mail n'est jamais affichée." },
             ].map((s) => (
               <article key={s.n} className="bg-paper-2 p-6">
@@ -65,7 +65,7 @@ export default function RecruteursPage() {
 
         <section className="border border-line p-6 text-center">
           <h2 className="font-display text-xl font-bold">Prêt à publier ?</h2>
-          <p className="mx-auto mt-1 max-w-xl text-sm text-ink-2">Connectez-vous avec le compte de votre structure, puis déposez votre offre : elle sera relue avant mise en ligne.</p>
+          <p className="mx-auto mt-1 max-w-xl text-sm text-ink-2">Connectez-vous avec le compte de votre structure, puis déposez votre offre : elle est en ligne aussitôt.</p>
           <Link href="/publier" className="mt-4 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
             Déposer une offre
           </Link>

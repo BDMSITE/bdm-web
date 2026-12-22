@@ -40,7 +40,7 @@ export default async function CommunautePage() {
       <PageBanner
         pre="La"
         em="communauté"
-        desc="Membres, entreprises, associations, artistes : quatre annuaires alimentés par les inscrits eux-mêmes. Inscription gratuite, publication après relecture."
+        desc="Membres, entreprises, associations, artistes : quatre annuaires alimentés par les inscrits eux-mêmes. Inscription gratuite, publication immédiate."
       >
         <Link href="/inscription" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">
           Créer mon profil gratuit
@@ -88,7 +88,7 @@ export default async function CommunautePage() {
               <SectionTitle pre="Publié par la" em="communauté" href="/magazine" />
               <ContentList
                 items={publies.items}
-                empty={{ title: "Rien de publié par la communauté pour l'instant", text: "Les articles, événements, offres et annonces déposés par les membres apparaîtront ici après relecture.", href: "/publier", cta: "Publier un contenu" }}
+                empty={{ title: "Rien de publié par la communauté pour l'instant", text: "Les articles, événements, offres et annonces déposés par les membres apparaîtront ici.", href: "/publier", cta: "Publier un contenu" }}
               />
             </section>
           </div>
@@ -96,7 +96,7 @@ export default async function CommunautePage() {
           <aside className="space-y-8">
             <div className="bg-primary-faint p-6 text-center">
               <p className="font-display text-lg font-bold">Inscrivez-vous, publiez</p>
-              <p className="mt-1 text-sm text-ink-2">Profil gratuit, visible dans l&apos;annuaire, publication de vos contenus après relecture.</p>
+              <p className="mt-1 text-sm text-ink-2">Profil gratuit, visible dans l&apos;annuaire, publication immédiate de vos contenus.</p>
               <Link href="/inscription" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Je m&apos;inscris
               </Link>

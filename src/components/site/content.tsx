@@ -16,7 +16,7 @@ import { RecommendationsBlock, type RecoItem } from "@/components/site/recommend
 import type { MyReco } from "@/components/site/recommend";
 import { SaveOfflineButton } from "@/components/site/offline";
 
-export type Viewer = { id: string; cvUrl: string | null; favori: boolean; going?: boolean; adherent?: boolean } | null;
+export type Viewer = { id: string; cvUrl: string | null; favori: boolean; going?: boolean; adherent?: boolean; equipe?: boolean } | null;
 
 /* Briques d'affichage des contenus réels : carte, liste, fiche, état vide.
    Pas d'image = pas de bloc image (aucun faux « photo »). */
@@ -301,7 +301,8 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+        {viewer?.equipe && <Link href={`/admin/moderation?id=${item.id}`} className="inline-flex min-h-10 items-center text-sm font-bold text-primary-dark underline underline-offset-4 hover:text-primary">Modérer cette publication</Link>}
         <ReportButton contentId={item.id} connected={Boolean(viewer)} loginHref={`/connexion?callbackUrl=${encodeURIComponent(contentHref(item.type, item.slug))}`} />
       </div>
 

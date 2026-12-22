@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
@@ -7,18 +8,21 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { uploadCover } from "@/lib/photo";
 import { normalizeCountry, normalizeCity } from "@/lib/pays";
-import { numberSetting } from "@/lib/settings";
-import { adhesionProposee, isAdherent } from "@/lib/adhesion";
+import { rateLimit } from "@/lib/ratelimit";
+import { SECTION } from "@/lib/routes";
+import { apresMiseEnLigne, quotaOffresAtteint } from "@/lib/mise-en-ligne";
 import { slugify } from "@/lib/slug";
 import { PUBLISH_TYPES, publishFields, refinePublish, parseKeywords, keywordsCreate, detailValues } from "@/lib/publier-schema";
 
-/* Guichet « Publier » : un membre connecté dépose un contenu, créé en statut
-   IN_MODERATION et rattaché à son profil. Rien ne passe en ligne sans relecture.
+/* Guichet « Publier » : un membre connecté dépose un contenu, en ligne aussitôt et rattaché
+   à son profil. L'équipe peut le supprimer ensuite (Admin → Modération).
    Les règles de validation sont partagées avec l'édition (src/lib/publier-schema.ts). */
 
 const schema = publishFields
   .extend({ type: z.enum(PUBLISH_TYPES, { error: "Choisissez un type de contenu" }) })
   .superRefine((d, ctx) => refinePublish(d.type, d, ctx));
+
+const PUBLICATIONS_PAR_JOUR = 10;
 
 export type PublishState = { error?: string; champ?: string };
 
@@ -43,20 +47,18 @@ export async function publishAction(_prev: PublishState, formData: FormData): Pr
   }
   const d = parsed.data;
 
-  const profile = await db.profile.findUnique({ where: { userId: session.user.id }, select: { id: true } });
+  const profile = await db.profile.findUnique({ where: { userId: session.user.id }, select: { id: true, user: { select: { status: true } } } });
+  // La session met jusqu'à 5 minutes à voir un blocage : l'état du compte est relu ici.
+  if (profile && profile.user.status !== "ACTIVE") return { error: "Votre compte est bloqué : vous ne pouvez plus publier. Écrivez au HCBE par le formulaire de contact." };
   if (!profile) return { error: "Votre profil est introuvable : complétez-le dans votre espace avant de publier." };
 
-  /* Quota d'offres gratuites (réglable dans Paramètres) : offres en ligne ou en attente.
-     Les adhérents du HCBE n'y sont pas soumis (avantage réservé, F-156). */
-  if ((d.type === "JOB" || d.type === "INTERNSHIP") && !((await adhesionProposee()) && (await isAdherent(session.user.id)))) {
-    const quota = await numberSetting("quota.offres");
-    const enCours = await db.content.count({ where: { ownerProfileId: profile.id, type: { in: ["JOB", "INTERNSHIP"] }, status: { in: ["PUBLISHED", "IN_MODERATION"] } } });
-    if (enCours >= quota) {
-      return {
-        error: `Vous avez déjà ${enCours} offre${enCours > 1 ? "s" : ""} en ligne ou en attente : le quota gratuit est de ${quota}. Archivez une offre terminée, ou écrivez au HCBE pour publier davantage.`,
-        champ: "type",
-      };
-    }
+  if (d.type === "JOB" || d.type === "INTERNSHIP") {
+    const quota = await quotaOffresAtteint(session.user.id, profile.id);
+    if (quota) return { error: quota, champ: "type" };
+  }
+  /* Plus de relecture avant la mise en ligne : un garde-fou contre les envois en masse. */
+  if (!(await rateLimit(`publier:${session.user.id}`, PUBLICATIONS_PAR_JOUR, 86400))) {
+    return { error: `Vous avez déjà publié ${PUBLICATIONS_PAR_JOUR} contenus aujourd'hui : revenez demain.` };
   }
 
   let cover: string | null = null;
@@ -75,7 +77,8 @@ export async function publishAction(_prev: PublishState, formData: FormData): Pr
     body: d.body,
     country: normalizeCountry(d.country),
     city: normalizeCity(d.city),
-    status: "IN_MODERATION",
+    status: "PUBLISHED",
+    publishedAt: new Date(),
     ownerProfile: { connect: { id: profile.id } },
     keywords: { create: keywordsCreate(parseKeywords(d.keywords)) },
   };
@@ -87,7 +90,13 @@ export async function publishAction(_prev: PublishState, formData: FormData): Pr
   if (v.classified) details.classified = { create: v.classified };
   if (v.help) details.help = { create: v.help };
 
-  await db.content.create({ data: details });
+  const { id } = await db.content.create({ data: details, select: { id: true } });
+
+  /* Entraide : les volontaires sont prévenus pour 2 demandes par jour et par membre au plus. */
+  apresMiseEnLigne(id, { prevenirVolontaires: d.type === "HELP_REQUEST" && (await rateLimit(`entraide-alerte:${session.user.id}`, 2, 86400)) });
+  revalidatePath("/");
+  revalidatePath(SECTION[d.type]);
+  revalidatePath("/admin/moderation");
 
   redirect("/compte/publications?envoye=1");
 }

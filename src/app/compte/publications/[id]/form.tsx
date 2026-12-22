@@ -9,8 +9,8 @@ import { HELP_CATEGORIES, HELP_KIND_LABEL } from "@/lib/entraide";
 import { ChampFichier } from "@/components/site/champ-fichier";
 
 /* Édition d'une publication du membre : mêmes champs que le guichet Publier,
-   pré-remplis. Le type ne change pas. Un contenu en ligne ou refusé repasse
-   en modération après enregistrement. */
+   pré-remplis. Le type ne change pas. Un contenu en ligne le reste ; un contenu
+   supprimé par l'équipe attend sa relecture après enregistrement. */
 
 const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
 
@@ -63,7 +63,6 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
   const [isOnline, setIsOnline] = useState(values.isOnline);
 
   const isJob = type === "JOB" || type === "INTERNSHIP";
-  const reviewed = status === "PUBLISHED" || status === "REJECTED";
 
   return (
     <form action={action} noValidate className="space-y-5 border border-line p-5">
@@ -203,9 +202,11 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
           {pending ? "Enregistrement…" : "Enregistrer"}
         </button>
         <span className="text-sm text-ink-2">
-          {reviewed
-            ? "Après enregistrement, le contenu repasse en modération avant d'être remis en ligne."
-            : "Le contenu sera relu par la modération avant mise en ligne."}
+          {status === "PUBLISHED"
+            ? "Vos modifications sont visibles sur le site aussitôt."
+            : status === "REJECTED" || status === "IN_MODERATION"
+              ? "L'équipe relit vos corrections avant de remettre la publication en ligne."
+              : "Vos modifications sont enregistrées sans remettre la publication en ligne."}
         </span>
       </div>
     </form>
@@ -247,7 +248,7 @@ export function WithdrawButton({ id, compact = false }: { id: string; compact?: 
   );
 }
 
-/* Republier un contenu retiré : repasse en modération. */
+/* Republier un contenu retiré : en ligne aussitôt, sauf si l'équipe l'avait supprimé. */
 export function RepublishButton({ id, compact = false }: { id: string; compact?: boolean }) {
   const [state, action, pending] = useActionState<PublicationState, FormData>(republishContentAction, {});
   return (

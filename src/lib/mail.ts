@@ -378,6 +378,28 @@ export function sendRegieReport(to: string, mois: string, rows: { advertiser: st
   );
 }
 
+/* Modération : la publication d'un membre a été supprimée du site par l'équipe. */
+export function sendPublicationRemoved(to: string, r: { title: string; reason: string | null; displayName: string }) {
+  const prenom = r.displayName.trim().split(" ")[0] ?? "";
+  return send(
+    to,
+    `Votre publication a été supprimée : ${r.title}`,
+    `Bonjour${prenom ? ` ${prenom}` : ""},\n\nL'équipe a supprimé « ${r.title} » du site, car elle ne respecte pas les règles de publication.${r.reason ? `\n\nMotif : ${r.reason}` : ""}\n\nVous pouvez la corriger depuis Mes publications : ${SITE_URL}/compte/publications\nL'équipe la relira avant de la remettre en ligne.\n\nLes règles : ${SITE_URL}/legal/cgu${SIGN}`,
+    layout({
+      preheader: `« ${r.title} » n'est plus en ligne.`,
+      eyebrow: "Modération",
+      title: "Publication supprimée.",
+      paragraphs: [`L'équipe a supprimé <strong>${esc(r.title)}</strong> du site, car elle ne respecte pas les <a href="${SITE_URL}/legal/cgu" style="color:${GREEN}">règles de publication</a>. Vous pouvez la corriger : l'équipe la relira avant de la remettre en ligne.`],
+      ...(r.reason && {
+        panel: `<p style="margin:0 0 6px;font:600 13px/1.4 Helvetica,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:${INK_2}">Motif</p><p style="margin:0;font:16px/1.6 Helvetica,Arial,sans-serif;color:${INK};white-space:pre-line">${esc(r.reason)}</p>`,
+        panelFirst: true,
+      }),
+      cta: { label: "Corriger ma publication", url: `${SITE_URL}/compte/publications` },
+      footnote: "Vous pensez que c'est une erreur ? Écrivez-nous par le formulaire de contact du site.",
+    }),
+  );
+}
+
 /* Modération : l'auteur est prévenu de la publication ou du refus (avec le motif). */
 export function sendModerationResult(to: string, r: { title: string; published: boolean; href: string; reason: string | null; displayName: string }) {
   const prenom = r.displayName.trim().split(" ")[0] ?? "";

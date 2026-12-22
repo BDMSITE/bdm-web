@@ -12,7 +12,7 @@ export type Espace = { id: string; label: string; desc: string; icon: LucideIcon
 
 export const ESPACES: Espace[] = [
   { id: "accueil", label: "Accueil", desc: "Ce qui vous attend aujourd'hui", icon: Home, pages: [{ label: "Accueil", href: "/admin" }] },
-  { id: "valider", label: "À valider", desc: "Avant mise en ligne", icon: Inbox, pages: [{ label: "À valider", href: "/admin/moderation" }] },
+  { id: "valider", label: "Modération", desc: "Publications, signalements", icon: Inbox, pages: [{ label: "Modération", href: "/admin/moderation" }] },
   {
     id: "publier", label: "Publier", desc: "Articles, emploi, agenda", icon: PenLine, aussi: ["/admin/contenus"],
     pages: [
@@ -77,9 +77,9 @@ export function espacesPour(only?: string[]): Espace[] {
 export type Tache = { label: string; ou: string; href: string; mots: string };
 
 export const TACHES: Tache[] = [
-  { label: "Valider ou refuser un contenu", ou: "À valider", href: "/admin/moderation", mots: "moderation attente relire accepter publier refuser membre" },
-  { label: "Traiter un signalement", ou: "À valider", href: "/admin/moderation?voir=signalements", mots: "plainte abus probleme signaler retirer" },
-  { label: "Relire un avis entre membres", ou: "À valider", href: "/admin/moderation?voir=avis", mots: "recommandation temoignage" },
+  { label: "Supprimer la publication d'un membre", ou: "Modération", href: "/admin/moderation", mots: "moderation retirer enlever effacer contenu annonce non conforme valider refuser" },
+  { label: "Traiter un signalement", ou: "Modération", href: "/admin/moderation?voir=signalements", mots: "plainte abus probleme signaler retirer" },
+  { label: "Relire un avis entre membres", ou: "Modération", href: "/admin/moderation?voir=avis", mots: "recommandation temoignage" },
   { label: "Écrire un article", ou: "Publier", href: "/admin/redaction?nouveau=ARTICLE", mots: "magazine actualite nouveau redaction texte" },
   { label: "Modifier ou retirer un article", ou: "Publier", href: "/admin/redaction", mots: "corriger supprimer archiver magazine" },
   { label: "Publier une offre d'emploi", ou: "Publier", href: "/admin/emploi?nouveau=JOB", mots: "travail recrutement poste job" },

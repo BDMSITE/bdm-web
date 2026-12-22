@@ -7,7 +7,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { normalizeCountry, normalizeCity } from "@/lib/pays";
 import { zonedToUtc } from "@/lib/temps";
-import { sendModerationResult, sendProVerified, sendRecommendationNotice, sendMembershipConfirmed } from "@/lib/mail";
+import { sendModerationResult, sendPublicationRemoved, sendProVerified, sendRecommendationNotice, sendMembershipConfirmed } from "@/lib/mail";
 import { activerAdhesion, fmtEcheance, PLAN_LABEL } from "@/lib/adhesion";
 import { notifyHelpVolunteers } from "@/lib/entraide-alertes";
 import { SITE_URL } from "@/lib/site-url";
@@ -102,6 +102,52 @@ export async function moderateContentAction(_prev: AdminActionState, formData: F
   return { ok: true, message: decision === "publish" ? "Contenu publié." : "Contenu refusé." };
 }
 
+/* ---------- Modération : supprimer la publication d'un membre ---------- */
+
+/* Champs nécessaires à une suppression. L'auteur est un membre si son compte n'a pas de rôle d'équipe. */
+const A_SUPPRIMER = {
+  id: true, type: true, slug: true, status: true, title: true,
+  ownerProfile: { select: { displayName: true, user: { select: { email: true, status: true, role: true } } } },
+} satisfies Prisma.ContentSelect;
+type ASupprimer = Prisma.ContentGetPayload<{ select: typeof A_SUPPRIMER }>;
+
+/* La publication disparaît du site (REJECTED), ses signalements sont clos et l'auteur reçoit le motif.
+   Elle reste en base : l'équipe peut la remettre en ligne, l'auteur ne le peut pas seul. */
+async function supprimerPublication(userId: string, content: ASupprimer, reason: string | null) {
+  await db.$transaction([
+    db.content.update({ where: { id: content.id }, data: { status: "REJECTED", moderationNote: reason, featured: false } }),
+    db.report.updateMany({ where: { contentId: content.id, status: "open" }, data: { status: "closed" } }),
+  ]);
+  await audit(userId, "content.remove", "Content", content.id, { title: content.title, type: content.type, from: content.status, reason });
+  await indexContent(content.id).catch(() => {});
+
+  const auteur = content.ownerProfile?.user;
+  if (auteur?.status === "ACTIVE") {
+    await sendPublicationRemoved(auteur.email, { title: content.title, reason, displayName: content.ownerProfile?.displayName ?? "" })
+      .catch((e) => console.error("[modération] e-mail impossible", e));
+  }
+  revalidateContent(content.type, content.slug);
+}
+
+const removeSchema = z.object({
+  id: z.string().min(1),
+  reason: z.preprocess((s) => (typeof s === "string" && s.trim() ? s.trim() : undefined), z.string().max(600, "Motif limité à 600 caractères").optional()),
+});
+
+export async function removePublicationAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const user = await requireStaff();
+  if (!user) return REFUS;
+
+  const parsed = removeSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const content = await db.content.findUnique({ where: { id: parsed.data.id }, select: A_SUPPRIMER });
+  if (!content) return { error: "Publication introuvable." };
+  if (content.status === "REJECTED") return { error: "Cette publication est déjà supprimée du site." };
+
+  await supprimerPublication(user.id, content, parsed.data.reason ?? null);
+  return { ok: true, message: "Publication supprimée du site." };
+}
+
 /* ---------- Modération : traiter un signalement ---------- */
 
 const reportSchema = z.object({
@@ -123,7 +169,7 @@ export async function resolveReportAction(_prev: AdminActionState, formData: For
       id: true,
       status: true,
       reason: true,
-      content: { select: { id: true, type: true, slug: true, status: true, title: true } },
+      content: { select: A_SUPPRIMER },
     },
   });
   if (!report) return { error: "Signalement introuvable." };
@@ -132,16 +178,9 @@ export async function resolveReportAction(_prev: AdminActionState, formData: For
   if (decision === "remove") {
     const content = report.content;
     if (!content) return { error: "Le contenu signalé n'existe plus : clôturez le signalement sans suite." };
-    // Le retrait du contenu règle aussi les autres signalements ouverts qui le visent.
-    await db.$transaction([
-      db.content.update({ where: { id: content.id }, data: { status: "ARCHIVED" } }),
-      db.report.updateMany({ where: { contentId: content.id, status: "open" }, data: { status: "closed" } }),
-    ]);
+    // La suppression règle aussi les autres signalements ouverts qui visent ce contenu.
+    await supprimerPublication(user.id, content, null);
     await audit(user.id, "report.remove", "Report", id, { contentId: content.id, title: content.title, type: content.type, from: content.status, reason: report.reason });
-    await indexContent(content.id).catch(() => {});
-    revalidatePath(SECTION[content.type]);
-    revalidatePath(contentHref(content.type, content.slug));
-    revalidatePath("/");
   } else {
     await db.report.update({ where: { id }, data: { status: "closed" } });
     await audit(user.id, "report.close", "Report", id, { contentId: report.content?.id ?? null, title: report.content?.title ?? null, reason: report.reason });
@@ -149,7 +188,7 @@ export async function resolveReportAction(_prev: AdminActionState, formData: For
 
   revalidatePath("/admin");
   revalidatePath("/admin/moderation");
-  return { ok: true, message: decision === "remove" ? "Contenu retiré et signalement clôturé." : "Signalement clôturé sans suite." };
+  return { ok: true, message: decision === "remove" ? "Publication supprimée et signalement clôturé." : "Signalement clôturé sans suite." };
 }
 
 /* ---------- Publier / archiver un contenu (emploi, services) ---------- */
@@ -167,13 +206,20 @@ export async function setContentStatusAction(_prev: AdminActionState, formData: 
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   const { id, status } = parsed.data;
 
-  const content = await db.content.findUnique({ where: { id }, select: { id: true, type: true, slug: true, status: true, title: true, publishedAt: true } });
+  const content = await db.content.findUnique({ where: { id }, select: { ...A_SUPPRIMER, publishedAt: true } });
   if (!content) return { error: "Contenu introuvable." };
   if (content.status === status) return { error: "Le contenu est déjà dans cet état." };
 
+  // Retirer la publication d'un membre = la supprimer : il est prévenu et ne peut pas la remettre seul.
+  if (status === "ARCHIVED" && content.ownerProfile?.user.role === "USER") {
+    if (content.status === "REJECTED") return { error: "Cette publication est déjà supprimée du site." };
+    await supprimerPublication(user.id, content, null);
+    return { ok: true, message: "Publication supprimée du site." };
+  }
+
   await db.content.update({
     where: { id },
-    data: status === "PUBLISHED" ? { status, publishedAt: content.publishedAt ?? new Date() } : { status },
+    data: status === "PUBLISHED" ? { status, publishedAt: content.publishedAt ?? new Date(), moderationNote: null } : { status },
   });
   await audit(user.id, status === "PUBLISHED" ? "content.publish" : "content.archive", "Content", id, {
     title: content.title,
@@ -186,6 +232,7 @@ export async function setContentStatusAction(_prev: AdminActionState, formData: 
   revalidatePath("/admin/emploi");
   revalidatePath("/admin/services");
   revalidatePath("/admin/memoire");
+  revalidatePath("/admin/moderation");
   revalidatePath(SECTION[content.type]);
   revalidatePath(contentHref(content.type, content.slug));
   return { ok: true, message: status === "PUBLISHED" ? "Contenu publié." : "Contenu archivé." };

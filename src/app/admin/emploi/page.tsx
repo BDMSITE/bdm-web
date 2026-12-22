@@ -50,7 +50,7 @@ export default async function AdminEmploiPage() {
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatCard label="Offres en ligne" value={fmtNumber(enLigne)} />
-        <StatCard label="À valider" value={fmtNumber(enModeration)} tone={enModeration ? "warn" : "default"} hint={enModeration ? "à traiter dans « À valider »" : undefined} />
+        <StatCard label="À relire" value={fmtNumber(enModeration)} tone={enModeration ? "warn" : "default"} hint={enModeration ? "à traiter dans « Modération »" : undefined} />
         <StatCard label="Se terminent cette semaine" value={fmtNumber(expirant)} />
       </div>
 
@@ -88,7 +88,7 @@ export default async function AdminEmploiPage() {
                       ) : o.status !== "IN_MODERATION" ? (
                         <ActionButton action={setContentStatusAction} fields={{ id: o.id, status: "PUBLISHED" }} label="Publier" tone="primary" />
                       ) : null}
-                      {o.status !== "ARCHIVED" && o.status !== "IN_MODERATION" && (
+                      {o.status !== "ARCHIVED" && o.status !== "REJECTED" && o.status !== "IN_MODERATION" && (
                         <ActionButton action={setContentStatusAction} fields={{ id: o.id, status: "ARCHIVED" }} label="Retirer" confirm={`Retirer « ${o.title} » du site ? Vous pourrez la remettre en ligne.`} />
                       )}
                     </div>

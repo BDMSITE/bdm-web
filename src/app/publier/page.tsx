@@ -6,14 +6,14 @@ import { PublierForm } from "./form";
 
 export const metadata: Metadata = { title: "Publier sur Béninois du Monde" };
 
-/* Guichet « Publier » (CDC §7.1). Connecté : formulaire réel (contenu créé en
-   modération). Non connecté : explication des étapes et bouton de connexion. */
+/* Guichet « Publier » (CDC §7.1). Connecté : formulaire réel (contenu en ligne
+   dès l'envoi). Non connecté : explication des étapes et bouton de connexion. */
 
 const ETAPES = [
   { t: "Je me connecte", d: "Compte gratuit : membre, entreprise, association ou artiste." },
   { t: "Je remplis le formulaire", d: "Type de contenu, titre, texte, lieu et mots-clés." },
-  { t: "La modération relit", d: "Rien n'est mis en ligne sans relecture par l'équipe." },
-  { t: "En ligne", d: "Votre contenu apparaît dans sa rubrique et sur la carte." },
+  { t: "Je publie", d: "Votre contenu est en ligne aussitôt, dans sa rubrique et sur la carte." },
+  { t: "Je garde la main", d: "Modifiez ou retirez votre publication quand vous voulez." },
 ];
 
 export default async function PublierPage({ searchParams }: { searchParams: Promise<{ type?: string | string[] }> }) {
@@ -28,7 +28,7 @@ export default async function PublierPage({ searchParams }: { searchParams: Prom
       <PageBanner
         pre="Publier sur"
         em="Béninois du Monde"
-        desc="Membres, entreprises, associations et artistes publient directement leurs articles, offres, événements, adresses et annonces. Chaque contenu est relu avant mise en ligne."
+        desc="Membres, entreprises, associations et artistes publient directement leurs articles, offres, événements, adresses et annonces. C'est en ligne aussitôt."
       />
 
       <main className="mx-auto max-w-6xl px-4 py-8">
@@ -76,7 +76,7 @@ export default async function PublierPage({ searchParams }: { searchParams: Prom
               <ul className="mt-3 space-y-2 text-sm text-ink-2">
                 <li>Un contenu = un lieu (pays, ville) et des mots-clés.</li>
                 <li>Aucune coordonnée personnelle dans le texte : le contact passe par le formulaire relais du site.</li>
-                <li>Les contenus publicitaires ou hors charte sont refusés par la modération.</li>
+                <li>Les contenus publicitaires ou hors charte sont supprimés par l&apos;équipe.</li>
               </ul>
               <Link href="/legal/cgu" className="mt-3 inline-block text-sm font-bold text-primary hover:underline">
                 Lire la charte de publication

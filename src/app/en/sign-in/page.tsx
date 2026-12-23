@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
+import { simples, type Param } from "@/lib/params";
 import { SiteHeader, SiteFooter } from "@/components/site/chrome";
 import { avecSuite, suiteSure } from "@/lib/suite";
 import { PasswordInput } from "@/components/site/password-input";
@@ -27,8 +28,8 @@ const MESSAGES: Record<string, { tone: "ok" | "err"; text: string }> = {
 
 const INPUT = "w-full rounded border border-line bg-paper px-3 py-2.5 text-sm focus:border-primary focus:outline-none";
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const sp = await searchParams;
+export default async function SignInPage({ searchParams }: { searchParams: Promise<Record<string, Param>> }) {
+  const sp = simples(await searchParams);
   const key = Object.entries(sp).map(([k, v]) => `${k}=${(v ?? "").split("?")[0]}`).find((k) => k in MESSAGES);
   const message = key ? MESSAGES[key] : null;
   const suite = suiteSure(sp.callbackUrl);
@@ -36,7 +37,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   return (
     <div lang="en">
       <SiteHeader />
-      <main className="mx-auto grid max-w-4xl gap-8 px-4 py-12 md:grid-cols-2">
+      <main lang="en" className="mx-auto grid max-w-4xl gap-8 px-4 py-12 md:grid-cols-2">
         <section className="border border-line p-6">
           <div className="flex items-center justify-between gap-3">
             <h1 className="section-title text-2xl">Sign <em>in</em></h1>

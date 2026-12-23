@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import { SectionListPage, type SectionConfig, type SectionSearch } from "@/components/site/section-page";
 
-export const metadata: Metadata = { title: "Offres d'emploi & stages" };
+export const metadata = metaPage("/emploi", "Offres d'emploi & stages", "Offres d'emploi, de stage et de volontariat pour les Béninois du monde : au Bénin, en Afrique et dans la diaspora.");
 
 const CONFIG: SectionConfig = {
   section: "/emploi",
+  carte: "offres",
   pre: "Offres d'",
   em: "emploi & stages",
   desc: "Les offres publiées par les entreprises, associations et institutions pour les Béninois du monde : au Bénin, en Afrique et dans la diaspora.",

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
+import { simples, type Param } from "@/lib/params";
 import { SiteHeader, SiteFooter, AdSlot, PageBanner, SectionTitle } from "@/components/site/chrome";
 import { EmptyState } from "@/components/site/content";
 import { db } from "@/lib/db";
@@ -9,7 +10,7 @@ import { EXPERT_MODE_LABEL, expertModes } from "@/lib/competences";
 import { DemandeExpertForm } from "./demande-form";
 import { Stethoscope, Scale, Cpu, GraduationCap } from "lucide-react";
 
-export const metadata: Metadata = { title: "Compétences de la diaspora" };
+export const metadata = metaPage("/communaute/competences", "Compétences de la diaspora", "Les experts béninois du monde entier, validés par le HCBE, au service des projets du Bénin.");
 
 /* Compétences de la diaspora : initiative du HCBE pour relier les expertises
    de l'extérieur aux projets du Bénin. Les experts affichés ont proposé leurs
@@ -35,8 +36,8 @@ const ERREURS: Record<string, string> = {
   robot: "Vérification anti-robot échouée : rechargez la page et réessayez.",
 };
 
-export default async function CompetencesPage({ searchParams }: { searchParams: Promise<{ erreur?: string; envoye?: string }> }) {
-  const sp = await searchParams;
+export default async function CompetencesPage({ searchParams }: { searchParams: Promise<Partial<Record<"erreur" | "envoye", Param>>> }) {
+  const sp = simples(await searchParams);
   const experts = await db.profile.findMany({
     where: { expertStatus: "APPROVED", user: { status: "ACTIVE" } },
     orderBy: { expertAt: "desc" },
@@ -131,7 +132,7 @@ export default async function CompetencesPage({ searchParams }: { searchParams: 
             <section id="demande">
               <SectionTitle pre="Je cherche" em="un expert" />
               <p className="mb-4 text-sm text-ink-2">Institution, entreprise, association au Bénin : décrivez votre besoin, le HCBE fait le lien avec les experts validés.</p>
-              <DemandeExpertForm erreur={sp.erreur ? ERREURS[sp.erreur] ?? ERREURS.spam : null} envoye={Boolean(sp.envoye)} />
+              <DemandeExpertForm erreur={sp.erreur ? (Object.hasOwn(ERREURS, sp.erreur) ? ERREURS[sp.erreur] : ERREURS.spam) : null} envoye={Boolean(sp.envoye)} />
             </section>
           </div>
 

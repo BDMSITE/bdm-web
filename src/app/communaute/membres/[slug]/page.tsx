@@ -99,7 +99,7 @@ export default async function ProfilPage({ params }: Props) {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader fil={profile.displayName} />
 
       <div className="wax-bg bg-primary-darker py-10 text-white lg:py-14">
         <div className="mx-auto max-w-6xl px-4">

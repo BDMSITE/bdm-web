@@ -1,7 +1,7 @@
 import { pasTermine } from "@/lib/temps";
 import { enLigne } from "@/lib/en-ligne";
 import type { ContentType, Prisma, AccountType, HelpKind } from "@prisma/client";
-import { contentHref } from "@/lib/routes";
+import { contentHref, SECTION } from "@/lib/routes";
 import { flag } from "@/lib/settings";
 import { db } from "./db";
 import { idsContenus, idsProfils } from "@/lib/sans-accent";
@@ -46,7 +46,9 @@ export async function contentWhere(p: ListParams): Promise<Prisma.ContentWhereIn
   const keyword = clean(p.keyword);
   const category = clean(p.category);
   const contractType = clean(p.contractType);
-  const ligne = enLigne();
+  const base = enLigne();
+  /* Dans une liste mélangée, un événement passé n'a plus sa place. */
+  const ligne = p.types.length > 1 && p.types.includes("EVENT") ? { ...base, AND: [...base.AND, { OR: [{ type: { not: "EVENT" as const } }, { event: pasTermine() }] }] } : base;
   return {
     type: { in: p.types },
     ...ligne,
@@ -182,9 +184,15 @@ export async function siteCounts() {
   };
 }
 
-/* Carte : pastilles par ville (membres, afrodescendants, associations) et épingles (adresses, événements). */
-export type MapPoint = { name: string; n: number; lat: number; lng: number; href?: string };
-export type MapData = { membres: MapPoint[]; afrodescendants: MapPoint[]; associations: MapPoint[]; adresses: MapPoint[]; evenements: MapPoint[] };
+/* Carte : pastilles par ville pour les membres ; pour les contenus, une épingle par lieu, ou une
+   pastille chiffrée quand plusieurs contenus partagent le même point (elle ouvre la liste de la ville). */
+export type MapPoint = { name: string; n: number; lat: number; lng: number; href: string; pin?: boolean };
+export type ThemeCarte = "membres" | "afrodescendants" | "associations" | "adresses" | "evenements" | "offres" | "annonces" | "entraide" | "bonsplans" | "memoire";
+export type MapData = Record<ThemeCarte, MapPoint[]>;
+
+const THEME_CONTENU: Partial<Record<ContentType, ThemeCarte>> = {
+  PLACE: "adresses", EVENT: "evenements", JOB: "offres", INTERNSHIP: "offres", CLASSIFIED: "annonces", HELP_REQUEST: "entraide", DEAL: "bonsplans", MEMORY_PLACE: "memoire",
+};
 
 async function cityBalls(where: Prisma.ProfileWhereInput, href: (city: string, country: string | null) => string): Promise<MapPoint[]> {
   const rows = await db.profile.groupBy({
@@ -197,13 +205,31 @@ async function cityBalls(where: Prisma.ProfileWhereInput, href: (city: string, c
 
 export async function mapData(): Promise<MapData> {
   const now = new Date();
-  const [membres, afrodescendants, associations, adresses, evenements] = await Promise.all([
+  const [membres, afrodescendants, associations, contenus] = await Promise.all([
     cityBalls({}, (city) => `/communaute/membres?q=${encodeURIComponent(city)}`),
     cityBalls({ keywords: { some: { keyword: { slug: "afrodescendants" } } } }, (city) => `/communaute/membres?q=${encodeURIComponent(city)}`),
     cityBalls({ user: { status: "ACTIVE", accountType: "ASSOCIATION" } }, (city) => `/communaute/associations?q=${encodeURIComponent(city)}`),
-    db.content.findMany({ where: { ...enLigne(now), type: { in: ["PLACE", "MEMORY_PLACE"] }, lat: { not: null }, lng: { not: null } }, select: { title: true, slug: true, type: true, lat: true, lng: true }, take: 500 }),
-    db.content.findMany({ where: { ...enLigne(now), type: "EVENT", lat: { not: null }, lng: { not: null }, event: pasTermine(now) }, select: { title: true, slug: true, type: true, lat: true, lng: true }, take: 300 }),
+    db.content.findMany({
+      where: { ...enLigne(now), type: { in: Object.keys(THEME_CONTENU) as ContentType[] }, lat: { not: null }, lng: { not: null }, OR: [{ type: { not: "EVENT" } }, { event: pasTermine(now) }] },
+      select: { title: true, slug: true, type: true, city: true, country: true, lat: true, lng: true },
+      orderBy: { publishedAt: "desc" },
+      take: 1500,
+    }),
   ]);
-  const pin = (c: { title: string; slug: string; type: ContentType; lat: number | null; lng: number | null }): MapPoint => ({ name: c.title, n: 1, lat: c.lat!, lng: c.lng!, href: contentHref(c.type, c.slug) });
-  return { membres, afrodescendants, associations, adresses: adresses.map(pin), evenements: evenements.map(pin) };
+  const data: MapData = { membres, afrodescendants, associations, adresses: [], evenements: [], offres: [], annonces: [], entraide: [], bonsplans: [], memoire: [] };
+  const points = new Map<string, MapPoint>();
+  for (const c of contenus) {
+    const theme = THEME_CONTENU[c.type]!;
+    const cle = `${theme}|${c.lat!.toFixed(3)}|${c.lng!.toFixed(3)}`;
+    const deja = points.get(cle);
+    if (deja) {
+      const ville = c.city ?? c.country ?? "";
+      Object.assign(deja, { n: deja.n + 1, name: ville, pin: false, href: `${SECTION[c.type]}${ville ? `?q=${encodeURIComponent(ville)}` : ""}` });
+      continue;
+    }
+    const point: MapPoint = { name: c.title, n: 1, lat: c.lat!, lng: c.lng!, href: contentHref(c.type, c.slug), pin: true };
+    points.set(cle, point);
+    data[theme].push(point);
+  }
+  return data;
 }

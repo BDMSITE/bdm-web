@@ -7,6 +7,7 @@ import { InscriptionForm } from "@/app/inscription/form";
 import { turnstileSiteKey } from "@/lib/turnstile";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/en/join", languages: { fr: "/inscription", en: "/en/join" } },
   title: "Join Béninois du Monde",
   description: "Free account for the Beninese diaspora and people of African descent: directory, jobs, events, good addresses, alerts.",
 };
@@ -26,7 +27,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
       >
         <LangSwitch fr={avecSuite("/inscription", suite)} en={avecSuite("/en/join", suite)} current="en" />
       </PageBanner>
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main lang="en" className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
           <InscriptionForm suite={suite} turnstileSiteKey={turnstileSiteKey} lang="en" />
           <aside className="space-y-6">

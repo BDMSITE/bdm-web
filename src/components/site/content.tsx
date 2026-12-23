@@ -251,8 +251,10 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
       </div>
 
       {item.cover && (
-        <figure className="relative mt-8 aspect-video overflow-hidden bg-paper-2">
-          <Image src={item.cover} alt="" fill unoptimized sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
+        /* Image entière : une affiche en hauteur perdrait son titre et sa date si on la recadrait. */
+        <figure className="mt-8 flex min-h-48 items-center justify-center bg-paper-2">
+          {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues, fichier déjà réduit au dépôt */}
+          <img src={item.cover} alt="" className="max-h-[42rem] w-auto max-w-full" />
         </figure>
       )}
 

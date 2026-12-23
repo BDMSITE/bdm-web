@@ -1,10 +1,12 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import { SiteHeader, SiteFooter, SectionTitle, AdSlot, PageBanner, LangSwitch } from "@/components/site/chrome";
 import { ContentList } from "@/components/site/content";
-import { listContents } from "@/lib/content";
+import { listContents, listCountries } from "@/lib/content";
+import { Pagination, pageHref, pageParam, versDernierePage } from "@/components/site/pagination";
+import { simples, type Param } from "@/lib/params";
 
-export const metadata: Metadata = { title: "Mémoire & racines" };
+export const metadata = metaPage("/memoire", "Mémoire & racines", "Lieux de mémoire, histoire et nationalité : repères pour les afrodescendants et tous les Béninois.", { fr: "/memoire", en: "/en/roots" });
 
 /* Mémoire & racines (CDC §7.11) : lieux de mémoire en base, guide factuel sur
    la nationalité des afrodescendants (démarches sur le portail officiel). */
@@ -16,8 +18,19 @@ const ETAPES = [
   { t: "Obtenir la reconnaissance", d: "Attestation de nationalité puis pièces d'identité, selon la procédure officielle." },
 ];
 
-export default async function MemoirePage() {
-  const { items, total } = await listContents({ types: ["MEMORY_PLACE"], take: 60 });
+const PAR_PAGE = 30;
+const CHAMP = "h-12 rounded border border-line bg-paper px-3.5 text-base focus:border-primary focus:outline-none";
+
+export default async function MemoirePage({ searchParams }: { searchParams: Promise<Partial<Record<"q" | "pays" | "page", Param>>> }) {
+  const sp = simples(await searchParams);
+  const page = pageParam(sp.page);
+  const filtre = Boolean(sp.q || sp.pays);
+  const [{ items, total }, pays] = await Promise.all([
+    listContents({ types: ["MEMORY_PLACE"], q: sp.q, country: sp.pays, take: PAR_PAGE, skip: (page - 1) * PAR_PAGE }),
+    listCountries(["MEMORY_PLACE"]),
+  ]);
+  const lienPage = pageHref("/memoire", { q: sp.q, pays: sp.pays });
+  versDernierePage(page, total, PAR_PAGE, lienPage);
 
   return (
     <>
@@ -36,12 +49,26 @@ export default async function MemoirePage() {
           <div className="space-y-10">
             <section>
               <SectionTitle pre="Les lieux de" em="mémoire" />
+              {(total > 0 || filtre) && (
+                <form action="/memoire" className="mb-5 flex flex-wrap items-center gap-3">
+                  <input type="search" name="q" defaultValue={sp.q ?? ""} aria-label="Rechercher un lieu de mémoire" placeholder="Lieu, ville…" className={`${CHAMP} w-full sm:w-64`} />
+                  {pays.length > 1 && (
+                    <select name="pays" defaultValue={sp.pays ?? ""} aria-label="Pays" className={CHAMP}>
+                      <option value="">Tous les pays</option>
+                      {pays.map((p) => <option key={p} value={p}>{p}</option>)}
+                    </select>
+                  )}
+                  <button className="h-12 rounded bg-primary px-6 font-bold text-white hover:bg-primary-dark">Rechercher</button>
+                  <Link href="/?carte=memoire#carte" className="inline-flex min-h-11 items-center font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark sm:ml-auto">Voir sur la carte</Link>
+                  <p className="w-full text-ink-2"><strong className="text-ink">{total}</strong> lieu{total > 1 ? "x" : ""}{filtre && <>, <Link href="/memoire" className="font-bold text-primary underline underline-offset-4">tout afficher</Link></>}</p>
+                </form>
+              )}
               <ContentList
                 items={items}
                 cols={2}
-                empty={{ title: "Les lieux de mémoire sont en cours de documentation", text: "Chaque lieu sera publié avec ses sources, après relecture par la rédaction." }}
+                empty={filtre ? { title: "Aucun lieu ne correspond à ces critères", text: "Essayez un autre mot ou retirez un filtre.", href: "/memoire", cta: "Tout afficher" } : { title: "Les lieux de mémoire sont en cours de documentation", text: "Chaque lieu sera publié avec ses sources, après relecture par la rédaction." }}
               />
-              {total > items.length && <p className="mt-3 text-sm text-muted">{items.length} affichés sur {total}.</p>}
+              <Pagination page={page} total={total} perPage={PAR_PAGE} href={lienPage} />
             </section>
 
             <section>
@@ -49,7 +76,7 @@ export default async function MemoirePage() {
               <p className="leading-relaxed text-ink-2">
                 Le Bénin a adopté en 2024 une loi reconnaissant la nationalité béninoise aux personnes
                 afrodescendantes dont un ancêtre a été déporté par la traite. La demande se fait en ligne,
-                sur le portail officiel de l&apos;État béninois. Les informations ci-dessous sont un repère ;
+                sur le <a href="https://myafroorigins.bj" target="_blank" rel="noopener noreferrer" className="font-bold text-primary underline underline-offset-4 hover:text-primary-dark">portail officiel My Afro Origins</a>. Les informations ci-dessous sont un repère ;
                 seules les démarches officielles font foi.
               </p>
               <ol className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

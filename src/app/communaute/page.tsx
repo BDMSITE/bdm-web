@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import type { AccountType } from "@prisma/client";
 import { SiteHeader, SiteFooter, SectionTitle, AdSlot, PageBanner, LangSwitch } from "@/components/site/chrome";
 import { ContentList } from "@/components/site/content";
@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { listContents, publicProfileWhere } from "@/lib/content";
 import { profileHref } from "@/lib/routes";
 
-export const metadata: Metadata = { title: "Communauté" };
+export const metadata = metaPage("/communaute", "Communauté", "L'annuaire de la diaspora béninoise : membres, entreprises, associations et artistes. Inscription gratuite.", { fr: "/communaute", en: "/en/community" });
 
 /* Accueil communauté (CDC §7.5) : quatre annuaires, compteurs réels et
    derniers inscrits en base. Jamais de nom ni de chiffre inventé. */
@@ -23,7 +23,7 @@ export default async function CommunautePage() {
   const [tuiles, publies] = await Promise.all([
     Promise.all(
       TYPES.map(async (t) => {
-        const where = await publicProfileWhere({ user: { status: "ACTIVE", accountType: t.type } });
+        const where = await publicProfileWhere(t.type === "MEMBER" ? {} : { user: { status: "ACTIVE", accountType: t.type } });
         const [n, derniers] = await Promise.all([
           db.profile.count({ where }),
           db.profile.findMany({ where, orderBy: { createdAt: "desc" }, take: 3, select: { id: true, slug: true, displayName: true, city: true, country: true } }),

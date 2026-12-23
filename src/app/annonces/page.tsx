@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import { SectionListPage, type SectionConfig, type SectionSearch } from "@/components/site/section-page";
 
-export const metadata: Metadata = { title: "Petites annonces" };
+export const metadata = metaPage("/annonces", "Petites annonces", "Petites annonces entre Béninois du monde : logement, covoiturage, services, bonnes affaires. Dépôt gratuit.");
 
 const CONFIG: SectionConfig = {
   section: "/annonces",
+  carte: "annonces",
   pre: "Petites",
   em: "annonces",
   desc: "Entre membres : bonnes affaires, logement, covoiturage, services. Dépôt gratuit, réponse réservée aux inscrits.",

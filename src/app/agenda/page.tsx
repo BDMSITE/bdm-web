@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import { SectionListPage, type SectionConfig, type SectionSearch } from "@/components/site/section-page";
 
-export const metadata: Metadata = { title: "Les événements à venir" };
+export const metadata = metaPage("/agenda", "Les événements à venir", "Concerts, conférences, fêtes et rencontres de la diaspora béninoise, au Bénin et dans le monde.");
 
 const CONFIG: SectionConfig = {
   section: "/agenda",
+  carte: "evenements",
   pre: "Les événements",
   em: "à venir",
   desc: "Soirées, concerts, conférences, pique-niques de la diaspora béninoise, publiés par les associations, les artistes et les membres.",

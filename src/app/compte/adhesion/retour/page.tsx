@@ -1,3 +1,4 @@
+import { simples, type Param } from "@/lib/params";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -11,8 +12,8 @@ import { confirmerStripe } from "@/lib/adhesion-paiement";
 
 export const dynamic = "force-dynamic";
 
-export default async function RetourPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
-  const [session, sp] = await Promise.all([auth(), searchParams]);
+export default async function RetourPage({ searchParams }: { searchParams: Promise<{ m?: Param }> }) {
+  const [session, sp] = await Promise.all([auth(), searchParams.then(simples)]);
   if (!sp.m) notFound();
   const m = await db.membership.findFirst({ where: { id: sp.m, userId: session!.user.id }, select: { status: true, provider: true } });
   if (!m) notFound();

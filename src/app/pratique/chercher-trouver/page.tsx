@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SectionListPage, type SectionConfig, type SectionSearch } from "@/components/site/section-page";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pratique/chercher-trouver" },
   title: "Entraide : chercher / trouver",
   description: "J'ai besoin d'aide, je peux aider : hébergement d'urgence, traduction, accompagnement administratif, santé, juridique, mises en relation entre Béninois du monde.",
 };
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 
 const CONFIG: SectionConfig = {
   section: "/pratique/chercher-trouver",
+  carte: "entraide",
   pre: "Entraide :",
   em: "chercher / trouver",
   desc: "« J'ai besoin d'aide » ou « je peux aider » : hébergement d'urgence, traduction, accompagnement administratif, santé, juridique, mise en relation. Entre membres, par le formulaire relais du site.",

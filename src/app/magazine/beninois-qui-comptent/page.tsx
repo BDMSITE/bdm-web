@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
+import { simples, type Param } from "@/lib/params";
 import { SiteHeader, SiteFooter, AdSlot, PageBanner } from "@/components/site/chrome";
 import { EmptyState } from "@/components/site/content";
 import { db } from "@/lib/db";
@@ -8,17 +9,17 @@ import { idsPersonnalites } from "@/lib/sans-accent";
 import { liensPersonnalite } from "@/lib/personnalites";
 import { typo } from "@/lib/typo";
 
-export const metadata: Metadata = { title: "Béninois qui comptent" };
+export const metadata = metaPage("/magazine/beninois-qui-comptent", "Béninois qui comptent", "Musique, sport, sciences, affaires, politique : les personnalités béninoises qui font rayonner le pays.");
 
 /* Béninois qui comptent (CDC §7.4) : personnalités de la table Celebrity,
    rédigées et validées par la rédaction. État vide tant que la liste se constitue. */
 
-type Props = { searchParams: Promise<{ q?: string; domaine?: string }> };
+type Props = { searchParams: Promise<Partial<Record<"q" | "domaine", Param>>> };
 
 export default async function CelebritesPage({ searchParams }: Props) {
-  const sp = await searchParams;
-  const q = sp.q?.trim() ?? "";
-  const domaine = sp.domaine?.trim() ?? "";
+  const sp = simples(await searchParams);
+  const q = (sp.q ?? "").slice(0, 100);
+  const domaine = sp.domaine ?? "";
   const filtre = Boolean(q || domaine);
 
   const where = {
@@ -26,7 +27,7 @@ export default async function CelebritesPage({ searchParams }: Props) {
     ...(domaine && { domain: domaine }),
   };
   const [items, total, domaines] = await Promise.all([
-    db.celebrity.findMany({ where, orderBy: { name: "asc" }, take: 60 }),
+    db.celebrity.findMany({ where, orderBy: { name: "asc" }, take: 300 }),
     db.celebrity.count({ where }),
     db.celebrity.findMany({ where: { domain: { not: null } }, distinct: ["domain"], select: { domain: true }, orderBy: { domain: "asc" } }),
   ]);
@@ -42,7 +43,7 @@ export default async function CelebritesPage({ searchParams }: Props) {
 
       <form action="/magazine/beninois-qui-comptent" className="border-b border-line bg-paper-2">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
-          <input type="search" name="q" defaultValue={q} placeholder="Nom…" className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none sm:w-64" />
+          <input type="search" name="q" aria-label="Rechercher une personnalité" defaultValue={q} placeholder="Nom…" className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none sm:w-64" />
           {domaines.length > 0 && (
             <select name="domaine" defaultValue={domaine} aria-label="Domaine" className="rounded border border-line bg-paper px-3.5 py-2.5 text-base">
               <option value="">Tous les domaines</option>

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Pagination, pageHref, pageParam } from "@/components/site/pagination";
-import type { Metadata } from "next";
+import { Pagination, pageHref, pageParam, versDernierePage } from "@/components/site/pagination";
+import { metaPage } from "@/lib/seo";
+import { simples, type Param } from "@/lib/params";
 import type { Prisma } from "@prisma/client";
 import { SiteHeader, SiteFooter, AdSlot, AlertsBox, PageBanner } from "@/components/site/chrome";
 import { Avatar } from "@/components/site/avatar";
@@ -10,7 +11,7 @@ import { adhesionProposee, adherentsParmi } from "@/lib/adhesion";
 import { publicProfileWhere } from "@/lib/content";
 import { idsProfils } from "@/lib/sans-accent";
 
-export const metadata: Metadata = { title: "Annuaire des membres" };
+export const metadata = metaPage("/communaute/membres", "Annuaire des membres", "L'annuaire des Béninois du monde : trouvez un membre par nom, métier, pays ou ville.");
 
 /* Annuaire des membres (CDC §7.5) — profils actifs en base, filtres
    nom / pays / secteur, index A–Z. */
@@ -18,13 +19,13 @@ export const metadata: Metadata = { title: "Annuaire des membres" };
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const PAGE = 24;
 
-type Props = { searchParams: Promise<{ q?: string; pays?: string; secteur?: string; lettre?: string; page?: string }> };
+type Props = { searchParams: Promise<Partial<Record<"q" | "pays" | "secteur" | "lettre" | "page", Param>>> };
 
 export default async function MembresPage({ searchParams }: Props) {
-  const sp = await searchParams;
-  const q = sp.q?.trim() ?? "";
-  const pays = sp.pays?.trim() ?? "";
-  const secteur = sp.secteur?.trim() ?? "";
+  const sp = simples(await searchParams);
+  const q = sp.q ?? "";
+  const pays = sp.pays ?? "";
+  const secteur = sp.secteur ?? "";
   const lettre = sp.lettre?.toUpperCase().slice(0, 1) ?? "";
 
   const visibles = await publicProfileWhere();
@@ -50,6 +51,7 @@ export default async function MembresPage({ searchParams }: Props) {
     db.keyword.findMany({ where: { family: "SECTOR" }, orderBy: { name: "asc" } }),
   ]);
 
+  versDernierePage(page, total, PAGE, pageHref("/communaute/membres", { q, pays, secteur, lettre }));
   const adherents = (await adhesionProposee()) ? await adherentsParmi(membres.map((m) => m.userId)) : new Set<string>();
 
   const qs = (patch: Record<string, string>) => {

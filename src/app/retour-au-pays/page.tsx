@@ -1,10 +1,10 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import { SiteHeader, SiteFooter, SectionTitle, AdSlot, AlertsBox, PageBanner } from "@/components/site/chrome";
 import { ContentList } from "@/components/site/content";
 import { listContents } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Retour au pays" };
+export const metadata = metaPage("/retour-au-pays", "Retour au pays", "Témoignages, informations pratiques et offres pour préparer un retour au Bénin.");
 
 /* Dossier permanent « Retour au pays » (CDC §7.4) : page thématique alimentée
    par les contenus réels portant le mot-clé « retour-au-pays ». */

@@ -52,31 +52,38 @@ const PROFILE_INCLUDE = { user: true, keywords: { include: { keyword: true } } }
 type ContentWithKeywords = Prisma.ContentGetPayload<{ include: typeof CONTENT_INCLUDE }>;
 type ProfileWithKeywords = Prisma.ProfileGetPayload<{ include: typeof PROFILE_INCLUDE }>;
 
-export async function search(query: string, type?: ContentType | "PROFILE"): Promise<SearchResult> {
+export const PAR_PAGE = 30;
+/** Fiches montrées en tête de « Tout » ; le filtre « Membres » les donne toutes. */
+export const FICHES_EN_TETE = 12;
+
+export async function search(query: string, type?: ContentType | "PROFILE", page = 1): Promise<SearchResult> {
+  const skip = (page - 1) * PAR_PAGE;
+  /* Les totaux sont toujours complets : les pastilles ne changent pas d'un filtre à l'autre. */
+  const fiches = type === "PROFILE" ? { take: PAR_PAGE, skip } : { take: !type && page === 1 ? FICHES_EN_TETE : 0, skip: 0 };
   const typeFilter = type && type !== "PROFILE" ? type : undefined;
   const wantContents = type !== "PROFILE";
-  const wantProfiles = !typeFilter;
 
   if (contentIndex && profileIndex) {
     const [c, all, p] = await Promise.all([
       contentIndex.search(query, {
-        limit: wantContents ? 30 : 0,
+        limit: wantContents ? PAR_PAGE : 0,
+        offset: wantContents ? skip : 0,
         filter: typeFilter ? `type = ${typeFilter}` : undefined,
         sort: ["publishedAt:desc"],
       }),
       // facettes toujours calculées sans filtre, pour garder toutes les pastilles
       contentIndex.search(query, { limit: 0, facets: ["type"] }),
-      wantProfiles ? profileIndex.search(query, { limit: 12 }) : null,
+      profileIndex.search(query, { limit: fiches.take, offset: fiches.skip }),
     ]);
     const facets = (all.facetDistribution?.type ?? {}) as Record<string, number>;
     return {
       engine: "meilisearch",
       contents: { hits: c.hits, facets, total: typeFilter ? (facets[typeFilter] ?? 0) : Object.values(facets).reduce((a, b) => a + b, 0) },
-      profiles: { hits: p?.hits ?? [], total: p?.estimatedTotalHits ?? 0 },
+      profiles: { hits: p.hits, total: p.estimatedTotalHits ?? 0 },
     };
   }
 
-  const [contenus, profils] = await Promise.all([idsContenus(query, { texte: true }), wantProfiles ? idsProfils(query) : []]);
+  const [contenus, profils] = await Promise.all([idsContenus(query, { texte: true }), idsProfils(query)]);
   const contentMatch: Prisma.ContentWhereInput = {
     ...enLigne(),
     id: { in: contenus },
@@ -88,11 +95,11 @@ export async function search(query: string, type?: ContentType | "PROFILE"): Pro
 
   const [hits, groups, profiles, profileTotal] = await Promise.all([
     wantContents
-      ? db.content.findMany({ where: { ...contentMatch, ...(typeFilter && { type: typeFilter }) }, orderBy: { publishedAt: "desc" }, take: 30, include: CONTENT_INCLUDE })
+      ? db.content.findMany({ where: { ...contentMatch, ...(typeFilter && { type: typeFilter }) }, orderBy: { publishedAt: "desc" }, take: PAR_PAGE, skip, include: CONTENT_INCLUDE })
       : [],
     db.content.groupBy({ by: ["type"], where: contentMatch, _count: { _all: true } }),
-    wantProfiles ? db.profile.findMany({ where: profileMatch, take: 12, include: PROFILE_INCLUDE }) : [],
-    wantProfiles ? db.profile.count({ where: profileMatch }) : 0,
+    fiches.take ? db.profile.findMany({ where: profileMatch, orderBy: { displayName: "asc" }, ...fiches, include: PROFILE_INCLUDE }) : [],
+    db.profile.count({ where: profileMatch }),
   ]);
   const facets = Object.fromEntries(groups.map((g) => [g.type, g._count._all]));
   return {

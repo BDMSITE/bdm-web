@@ -7,6 +7,7 @@ import { publicProfileWhere } from "@/lib/content";
 import { slugify } from "@/lib/slug";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pays" },
   title: "La diaspora par pays",
   description: "Les Béninois pays par pays : membres, événements, bonnes adresses, offres et contacts utiles, de la France au Canada, du Togo aux États-Unis.",
 };
@@ -32,12 +33,12 @@ export default async function PaysIndexPage() {
       <PageBanner
         pre="La diaspora"
         em="par pays"
-        desc={`${liste.length} pays où vivent des Béninois inscrits sur le site. Chaque page pays rassemble les membres, les événements, les bonnes adresses, les offres et les contacts utiles.`}
+        desc={`${liste.length} pays où la communauté est présente ou publie. Chaque page pays rassemble les membres, les événements, les bonnes adresses, les offres et les contacts utiles.`}
       />
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <section>
-            <SectionTitle pre={`${totalMembres} membres dans`} em={`${liste.length} pays`} />
+            <SectionTitle pre={`${totalMembres} membre${totalMembres > 1 ? "s" : ""} dans`} em={`${liste.filter((p) => p.membres > 0).length} pays`} />
             {liste.length === 0 ? (
               <p className="bg-paper-2 p-6 text-center text-sm text-ink-2">Aucun pays renseigné pour l&apos;instant.</p>
             ) : (

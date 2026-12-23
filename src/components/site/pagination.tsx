@@ -1,9 +1,14 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 /* Pagination des listes publiques : « Précédents / Suivants » + position, filtres conservés. */
 
-export function pageParam(v: string | undefined) {
-  return Math.max(1, Number(v ?? 1) || 1);
+export { pageParam } from "@/lib/params";
+
+/** Page demandée au-delà de la dernière (vieux lien, contenus retirés depuis) : on va à la dernière. */
+export function versDernierePage(page: number, total: number, perPage: number, href: (p: number) => string) {
+  const derniere = Math.max(1, Math.ceil(total / perPage));
+  if (page > derniere) redirect(href(derniere));
 }
 
 export function Pagination({ page, total, perPage, href }: { page: number; total: number; perPage: number; href: (p: number) => string }) {

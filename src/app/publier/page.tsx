@@ -1,10 +1,10 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import { SiteHeader, SiteFooter, AdSlot, PageBanner } from "@/components/site/chrome";
 import { auth } from "@/lib/auth";
 import { PublierForm } from "./form";
 
-export const metadata: Metadata = { title: "Publier sur Béninois du Monde" };
+export const metadata = metaPage("/publier", "Publier sur Béninois du Monde", "Publiez gratuitement un article, une offre, un événement, une adresse ou une annonce sur Béninois du Monde.");
 
 /* Guichet « Publier » (CDC §7.1). Connecté : formulaire réel (contenu en ligne
    dès l'envoi). Non connecté : explication des étapes et bouton de connexion. */

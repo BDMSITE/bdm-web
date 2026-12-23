@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter, SectionTitle, PageBanner } from "@/components/site/chrome";
 import { ConsulateList } from "@/components/site/consulate-list";
@@ -6,7 +6,7 @@ import { allConsulates } from "@/lib/consulats";
 import { SectionList } from "@/components/site/section-list";
 import { db } from "@/lib/db";
 
-export const metadata: Metadata = { title: "Le HCBE" };
+export const metadata = metaPage("/hcbe", "Le HCBE", "Le Haut Conseil des Béninois de l'Extérieur : ses missions, ses sections dans le monde et comment y adhérer.");
 
 /* Page institutionnelle HCBE (CDC §7.12). Présentation factuelle et prudente :
    aucune date, chiffre ou nom non fourni par le HCBE. Le texte officiel

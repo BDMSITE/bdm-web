@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { simples, type Param } from "@/lib/params";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { SiteHeader, SiteFooter, PageBanner } from "@/components/site/chrome";
@@ -11,6 +12,7 @@ import { turnstileSiteKey, verifyTurnstile } from "@/lib/turnstile";
 import { Turnstile } from "@/components/site/turnstile";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/newsletter" },
   title: "La lettre de Béninois du Monde",
   description: "Chaque mois, l'essentiel de la diaspora béninoise : emploi, événements, bonnes adresses, bons plans. Gratuit, désinscription en un clic.",
 };
@@ -56,9 +58,9 @@ async function subscribeAction(formData: FormData) {
 
 const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
-export default async function NewsletterPage({ searchParams }: { searchParams: Promise<{ envoye?: string; erreur?: string; confirme?: string; desinscrit?: string }> }) {
-  const sp = await searchParams;
-  const erreur = sp.erreur ? ERREURS[sp.erreur] ?? ERREURS.spam : null;
+export default async function NewsletterPage({ searchParams }: { searchParams: Promise<Partial<Record<"envoye" | "erreur" | "confirme" | "desinscrit", Param>>> }) {
+  const sp = simples(await searchParams);
+  const erreur = sp.erreur ? (Object.hasOwn(ERREURS, sp.erreur) ? ERREURS[sp.erreur] : ERREURS.spam) : null;
   const message = sp.confirme
     ? { t: "Adresse confirmée.", d: "Vous recevrez la prochaine lettre. Chaque numéro contient un lien de désinscription." }
     : sp.desinscrit

@@ -5,10 +5,13 @@ import { after } from "next/server";
 import type { ContentType } from "@prisma/client";
 import { SiteHeader, SiteFooter, AdSlot, AlertsBox, PageBanner } from "@/components/site/chrome";
 import { ContentList, ContentDetail } from "@/components/site/content";
-import { getContent, listCategories, listContents, listContractTypes, listCountries, relatedContents } from "@/lib/content";
-import { CONTENT_LABEL, SECTION } from "@/lib/routes";
+import { type ThemeCarte, getContent, listCategories, listContents, listContractTypes, listCountries, relatedContents } from "@/lib/content";
+import { CONTENT_LABEL, contentHref, SECTION } from "@/lib/routes";
 import { ogImageUrl } from "@/lib/og";
-import { Pagination, pageHref, pageParam } from "@/components/site/pagination";
+import { Pagination, pageHref, pageParam, versDernierePage } from "@/components/site/pagination";
+import { simples, type Param } from "@/lib/params";
+import { ficheStructuree } from "@/lib/seo";
+import { DonneesStructurees } from "@/components/site/donnees-structurees";
 import { auth } from "@/lib/auth";
 import { adhesionProposee, isAdherent } from "@/lib/adhesion";
 import { db } from "@/lib/db";
@@ -32,19 +35,23 @@ export type SectionConfig = {
   /** Rubrique Entraide : onglets Besoins / Offres d'aide. */
   helpKinds?: boolean;
   publishLabel: string;
+  /** Adresse du bouton, quand ce type ne se publie pas depuis le formulaire des membres. */
+  publishHref?: string;
+  /** Thème de la carte qui montre cette rubrique ; sans thème, pas de lien « Voir sur la carte ». */
+  carte?: ThemeCarte;
   empty: { title: string; text: string };
   cols?: 1 | 2;
   ton?: "vert" | "jaune";
 };
 
-export type SectionSearch = Promise<{ q?: string; pays?: string; cat?: string; contrat?: string; mot?: string; aide?: string; page?: string }>;
+export type SectionSearch = Promise<Partial<Record<"q" | "pays" | "cat" | "contrat" | "mot" | "aide" | "page", Param>>>;
 const PAR_PAGE = 30;
 
 const CHAMP = "h-12 rounded border border-line bg-paper px-3.5 text-base focus:border-primary focus:outline-none";
 const SELECT = `${CHAMP} min-w-[40%] flex-1 sm:min-w-0 sm:flex-none`;
 
 export async function SectionListPage({ config, searchParams }: { config: SectionConfig; searchParams: SectionSearch }) {
-  const sp = await searchParams;
+  const sp = simples(await searchParams);
   const page = pageParam(sp.page);
   const aide = config.helpKinds && isHelpKind(sp.aide) ? sp.aide : undefined;
   const [{ items, total }, countries, categories, contrats] = await Promise.all([
@@ -53,7 +60,10 @@ export async function SectionListPage({ config, searchParams }: { config: Sectio
     config.categoriesFrom ? listCategories(config.categoriesFrom) : Promise.resolve([] as string[]),
     config.contractTypes ? listContractTypes() : Promise.resolve([] as string[]),
   ]);
+  const lienPage = pageHref(config.section, { q: sp.q, pays: sp.pays, cat: sp.cat, contrat: sp.contrat, mot: sp.mot, aide });
+  versDernierePage(page, total, PAR_PAGE, lienPage);
   const typePublie = config.types.includes("JOB") ? "JOB" : config.types.at(-1);
+  const lienPublier = config.publishHref ?? `/publier?type=${typePublie}`;
   const filtre = Boolean(sp.q || sp.pays || sp.cat || sp.contrat || sp.mot || aide);
   const lienAide = (kind?: string) => {
     const u = new URLSearchParams();
@@ -66,7 +76,7 @@ export async function SectionListPage({ config, searchParams }: { config: Sectio
     <>
       <SiteHeader />
       <PageBanner pre={config.pre} em={config.em} desc={config.desc} ton={config.ton}>
-        <Link href={`/publier?type=${typePublie}`} className="inline-flex min-h-12 items-center rounded bg-accent px-6 font-bold text-ink hover:bg-accent-dark">
+        <Link href={lienPublier} className="inline-flex min-h-12 items-center rounded bg-accent px-6 font-bold text-ink hover:bg-accent-dark">
           {config.publishLabel}
         </Link>
       </PageBanner>
@@ -110,7 +120,7 @@ export async function SectionListPage({ config, searchParams }: { config: Sectio
             </select>
           )}
           <button className="h-12 w-full rounded sm:w-auto bg-primary px-6 font-bold text-white hover:bg-primary-dark">Rechercher</button>
-          <Link href="/#carte" className="ml-auto whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Voir sur la carte</Link>
+          {config.carte && <Link href={`/?carte=${config.carte}#carte`} className="ml-auto whitespace-nowrap text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Voir sur la carte</Link>}
         </div>
       </form>
 
@@ -125,9 +135,9 @@ export async function SectionListPage({ config, searchParams }: { config: Sectio
             <ContentList
               items={items}
               cols={config.cols}
-              empty={filtre ? { title: "Rien ne correspond à ces critères", text: "Essayez d'autres mots ou retirez un filtre.", href: config.section, cta: "Tout afficher" } : { ...config.empty, href: `/publier?type=${typePublie}`, cta: config.publishLabel }}
+              empty={filtre ? { title: "Rien ne correspond à ces critères", text: "Essayez d'autres mots ou retirez un filtre.", href: config.section, cta: "Tout afficher" } : { ...config.empty, href: lienPublier, cta: config.publishLabel }}
             />
-            <Pagination page={page} total={total} perPage={PAR_PAGE} href={pageHref(config.section, { q: sp.q, pays: sp.pays, cat: sp.cat, contrat: sp.contrat, mot: sp.mot, aide })} />
+            <Pagination page={page} total={total} perPage={PAR_PAGE} href={lienPage} />
           </div>
           <aside className="space-y-8">
             <AlertsBox />
@@ -147,6 +157,7 @@ export async function contentMetadata(slug: string, fallback: string): Promise<M
   return {
     title: item.title,
     description: item.excerpt ?? undefined,
+    alternates: { canonical: contentHref(item.type, item.slug) },
     openGraph: { type: "article", title: item.title, description: item.excerpt ?? undefined, images: [{ url: image, width: 1200, height: 630, alt: item.title }] },
   };
 }
@@ -184,7 +195,8 @@ export async function ContentDetailPage({ slug, types }: { slug: string; types: 
   const codeReserve = item.type === "DEAL" && (await adhesionProposee()) && !viewer?.adherent;
   return (
     <>
-      <SiteHeader />
+      <SiteHeader fil={item.title} />
+      <DonneesStructurees data={ficheStructuree(item)} />
       <main className="mx-auto max-w-6xl px-4 py-8 lg:py-12">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
           <ContentDetail item={item} related={related} viewer={viewer} rsvpCount={rsvpCount} participants={participants} recommendations={recommendations} myReco={myReco} codeReserve={codeReserve} />

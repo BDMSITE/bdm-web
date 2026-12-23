@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
+import { simples, type Param } from "@/lib/params";
 import { GraduationCap } from "lucide-react";
 import { SiteHeader, SiteFooter, AdSlot, PageBanner } from "@/components/site/chrome";
 import { Avatar } from "@/components/site/avatar";
@@ -11,6 +12,7 @@ import { publicProfileWhere } from "@/lib/content";
 import { slugify } from "@/lib/slug";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/communaute/anciens" },
   title: "Anciens élèves et promotions",
   description: "Retrouvez les Béninois du monde qui ont fréquenté la même école, la même université ou la même promotion que vous.",
 };
@@ -20,10 +22,10 @@ export const metadata: Metadata = {
    n'apparaît que si au moins un membre visible l'a renseignée. */
 
 const PAGE = 24;
-type Props = { searchParams: Promise<{ ecole?: string; promo?: string; q?: string; page?: string }> };
+type Props = { searchParams: Promise<Partial<Record<"ecole" | "promo" | "q" | "page", Param>>> };
 
 export default async function AnciensPage({ searchParams }: Props) {
-  const sp = await searchParams;
+  const sp = simples(await searchParams);
   const ecole = sp.ecole?.trim().slice(0, 120) ?? "";
   const promo = sp.promo && /^\d{4}$/.test(sp.promo) ? Number(sp.promo) : null;
   const q = sp.q?.trim().slice(0, 80) ?? "";

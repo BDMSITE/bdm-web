@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!pays) return { title: "Pays introuvable" };
   const title = `Les Béninois ${enPays(pays)}`;
   const description = `Membres, événements, bonnes adresses, offres d'emploi et contacts utiles de la diaspora béninoise : ${pays}.`;
-  return { title, description, openGraph: { title, description, images: [{ url: ogImageUrl({ title, kind: "Pays" }), width: 1200, height: 630, alt: title }] } };
+  return { title, description, alternates: { canonical: `/pays/${slugify(pays)}` }, openGraph: { title, description, images: [{ url: ogImageUrl({ title, kind: "Pays" }), width: 1200, height: 630, alt: title }] } };
 }
 
 export default async function PaysPage({ params }: Props) {
@@ -44,13 +44,14 @@ export default async function PaysPage({ params }: Props) {
   const pays = await resolveCountry(slug);
   if (!pays) notFound();
 
-  const [membres, agenda, offres, adresses, bonsPlans, annonces, villes, consulats, sectionsHcbe] = await Promise.all([
+  const [membres, agenda, offres, adresses, bonsPlans, annonces, entraide, villes, consulats, sectionsHcbe] = await Promise.all([
     listProfiles({ country: pays, take: 9 }),
     listContents({ types: ["EVENT"], country: pays, upcoming: true, take: 4 }),
     listContents({ types: ["JOB", "INTERNSHIP"], country: pays, take: 4 }),
     listContents({ types: ["PLACE"], country: pays, take: 4 }),
     listContents({ types: ["DEAL"], country: pays, take: 3 }),
-    listContents({ types: ["CLASSIFIED", "HELP_REQUEST"], country: pays, take: 3 }),
+    listContents({ types: ["CLASSIFIED"], country: pays, take: 4 }),
+    listContents({ types: ["HELP_REQUEST"], country: pays, take: 4 }),
     db.profile.groupBy({ by: ["city"], where: { ...(await publicProfileWhere()), country: pays, city: { not: null } }, _count: { _all: true }, orderBy: { _count: { city: "desc" } }, take: 8 }),
     consulatesFor(pays),
     db.hcbeSection.findMany({ where: { country: pays }, orderBy: { name: "asc" }, include: { contactProfile: { select: { slug: true, displayName: true } } } }),
@@ -61,12 +62,13 @@ export default async function PaysPage({ params }: Props) {
     { pre: "Offres d'emploi", em: "et stages", href: `/emploi?pays=${q}`, items: offres.items, total: offres.total, vide: "les offres d'emploi" },
     { pre: "Bonnes", em: "adresses", href: `/adresses?pays=${q}`, items: adresses.items, total: adresses.total, vide: "les bonnes adresses" },
     { pre: "Bons", em: "plans", href: `/bons-plans?pays=${q}`, items: bonsPlans.items, total: bonsPlans.total, vide: "les bons plans" },
-    { pre: "Annonces et", em: "mises en relation", href: `/annonces?pays=${q}`, items: annonces.items, total: annonces.total, vide: "les annonces" },
+    { pre: "Petites", em: "annonces", href: `/annonces?pays=${q}`, items: annonces.items, total: annonces.total, vide: "les annonces" },
+    { pre: "Entraide :", em: "chercher / trouver", href: `/pratique/chercher-trouver?pays=${q}`, items: entraide.items, total: entraide.total, vide: "l'entraide" },
   ];
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader fil={pays} />
       <PageBanner
         pre="Les Béninois"
         em={enPays(pays)}

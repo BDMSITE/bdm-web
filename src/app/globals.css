@@ -87,10 +87,13 @@ body {
   font-family: var(--font-body), system-ui, sans-serif;
 }
 
-/* Focus clavier visible partout (les champs gardent leur bordure verte en plus). */
+/* Focus clavier visible partout : vert sur fond clair, jaune sur les fonds vert foncé. */
 :focus-visible {
-  outline: 3px solid var(--yellow-500);
+  outline: 3px solid var(--green-700);
   outline-offset: 2px;
+}
+:is(.bg-primary-darker, .bg-ink) :focus-visible {
+  outline-color: var(--yellow-500);
 }
 
 /* Lien d'évitement : invisible jusqu'au focus clavier. */
@@ -245,7 +248,8 @@ html:has(.menu-mobile[open]) { overflow: hidden; }
 
 
 .bdm-ball-afrodescendants { background: var(--yellow-600); color: var(--ink); }
-.bdm-ball-associations { background: var(--red-600); }
+.bdm-ball-associations, .bdm-ball-memoire { background: var(--ink); }
+.bdm-ball-evenements, .bdm-ball-bonsplans { background: var(--yellow-500); color: var(--ink); }
 .bdm-pin {
   display: block;
   width: 18px;
@@ -258,7 +262,8 @@ html:has(.menu-mobile[open]) { overflow: hidden; }
   cursor: pointer;
 }
 .bdm-pin:hover { transform: rotate(-45deg) scale(1.2); z-index: 10; }
-.bdm-pin-evenements { background: var(--red-600); }
+.bdm-pin-evenements, .bdm-pin-bonsplans { background: var(--yellow-500); }
+.bdm-pin-memoire { background: var(--ink); }
 
 /* Régie pub : barre de progression du carrousel. */
 @keyframes pub-progress {

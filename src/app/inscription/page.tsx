@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { avecSuite, suiteSure } from "@/lib/suite";
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import { SiteHeader, SiteFooter, PageBanner, LangSwitch } from "@/components/site/chrome";
 import { InscriptionForm } from "./form";
 import { turnstileSiteKey } from "@/lib/turnstile";
 
-export const metadata: Metadata = { title: "Créer un compte" };
+export const metadata = metaPage("/inscription", "Créer un compte", "Créez votre compte gratuit et rejoignez le réseau des Béninois du monde.", { fr: "/inscription", en: "/en/join" });
 
 /* Inscription gratuite, un seul type de compte : Membre (décision Josué 30/10).
    Ce que le membre représente (lui-même, une entreprise, une association, un

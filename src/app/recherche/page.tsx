@@ -2,15 +2,20 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import type { ContentType } from "@prisma/client";
 import { SiteHeader, SiteFooter, AdSlot, PageBanner } from "@/components/site/chrome";
-import { search } from "@/lib/search";
+import { PAR_PAGE, search } from "@/lib/search";
+import { pageParam, simples, type Param } from "@/lib/params";
+import { Pagination, pageHref, versDernierePage } from "@/components/site/pagination";
 import { CONTENT_LABEL, contentHref, profileHref } from "@/lib/routes";
 
-export const metadata: Metadata = { title: "Recherche" };
+/* Les résultats de recherche ne sont pas des pages à indexer. */
+export const metadata: Metadata = { title: "Recherche", robots: { index: false } };
+
+const TYPE_COMPTE: Record<string, string> = { MEMBER: "Membre", COMPANY: "Entreprise", ASSOCIATION: "Association", ARTIST: "Artiste" };
 
 /* Recherche globale (CDC §7.15) : facettes par type + membres.
    Meilisearch si disponible, sinon Postgres (voir src/lib/search.ts). */
 
-type Props = { searchParams: Promise<{ q?: string; type?: string }> };
+type Props = { searchParams: Promise<Partial<Record<"q" | "type" | "page", Param>>> };
 
 const PLURIEL: Record<ContentType, string> = {
   ARTICLE: "Articles",
@@ -26,17 +31,24 @@ const PLURIEL: Record<ContentType, string> = {
 };
 
 export default async function RecherchePage({ searchParams }: Props) {
-  const { q = "", type } = await searchParams;
-  const query = q.trim();
-  const typeParam = type === "PROFILE" ? "PROFILE" : type && type in CONTENT_LABEL ? (type as ContentType) : undefined;
+  const sp = simples(await searchParams);
+  const query = (sp.q ?? "").slice(0, 100);
+  const type = sp.type;
+  const typeParam = type === "PROFILE" ? "PROFILE" : type && Object.hasOwn(CONTENT_LABEL, type) ? (type as ContentType) : undefined;
+  const page = pageParam(sp.page);
 
-  const r = query ? await search(query, typeParam) : null;
-  const total = r ? r.contents.total + r.profiles.total : 0;
+  const r = query ? await search(query, typeParam, page) : null;
+  /* Résultats du filtre choisi (pages) et de la recherche entière (pastille « Tout »). */
+  const trouves = !r ? 0 : typeParam === "PROFILE" ? r.profiles.total : r.contents.total;
+  const tout = r ? Object.values(r.contents.facets).reduce((a, b) => a + b, 0) + r.profiles.total : 0;
+  const total = typeParam ? trouves : tout;
+  const lienPage = pageHref("/recherche", { q: query, type: typeParam });
+  if (r && trouves > 0) versDernierePage(page, trouves, PAR_PAGE, lienPage);
   const href = (t?: string) => `/recherche?q=${encodeURIComponent(query)}${t ? `&type=${t}` : ""}`;
 
   const chips = r
     ? [
-        { label: `Tout (${Object.values(r.contents.facets).reduce((a, b) => a + b, 0) + (typeParam ? 0 : r.profiles.total)})`, href: href(), active: !typeParam },
+        { label: `Tout (${tout})`, href: href(), active: !typeParam },
         ...Object.entries(r.contents.facets).map(([t, n]) => ({ label: `${PLURIEL[t as ContentType] ?? t} (${n})`, href: href(t), active: typeParam === t })),
         ...(r.profiles.total || typeParam === "PROFILE" ? [{ label: `Membres (${r.profiles.total})`, href: href("PROFILE"), active: typeParam === "PROFILE" }] : []),
       ]
@@ -93,9 +105,14 @@ export default async function RecherchePage({ searchParams }: Props) {
                       <h2 className="font-display text-xl font-extrabold leading-snug group-hover:text-primary">
                         <Link href={profileHref(p.slug)} className="after:absolute after:inset-0">{p.displayName}</Link>
                       </h2>
-                      <p className="card-location mt-1.5">{["Membre", p.city, p.country].filter(Boolean).join(" · ")}</p>
+                      <p className="card-location mt-1.5">{[TYPE_COMPTE[p.accountType] ?? "Membre", p.city, p.country].filter(Boolean).join(" · ")}</p>
                     </li>
                   ))}
+                  {!typeParam && page === 1 && r.profiles.total > r.profiles.hits.length && (
+                    <li className="border-b border-line py-3">
+                      <Link href={href("PROFILE")} className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4 hover:text-primary-dark">Voir les {r.profiles.total} membres trouvés</Link>
+                    </li>
+                  )}
                   {r.contents.hits.map((c) => (
                     <li key={c.id} className="group relative border-b border-line py-5">
                       <h2 className="text-balance font-display text-xl font-extrabold leading-snug group-hover:text-primary">
@@ -106,13 +123,9 @@ export default async function RecherchePage({ searchParams }: Props) {
                     </li>
                   ))}
                 </ul>
+                <Pagination page={page} total={trouves} perPage={PAR_PAGE} href={lienPage} />
               </>
             )}
-            <p className="mt-3 text-xs text-muted">
-              {r?.engine === "meilisearch"
-                ? "Recherche propulsée par Meilisearch : tolérance aux fautes et résultats instantanés."
-                : "Recherche sur la base de données du site."}
-            </p>
           </div>
           <aside className="space-y-8"><AdSlot slot="SIDE" section="recherche" /></aside>
         </div>

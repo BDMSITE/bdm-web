@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { publicProfileWhere } from "@/lib/content";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/en/community", languages: { fr: "/communaute", en: "/en/community" } },
   title: "The community",
   description: "Beninese people worldwide: members, companies, associations and artists, country by country. Free to join.",
 };
@@ -39,7 +40,7 @@ export default async function CommunityPage() {
         <Link href="/en/join" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">Create my free profile</Link>
         <LangSwitch fr="/communaute" en="/en/community" current="en" />
       </PageBanner>
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main lang="en" className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-10">
             <section>
@@ -58,19 +59,19 @@ export default async function CommunityPage() {
               </div>
             </section>
             <section>
-              <SectionTitle pre="By" em="country" href="/pays" />
+              <SectionTitle pre="By" em="country" href="/pays" voir="See all" />
               <p className="text-sm text-ink-2">
                 Each country page gathers members, events, good addresses, job offers and useful contacts. {pays.length} countr{pays.length > 1 ? "ies" : "y"} so far.
               </p>
               <Link href="/pays" className="mt-3 inline-block rounded border-2 border-primary px-5 py-2.5 text-[0.95rem] font-bold text-primary hover:bg-primary hover:text-white">Choose a country</Link>
             </section>
             <section>
-              <SectionTitle pre="Skills for" em="Benin" href="/communaute/competences" />
+              <SectionTitle pre="Skills for" em="Benin" href="/communaute/competences" voir="See all" />
               <p className="text-sm text-ink-2">Mentoring, short assignments, remote advice: members offer their expertise to projects in Benin, after review by the HCBE. Project leaders in Benin can describe what they need.</p>
               <Link href="/communaute/competences" className="mt-3 inline-block text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Skills of the diaspora (French)</Link>
             </section>
             <section>
-              <SectionTitle pre="People of" em="African descent" href="/en/roots" />
+              <SectionTitle pre="People of" em="African descent" href="/en/roots" voir="See all" />
               <p className="text-sm text-ink-2">Benin has opened a path to nationality for people of African descent. Memorial sites, the official procedure and a network to help you come home.</p>
               <Link href="/en/roots" className="mt-3 inline-block text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Your Beninese roots</Link>
             </section>

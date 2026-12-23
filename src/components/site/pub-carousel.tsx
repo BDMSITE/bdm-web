@@ -33,28 +33,40 @@ export function PubCarousel({ slides, tall, width, height }: { slides: Slide[]; 
   const vus = useRef(new Set<string>());
   const touch = useRef<number | null>(null);
   const n = slides.length;
+  const cadre = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  /* Un affichage ne compte que si la publicité est vraiment à l'écran (au moins à moitié) :
+     ni en bas d'une page jamais descendue, ni dans un emplacement masqué sur téléphone. */
+  useEffect(() => {
+    if (!cadre.current) return;
+    const o = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.5 });
+    o.observe(cadre.current);
+    return () => o.disconnect();
+  }, []);
 
   useEffect(() => {
     const s = slides[i];
-    if (s && !vus.current.has(s.id)) {
+    if (visible && s && !vus.current.has(s.id)) {
       vus.current.add(s.id);
       try {
         const ok = navigator.sendBeacon?.(`/api/pub/vue/${s.id}`);
         if (!ok) fetch(`/api/pub/vue/${s.id}`, { method: "POST", keepalive: true }).catch(() => {});
       } catch {}
     }
-  }, [i, slides]);
+  }, [i, slides, visible]);
 
   useEffect(() => {
-    if (n < 2 || pause) return;
+    if (n < 2 || pause || !visible) return;
     const t = setTimeout(() => setI((x) => (x + 1) % n), DUREE);
     return () => clearTimeout(t);
-  }, [i, n, pause]);
+  }, [i, n, pause, visible]);
 
   if (n === 0) return null;
 
   return (
     <div
+      ref={cadre}
       className={`pub-carousel @container group relative mx-auto w-full overflow-hidden border border-ink/15 bg-ink shadow-[0_14px_40px_-16px_rgba(0,0,0,.45)] ${tall ? "aspect-[300/600]" : "h-[200px] sm:h-auto sm:[aspect-ratio:var(--ar)]"}`}
       style={{ maxWidth: width, "--ar": `${width} / ${height}` } as React.CSSProperties}
       onMouseEnter={() => setPause(true)}
@@ -73,7 +85,7 @@ export function PubCarousel({ slides, tall, width, height }: { slides: Slide[]; 
         style={{ transform: `translateX(-${i * 100}%)` }}
       >
         {slides.map((s, k) => (
-          <li key={s.id} className="relative h-full w-full shrink-0" aria-hidden={k !== i}>
+          <li key={s.id} className="relative h-full w-full shrink-0" aria-hidden={k !== i} inert={k !== i}>
             <SlideView s={s} tall={tall} active={k === i} />
           </li>
         ))}
@@ -83,7 +95,7 @@ export function PubCarousel({ slides, tall, width, height }: { slides: Slide[]; 
         <>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-white/20">
             <div
-              key={`${i}-${pause}`}
+              key={`${i}-${pause}-${visible}`}
               className="h-full bg-accent motion-reduce:animate-none"
               style={{ width: pause ? "100%" : undefined, animation: pause ? "none" : `pub-progress ${DUREE}ms linear forwards` }}
             />

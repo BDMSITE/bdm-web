@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { simples, type Param } from "@/lib/params";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { EmptyState, fmtDate } from "@/components/site/content";
@@ -15,10 +16,10 @@ export const metadata: Metadata = { title: "Mes messages" };
    l'utilisateur est expéditeur ou destinataire. Les adresses e-mail ne
    circulent jamais. */
 
-type Props = { searchParams: Promise<{ fil?: string; a?: string }> };
+type Props = { searchParams: Promise<Partial<Record<"fil" | "a", Param>>> };
 
 export default async function MessagesPage({ searchParams }: Props) {
-  const [session, sp] = await Promise.all([auth(), searchParams]);
+  const [session, sp] = await Promise.all([auth(), searchParams.then(simples)]);
   const me = session!.user.id;
 
   const fils = await db.message.findMany({

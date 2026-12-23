@@ -4,25 +4,31 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronUp, Map as MapIcon, Search } from "lucide-react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { MapData, MapPoint } from "@/lib/content";
+import type { MapData, ThemeCarte } from "@/lib/content";
 
 /* Bande « carte de la diaspora » — carte interactive MapLibre + OpenStreetMap : filtres
-   par thème sur la carte (membres, afrodescendants, associations, bonnes adresses,
-   événements), pastilles de comptage pour les villes, épingles cliquables pour les
+   par thème (membres, adresses, événements, offres…), pastilles de comptage pour les villes, épingles cliquables pour les
    contenus. Toujours ouverte sur l'accueil (`fixe`), repliée ailleurs. Données réelles (props). */
 
-const THEMES: { key: keyof MapData; label: string; pin?: boolean }[] = [
+const THEMES: { key: ThemeCarte; label: string }[] = [
   { key: "membres", label: "Membres" },
   { key: "afrodescendants", label: "Afrodescendants" },
   { key: "associations", label: "Associations" },
-  { key: "adresses", label: "Bonnes adresses", pin: true },
-  { key: "evenements", label: "Événements", pin: true },
+  { key: "adresses", label: "Bonnes adresses" },
+  { key: "evenements", label: "Événements" },
+  { key: "offres", label: "Emploi & stages" },
+  { key: "annonces", label: "Petites annonces" },
+  { key: "entraide", label: "Entraide" },
+  { key: "bonsplans", label: "Bons plans" },
+  { key: "memoire", label: "Lieux de mémoire" },
 ];
 
 /* `fixe` : sur l'accueil, la carte est une section de la page, sans bouton pour la replier. */
-export function MapBand({ fixe = false, data, membres, pays }: { fixe?: boolean; data: MapData; membres: number; pays: number }) {
+export function MapBand({ fixe = false, data, membres, pays, theme }: { fixe?: boolean; data: MapData; membres: number; pays: number; theme?: string }) {
   const [open, setOpen] = useState(fixe);
-  const [actifs, setActifs] = useState<Set<keyof MapData>>(() => new Set(["membres"]));
+  const [actifs, setActifs] = useState<Set<ThemeCarte>>(() => new Set([THEMES.find((t) => t.key === theme)?.key ?? "membres"]));
+  /* Une rubrique vide n'a rien à montrer : pas de case à cocher pour elle. */
+  const themes = THEMES.filter((t) => t.key === "membres" || actifs.has(t.key) || data[t.key].length > 0);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
@@ -71,32 +77,32 @@ export function MapBand({ fixe = false, data, membres, pays }: { fixe?: boolean;
     markersRef.current = [];
     for (const t of THEMES) {
       if (!actifs.has(t.key)) continue;
-      const points: MapPoint[] = data[t.key];
+      const points = data[t.key];
       const max = Math.max(1, ...points.map((v) => v.n));
       for (const v of points) {
         let el: HTMLElement;
-        if (t.pin) {
+        if (v.pin) {
           const a = document.createElement("a");
-          a.href = v.href ?? "#";
+          a.href = v.href;
           a.className = `bdm-pin bdm-pin-${t.key}`;
           a.title = v.name;
           a.setAttribute("aria-label", `${t.label} : ${v.name}`);
           el = a;
         } else {
           const b = document.createElement("a");
-          b.href = v.href ?? "#";
+          b.href = v.href;
           b.className = `bdm-ball bdm-ball-${t.key}${v.n >= max / 2 && v.n > 1 ? " bdm-ball-big" : ""}`;
           b.textContent = String(v.n);
           b.title = `${v.name} — ${v.n} ${t.label.toLowerCase()}`;
           b.setAttribute("aria-label", `${v.n} ${t.label.toLowerCase()} à ${v.name}`);
           el = b;
         }
-        markersRef.current.push(new maplibregl.Marker({ element: el, anchor: t.pin ? "bottom" : "center" }).setLngLat([v.lng, v.lat]).addTo(map));
+        markersRef.current.push(new maplibregl.Marker({ element: el, anchor: v.pin ? "bottom" : "center" }).setLngLat([v.lng, v.lat]).addTo(map));
       }
     }
   }, [open, actifs, data]);
 
-  const toggle = (k: keyof MapData) =>
+  const toggle = (k: ThemeCarte) =>
     setActifs((prev) => {
       const next = new Set(prev);
       if (next.has(k)) next.delete(k);
@@ -122,7 +128,7 @@ export function MapBand({ fixe = false, data, membres, pays }: { fixe?: boolean;
       {open && (
         <div className={fixe ? "" : "border-b border-line"}>
           <div className="relative">
-            <div ref={containerRef} className="h-[420px] w-full bg-[#dfe9e2]" />
+            <div ref={containerRef} className="h-[420px] w-full bg-primary-light" />
 
             <div className="absolute left-4 top-4 z-10 w-[240px] space-y-4 sm:w-[260px]">
               <form action="/recherche" className="flex items-center gap-2 bg-paper px-3 shadow-md">
@@ -133,7 +139,7 @@ export function MapBand({ fixe = false, data, membres, pays }: { fixe?: boolean;
               <div className="hidden bg-paper p-4 shadow-md sm:block">
                 <p className="text-sm font-bold">Afficher sur la carte</p>
                 <div className="mt-2.5 space-y-2">
-                  {THEMES.map((t) => (
+                  {themes.map((t) => (
                     <label key={t.key} className="flex items-center gap-2.5 text-sm text-ink-2">
                       <input type="checkbox" checked={actifs.has(t.key)} onChange={() => toggle(t.key)} className="h-4 w-4 accent-primary" />
                       <span className="flex-1">{t.label}</span>
@@ -146,6 +152,15 @@ export function MapBand({ fixe = false, data, membres, pays }: { fixe?: boolean;
                 </p>
               </div>
             </div>
+          </div>
+
+          {/* Sur téléphone, les thèmes passent sous la carte pour ne pas la recouvrir. */}
+          <div role="group" aria-label="Afficher sur la carte" className="flex gap-2 overflow-x-auto px-4 py-3 sm:hidden">
+            {themes.map((t) => (
+              <button key={t.key} type="button" aria-pressed={actifs.has(t.key)} onClick={() => toggle(t.key)} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm font-semibold ${actifs.has(t.key) ? "border-primary bg-primary text-white" : "border-line bg-paper text-ink-2"}`}>
+                {t.label} ({data[t.key].reduce((s, p) => s + p.n, 0)})
+              </button>
+            ))}
           </div>
 
           <div className={fixe ? "hidden" : "flex justify-center"}>

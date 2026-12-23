@@ -7,6 +7,7 @@ import { contentHref } from "@/lib/routes";
 import { ScrollText, Users } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/en/roots", languages: { fr: "/memoire", en: "/en/roots" } },
   title: "Roots — Your Beninese heritage",
   description:
     "Benin welcomes people of African descent: nationality under Law 2024-31, memorial sites, and a diaspora network to help you come home.",
@@ -42,7 +43,7 @@ export default async function RootsPage() {
         <LangSwitch fr="/memoire" en="/en/roots" current="en" />
       </PageBanner>
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main lang="en" className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-10">
             <section>
@@ -50,7 +51,7 @@ export default async function RootsPage() {
               <p className="leading-relaxed text-ink-2">
                 Under <strong>Law No. 2024-31</strong>, Benin recognises the nationality of people of
                 African descent whose ancestor was deported through the slave trade. Applications
-                are made online through the official portal of the Beninese State.
+                are made online through <a href="https://myafroorigins.bj" target="_blank" rel="noopener noreferrer" className="font-bold text-primary underline underline-offset-4 hover:text-primary-dark">My Afro Origins</a>, the official portal of the Beninese State.
               </p>
               <ol className="mt-5 grid gap-4 sm:grid-cols-2">
                 {STEPS.map((s, i) => (
@@ -70,7 +71,7 @@ export default async function RootsPage() {
             </section>
 
             <section>
-              <SectionTitle pre="Walk where they" em="walked" href={places.total > places.items.length ? "/memoire" : undefined} />
+              <SectionTitle pre="Walk where they" em="walked" href={places.total > places.items.length ? "/memoire" : undefined} voir="See all" />
               {places.items.length === 0 ? (
                 <EmptyState
                   title="Memorial sites are being documented"
@@ -96,7 +97,7 @@ export default async function RootsPage() {
 
             <section className="grid gap-6 sm:grid-cols-2">
               {[
-                { t: "Memory & roots", d: "The French section: memorial sites, library and practical guides.", i: ScrollText, href: "/memoire" },
+                { t: "Memory & roots", d: "The French section: memorial sites and practical guidance.", i: ScrollText, href: "/memoire" },
                 { t: "A living network", d: "Members, associations and events of the Beninese diaspora.", i: Users, href: "/communaute" },
               ].map((b) => (
                 <article key={b.t} className="bg-paper-2 p-6">

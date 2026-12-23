@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -9,10 +10,13 @@ import { ContentCard, contentMeta } from "@/components/site/content";
 import { auth } from "@/lib/auth";
 import { listContents, mapData, siteCounts } from "@/lib/content";
 import { db } from "@/lib/db";
+import { un, type Param } from "@/lib/params";
 import { contentHref } from "@/lib/routes";
 import { PROFIL_LIEN } from "@/lib/profil-public";
 import { LienProfil } from "@/components/site/lien-profil";
 import { typo } from "@/lib/typo";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /* Accueil (CDC §7.2). Ordre : la fresque, puis ce qui est vivant (mémoire, entraide,
    magazine), puis les rubriques qui ont du contenu, la carte, et un seul bloc pour
@@ -21,7 +25,8 @@ import { typo } from "@/lib/typo";
 const BOUTON = "inline-flex min-h-12 items-center justify-center rounded px-6 font-bold transition-colors";
 const LIEN = "inline-flex min-h-11 items-center gap-2 font-bold underline decoration-2 underline-offset-4";
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ carte?: Param }> }) {
+  const theme = un((await searchParams).carte);
   const [session, memoire, entraide, une, articles, offres, adresses, bonsPlans, agenda, experts, counts, carte] = await Promise.all([
     auth(),
     listContents({ types: ["MEMORY_PLACE"], take: 6 }),
@@ -255,7 +260,7 @@ export default async function Home() {
               {session?.user ? "Voir les membres" : "Apparaître sur la carte"}
             </Link>
           </div>
-          <MapBand fixe data={carte} membres={counts.members} pays={counts.countries} />
+          <MapBand key={theme} theme={theme} fixe data={carte} membres={counts.members} pays={counts.countries} />
         </section>
 
         {/* Un seul bloc pour toutes les rubriques encore vides */}

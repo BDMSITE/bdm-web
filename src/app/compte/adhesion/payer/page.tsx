@@ -1,3 +1,4 @@
+import { simples, type Param } from "@/lib/params";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -14,8 +15,8 @@ export const metadata: Metadata = { title: "Paiement de l'adhésion" };
    transaction au serveur, qui le vérifie auprès de KKiaPay avant d'activer. Le webhook fait
    la même vérification de son côté (utile si le navigateur se ferme avant). */
 
-export default async function PayerPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
-  const [session, sp] = await Promise.all([auth(), searchParams]);
+export default async function PayerPage({ searchParams }: { searchParams: Promise<{ m?: Param }> }) {
+  const [session, sp] = await Promise.all([auth(), searchParams.then(simples)]);
   if (!sp.m) notFound();
   const m = await db.membership.findFirst({
     where: { id: sp.m, userId: session!.user.id },

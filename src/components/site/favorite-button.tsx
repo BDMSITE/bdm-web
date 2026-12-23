@@ -37,7 +37,7 @@ export function FavoriteButton({ contentId, initial, compact = false }: { conten
         title={compact ? label : undefined}
         className={
           compact
-            ? `inline-flex h-8 w-8 items-center justify-center rounded border border-line bg-paper hover:border-primary disabled:opacity-60 ${on ? "text-primary" : "text-ink-2"}`
+            ? `inline-flex h-11 w-11 items-center justify-center rounded border border-line bg-paper hover:border-primary disabled:opacity-60 ${on ? "text-primary" : "text-ink-2"}`
             : `inline-flex items-center gap-2 whitespace-nowrap rounded border-2 px-4 py-2 text-sm font-bold disabled:opacity-60 ${on ? "border-primary bg-primary-faint text-primary-dark hover:bg-primary-light" : "border-line text-ink hover:border-primary hover:text-primary"}`
         }
       >

@@ -37,37 +37,37 @@ export function MainNav() {
 
 const LABELS: Record<string, string> = {
   emploi: "Emploi & stages",
-  "offre-exemple": "Développeur full-stack h/f",
   recruteurs: "Espace recruteur",
   magazine: "Magazine",
-  "article-exemple": "Retour à Cotonou",
   "beninois-qui-comptent": "Béninois qui comptent",
   "retour-au-pays": "Retour au pays",
   communaute: "Communauté",
   membres: "Membres",
-  "aichatou-s": "Aïchatou S.",
   associations: "Associations",
   entreprises: "Entreprises",
   artistes: "Artistes & groupes",
+  competences: "Compétences de la diaspora",
+  anciens: "Anciens élèves & promotions",
+  pays: "La diaspora par pays",
+  chiffres: "La diaspora en chiffres",
   adresses: "Bonnes adresses",
-  "adresse-exemple": "Chez Maman Bénin",
   agenda: "Agenda",
-  "evenement-exemple": "Pique-nique des Béninois d'IDF",
-  avantages: "Bons plans",
+  "bons-plans": "Bons plans",
   annonces: "Petites annonces",
   pratique: "Pratique",
   "chercher-trouver": "Entraide : chercher / trouver",
-  anciens: "Anciens élèves & promotions",
-  "hors-ligne": "Hors connexion",
+  demarches: "Guides de démarches",
   accueil: "Accueil & hébergement",
+  "hors-ligne": "Hors connexion",
   memoire: "Mémoire & racines",
   hcbe: "Le HCBE",
   annonceurs: "Annonceurs",
+  newsletter: "Lettre d'information",
   mot: "Mot-clé",
-  exemple: "Retour au pays",
   recherche: "Recherche",
   publier: "Publier",
   connexion: "Connexion",
+  code: "Code de sécurité",
   contact: "Contact",
   compte: "Mon espace",
   profil: "Mon profil public",
@@ -75,36 +75,35 @@ const LABELS: Record<string, string> = {
   alertes: "Mes alertes",
   cv: "Mon CV",
   candidatures: "Mes candidatures",
+  "candidatures-recues": "Candidatures reçues",
   favoris: "Mes favoris",
+  messages: "Mes messages",
+  adhesion: "Adhésion au HCBE",
+  payer: "Paiement",
+  retour: "Résultat du paiement",
   securite: "Sécurité",
   donnees: "Mes données",
+  modifier: "Modifier",
   legal: "Informations légales",
   "mentions-legales": "Mentions légales",
   confidentialite: "Confidentialité",
   cgu: "CGU",
   inscription: "Créer un compte",
-  "pme-fintech": "PME Fintech",
-  "benin-diaspora-idf": "Bénin Diaspora IDF",
-  "gangbe-brass": "Gangbé Brass Band",
-  "annonce-exemple": "Billet Paris–Cotonou",
-  "angelique-kidjo": "Angélique Kidjo",
-  competences: "Compétences de la diaspora",
-  messages: "Mes messages",
-  "candidatures-recues": "Candidatures reçues",
-  modifier: "Modifier",
-  "les-agudas": "Les Agudas",
   en: "English",
   roots: "Roots",
+  community: "Community",
+  join: "Join",
+  "sign-in": "Sign in",
 };
 
 function labelFor(seg: string) {
-  if (LABELS[seg]) return LABELS[seg];
+  if (Object.hasOwn(LABELS, seg)) return LABELS[seg];
   if (/^c[a-z0-9]{20,}$/.test(seg)) return "Modifier"; // identifiant technique
   const s = decodeURIComponent(seg).replace(/^wp-/, "").replace(/-/g, " ");
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export function Crumbs() {
+export function Crumbs({ fil }: { fil?: string }) {
   const pathname = usePathname();
   if (pathname === "/" || pathname.startsWith("/admin")) return null;
 
@@ -112,7 +111,7 @@ export function Crumbs() {
   // /legal est un segment sans page propre : on ne le rend pas cliquable
   const crumbs = parts.map((seg, i) => ({
     seg,
-    label: labelFor(seg),
+    label: i === parts.length - 1 && fil ? fil : labelFor(seg),
     href: "/" + parts.slice(0, i + 1).join("/"),
     clickable: !(seg === "legal" || seg === "mot" || seg === "pratique" || seg === "en"),
   }));

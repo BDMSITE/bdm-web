@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import { SectionListPage, type SectionConfig, type SectionSearch } from "@/components/site/section-page";
 
-export const metadata: Metadata = { title: "Le magazine" };
+export const metadata = metaPage("/magazine", "Le magazine", "Actualités, portraits, retours au pays : les articles de la rédaction et des membres de la diaspora béninoise.");
 
 const CONFIG: SectionConfig = {
   section: "/magazine",

@@ -1,12 +1,12 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import { SiteHeader, SiteFooter, AdSlot, PageBanner } from "@/components/site/chrome";
 import { EmptyState } from "@/components/site/content";
 import { db } from "@/lib/db";
 import { PROFIL_LIEN, estPublic } from "@/lib/profil-public";
 import { HOSTING_KIND_LABEL, HOSTING_AUDIENCE_LABEL, hostingAudience } from "@/lib/competences";
 
-export const metadata: Metadata = { title: "Accueil & hébergement" };
+export const metadata = metaPage("/pratique/accueil", "Accueil & hébergement", "Des familles béninoises accueillent étudiants, visiteurs et afrodescendants. Mise en relation gratuite par le site.");
 
 /* Familles d'accueil (CDC §7.10) : fiches proposées par les membres depuis leur espace,
    relues par le HCBE, mise en relation par la messagerie relais (aucune coordonnée publiée). */

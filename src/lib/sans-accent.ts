@@ -20,25 +20,28 @@ export function motif(q: string) {
 
 const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
 
-/** Contenus dont le titre, le chapô, le lieu ou un mot-clé contient la recherche (`texte` : corps compris).
+/** Contenus dont le titre, le chapô, l'auteur, le lieu ou un mot-clé contient la recherche (`texte` : corps compris).
     Seuls ceux en ligne, sauf `tous` (back-office). */
 export async function idsContenus(q: string, { texte = false, tous = false } = {}) {
   const m = motif(q);
   const champs = texte
-    ? Prisma.sql`concat_ws(' | ', c.title, c.excerpt, c.city, c.country, c.body)`
-    : Prisma.sql`concat_ws(' | ', c.title, c.excerpt, c.city)`;
+    ? Prisma.sql`concat_ws(' | ', c.title, c.excerpt, c.city, c.country, o."displayName", c.body)`
+    : Prisma.sql`concat_ws(' | ', c.title, c.excerpt, c.city, o."displayName")`;
   return ids(await db.$queryRaw<{ id: string }[]>`
-    SELECT c.id FROM "Content" c
+    SELECT c.id FROM "Content" c LEFT JOIN "Profile" o ON o.id = c."ownerProfileId"
     WHERE (${tous} OR c.status = 'PUBLISHED') AND (${nu(champs)} LIKE ${m}
       OR EXISTS (SELECT 1 FROM "ContentKeyword" ck JOIN "Keyword" k ON k.id = ck."keywordId" WHERE ck."contentId" = c.id AND ${nu(Prisma.sql`k.name`)} LIKE ${m}))`);
 }
 
-/** Fiches dont le nom, la présentation, le lieu ou un mot-clé contient la recherche. */
+/** Fiches dont le nom, la fonction, l'activité, la présentation, le lieu ou un mot-clé contient la recherche. */
 export async function idsProfils(q: string) {
   const m = motif(q);
   return ids(await db.$queryRaw<{ id: string }[]>`
     SELECT p.id FROM "Profile" p
-    WHERE ${nu(Prisma.sql`concat_ws(' | ', p."displayName", p.bio, p.city, p.country)`)} LIKE ${m}
+      LEFT JOIN "CompanyDetails" e ON e."profileId" = p.id
+      LEFT JOIN "AssociationDetails" a ON a."profileId" = p.id
+      LEFT JOIN "ArtistDetails" r ON r."profileId" = p.id
+    WHERE ${nu(Prisma.sql`concat_ws(' | ', p."displayName", p.headline, p.bio, p.city, p.country, e.sector, a.purpose, r.discipline)`)} LIKE ${m}
       OR EXISTS (SELECT 1 FROM "ProfileKeyword" pk JOIN "Keyword" k ON k.id = pk."keywordId" WHERE pk."profileId" = p.id AND ${nu(Prisma.sql`k.name`)} LIKE ${m})`);
 }
 

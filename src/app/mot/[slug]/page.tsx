@@ -18,7 +18,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const kw = await db.keyword.findUnique({ where: { slug }, select: { name: true } });
-  return { title: kw ? `Mot-clé : ${kw.name}` : "Mot-clé introuvable" };
+  return kw ? { title: `Mot-clé : ${kw.name}`, description: `Articles, offres, événements et membres liés à « ${kw.name} » sur Béninois du Monde.`, alternates: { canonical: `/mot/${slug}` } } : { title: "Mot-clé introuvable" };
 }
 
 export default async function MotClePage({ params }: Props) {
@@ -34,7 +34,7 @@ export default async function MotClePage({ params }: Props) {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader fil={keyword.name} />
       <PageBanner
         pre="Mot-clé :"
         em={keyword.name}

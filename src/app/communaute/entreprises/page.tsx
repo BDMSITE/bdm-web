@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Pagination, pageHref, pageParam } from "@/components/site/pagination";
-import type { Metadata } from "next";
+import { Pagination, pageHref, pageParam, versDernierePage } from "@/components/site/pagination";
+import { metaPage } from "@/lib/seo";
+import { simples, type Param } from "@/lib/params";
 import { SiteHeader, SiteFooter, AdSlot, PageBanner } from "@/components/site/chrome";
 import { Avatar } from "@/components/site/avatar";
 import { EmptyState } from "@/components/site/content";
@@ -8,7 +9,7 @@ import { db } from "@/lib/db";
 import { listProfiles, publicProfileWhere } from "@/lib/content";
 import { profileHref } from "@/lib/routes";
 
-export const metadata: Metadata = { title: "Annuaire des entreprises" };
+export const metadata = metaPage("/communaute/entreprises", "Annuaire des entreprises", "L'annuaire des entreprises béninoises et de la diaspora, par pays et par secteur.");
 
 /* Annuaire des entreprises (CDC §7.5) : comptes COMPANY actifs et visibles
    dans l'annuaire. Filtres GET (q, pays), compteur réel, état vide honnête. */
@@ -16,12 +17,12 @@ export const metadata: Metadata = { title: "Annuaire des entreprises" };
 const SECTION = "/communaute/entreprises";
 const SELECT = "rounded border border-line bg-paper px-3.5 py-2.5 text-base";
 
-type Props = { searchParams: Promise<{ q?: string; pays?: string; page?: string }> };
+type Props = { searchParams: Promise<Partial<Record<"q" | "pays" | "page", Param>>> };
 
 export default async function EntreprisesPage({ searchParams }: Props) {
-  const sp = await searchParams;
-  const q = sp.q?.trim() ?? "";
-  const pays = sp.pays?.trim() ?? "";
+  const sp = simples(await searchParams);
+  const q = sp.q ?? "";
+  const pays = sp.pays ?? "";
   const filtre = Boolean(q || pays);
   const page = pageParam(sp.page);
 
@@ -34,6 +35,9 @@ export default async function EntreprisesPage({ searchParams }: Props) {
       orderBy: { country: "asc" },
     }),
   ]);
+
+  const lienPage = pageHref(SECTION, { q, pays });
+  versDernierePage(page, total, 30, lienPage);
 
   return (
     <>
@@ -53,7 +57,7 @@ export default async function EntreprisesPage({ searchParams }: Props) {
 
       <form action={SECTION} className="border-b border-line bg-paper-2">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
-          <input type="search" name="q" defaultValue={q} placeholder="Nom, secteur, ville…" className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none sm:w-64" />
+          <input type="search" name="q" aria-label="Rechercher une entreprise" defaultValue={q} placeholder="Nom, secteur, ville…" className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none sm:w-64" />
           {countries.length > 0 && (
             <select name="pays" defaultValue={pays} aria-label="Pays" className={SELECT}>
               <option value="">Tous les pays</option>
@@ -113,7 +117,7 @@ export default async function EntreprisesPage({ searchParams }: Props) {
                 })}
               </div>
             )}
-            <Pagination page={page} total={total} perPage={30} href={pageHref("/communaute/entreprises", { q, pays })} />
+            <Pagination page={page} total={total} perPage={30} href={lienPage} />
           </div>
 
           <aside className="space-y-8">

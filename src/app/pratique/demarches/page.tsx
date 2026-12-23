@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteHeader, SiteFooter, AdSlot, AlertsBox, PageBanner, SectionTitle } from "@/components/site/chrome";
 import { ContentList, EmptyState } from "@/components/site/content";
-import { db } from "@/lib/db";
 import { listContents } from "@/lib/content";
 import { FileText, IdCard, Landmark, Banknote, Plane } from "lucide-react";
 import { SaveOfflineButton, OfflineGuidesList } from "@/components/site/offline";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pratique/demarches" },
   title: "Guides de démarches",
   description: "Passeport, carte consulaire, double nationalité, transfert de fonds, rapatriement : les démarches des Béninois de l'extérieur expliquées pas à pas, mises à jour par le HCBE.",
 };
@@ -29,10 +29,8 @@ const THEMES = [
 ];
 
 export default async function DemarchesPage() {
-  const [keyword, guides] = await Promise.all([
-    db.keyword.findUnique({ where: { slug: KEYWORD }, select: { name: true } }),
-    listContents({ types: ["ARTICLE", "MEMBER_ARTICLE"], keyword: KEYWORD, take: 30 }),
-  ]);
+  /* Articles de la rédaction seulement : le texte d'un membre ne doit pas passer pour un guide du HCBE. */
+  const guides = await listContents({ types: ["ARTICLE"], keyword: KEYWORD, take: 60 });
 
   return (
     <>
@@ -40,10 +38,10 @@ export default async function DemarchesPage() {
       <PageBanner
         pre="Guides de"
         em="démarches"
-        desc="Les démarches des Béninois de l'extérieur, expliquées pas à pas : ce qu'il faut, où aller, combien de temps. Rédigés et mis à jour par le HCBE, avec une alerte à chaque mise à jour."
+        desc="Les démarches des Béninois de l'extérieur, expliquées pas à pas : ce qu'il faut, où aller, combien de temps. Rédigés et mis à jour par l'équipe du site et le HCBE."
       >
         <Link href="/compte/alertes" className="whitespace-nowrap rounded bg-accent px-5 py-3 text-[0.95rem] font-bold text-ink hover:bg-accent-dark">
-          Être alerté des mises à jour
+          Être prévenu des nouveaux guides
         </Link>
       </PageBanner>
       <div className="border-b border-line bg-paper-2">
@@ -81,7 +79,6 @@ export default async function DemarchesPage() {
               ) : (
                 <ContentList items={guides.items} cols={2} empty={{ title: "", text: "" }} />
               )}
-              {!keyword && <p className="mt-3 text-xs text-muted">Pour l&apos;équipe : les guides sont les articles portant le mot-clé « Démarches ».</p>}
             </section>
           </div>
 

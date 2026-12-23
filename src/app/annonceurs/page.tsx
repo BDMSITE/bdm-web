@@ -1,9 +1,9 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import { SLOTS } from "@/lib/pub-slots";
 import { SiteHeader, SiteFooter, SectionTitle, PageBanner } from "@/components/site/chrome";
 
-export const metadata: Metadata = { title: "Annonceurs & partenaires" };
+export const metadata = metaPage("/annonceurs", "Annonceurs & partenaires", "Emplacements publicitaires et partenariats pour toucher la diaspora béninoise et le Bénin.");
 
 /* Page régie (CDC §7.14) : description du service réel, sans chiffres
    d'audience ni tarifs inventés — « tarifs communiqués sur demande ». */
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Annonceurs & partenaires" };
 const FORMATS = [
   ...SLOTS.map((s) => ({ t: s.label, d: `${s.where} Format ${s.desktop.w}×${s.desktop.h} px (mobile ${s.mobile.w}×${s.mobile.h}). Visuel fourni ou carte générée à vos couleurs.` })),
   { t: "Contenu partenaire", d: "Article ou dossier publié dans le magazine, clairement signalé comme contenu partenaire." },
-  { t: "Bon plan membres", d: "Votre offre de réduction publiée dans la rubrique Bons plans, réservée aux membres du site." },
+  { t: "Bon plan", d: "Votre offre de réduction publiée dans la rubrique Bons plans, avec votre code et vos conditions." },
 ];
 
 export default function AnnonceursPage() {

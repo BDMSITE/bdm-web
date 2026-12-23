@@ -9,14 +9,13 @@ import { slugify } from "@/lib/slug";
 import type { ContentType } from "@prisma/client";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/chiffres" },
   title: "La diaspora en chiffres",
   description: "Les Béninois du monde en chiffres réels : membres par pays, par secteur, inscriptions mois par mois, contenus publiés. Données du site, mises à jour en continu.",
 };
 
 /* Chiffres publics, calculés en direct depuis la base : aucun nombre saisi à la main.
    Utile pour la presse, les partenaires et le HCBE. */
-
-export const revalidate = 3600;
 
 function Barre({ label, n, max, href }: { label: string; n: number; max: number; href?: string }) {
   const w = Math.max(2, Math.round((n / Math.max(1, max)) * 100));
@@ -34,13 +33,14 @@ export default async function ChiffresPage() {
   const depuis12 = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 11, 1));
   const [membres, parPays, parSecteur, inscrits, contenus, villes, experts, accueil] = await Promise.all([
     db.profile.count({ where }),
-    db.profile.groupBy({ by: ["country"], where: { ...where, country: { not: null } }, _count: { _all: true }, orderBy: { _count: { country: "desc" } }, take: 12 }),
-    db.keyword.findMany({ where: { family: "SECTOR" }, select: { name: true, _count: { select: { profiles: true } } }, orderBy: { profiles: { _count: "desc" } }, take: 10 }),
+    db.profile.groupBy({ by: ["country"], where: { ...where, country: { not: null } }, _count: { _all: true }, orderBy: { _count: { country: "desc" } } }),
+    db.keyword.findMany({ where: { family: "SECTOR" }, select: { name: true, _count: { select: { profiles: { where: { profile: where } } } } } })
+      .then((l) => l.sort((a, b) => b._count.profiles - a._count.profiles).slice(0, 10)),
     db.user.findMany({ where: { status: "ACTIVE", createdAt: { gte: depuis12 } }, select: { createdAt: true } }),
     db.content.groupBy({ by: ["type"], where: enLigne(), _count: { _all: true }, orderBy: { _count: { type: "desc" } } }),
     db.profile.findMany({ where: { ...where, city: { not: null } }, distinct: ["city"], select: { city: true } }),
     db.profile.count({ where: { ...where, expertStatus: "APPROVED" } }),
-    db.hostingOffer.count({ where: { status: "PUBLISHED" } }),
+    db.hostingOffer.count({ where: { status: "PUBLISHED", profile: { user: { status: "ACTIVE" } } } }),
   ]);
   const mois: { label: string; n: number }[] = [];
   for (let i = 11; i >= 0; i--) {
@@ -78,7 +78,7 @@ export default async function ChiffresPage() {
             <section>
               <SectionTitle pre="Membres par" em="pays" href="/pays" />
               {parPays.length === 0 ? <p className="text-sm text-muted">Aucun pays renseigné pour l&apos;instant.</p> : (
-                <ul className="space-y-2">{parPays.map((p) => <Barre key={p.country} label={p.country!} n={p._count._all} max={maxPays} href={`/pays/${slugify(p.country!)}`} />)}</ul>
+                <ul className="space-y-2">{parPays.slice(0, 12).map((p) => <Barre key={p.country} label={p.country!} n={p._count._all} max={maxPays} href={`/pays/${slugify(p.country!)}`} />)}</ul>
               )}
             </section>
             <section>
@@ -100,7 +100,7 @@ export default async function ChiffresPage() {
           <aside className="space-y-8">
             <div className="bg-primary-faint p-6 text-sm">
               <h3 className="section-title text-xl">Presse et <em>partenaires</em></h3>
-              <p className="mt-2 text-ink-2">Ces chiffres se mettent à jour toutes les heures. Pour un dossier détaillé ou une interview, écrivez-nous.</p>
+              <p className="mt-2 text-ink-2">Ces chiffres sont calculés à chaque visite. Pour un dossier détaillé ou une interview, écrivez-nous.</p>
               <Link href="/contact?sujet=Presse" className="mt-3 inline-block w-full rounded bg-primary px-4 py-3 text-center text-[0.95rem] font-bold text-white hover:bg-primary-dark">Nous écrire</Link>
             </div>
             <AdSlot slot="SIDE" section="communaute" />

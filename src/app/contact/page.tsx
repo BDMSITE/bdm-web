@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
+import { simples, type Param } from "@/lib/params";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { SiteHeader, SiteFooter, PageBanner } from "@/components/site/chrome";
@@ -8,7 +9,7 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { turnstileSiteKey, verifyTurnstile } from "@/lib/turnstile";
 import { Turnstile } from "@/components/site/turnstile";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata = metaPage("/contact", "Contact", "Une question, un partenariat, un problème sur le site : écrivez à l'équipe de Béninois du Monde et du HCBE.");
 
 /* Formulaire de contact (CDC §7.12). Le message part par e-mail vers l'adresse
    de contact du HCBE (CONTACT_EMAIL) ; aucune adresse n'est affichée sur le site.
@@ -66,10 +67,10 @@ async function contactAction(formData: FormData) {
 
 const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
-export default async function ContactPage({ searchParams }: { searchParams: Promise<{ envoye?: string; erreur?: string; sujet?: string }> }) {
-  const sp = await searchParams;
+export default async function ContactPage({ searchParams }: { searchParams: Promise<Partial<Record<"envoye" | "erreur" | "sujet", Param>>> }) {
+  const sp = simples(await searchParams);
   const sujetInitial = SUJETS.find((s) => s === sp.sujet) ?? SUJETS[0];
-  const erreur = sp.erreur ? ERREURS[sp.erreur] ?? ERREURS.envoi : null;
+  const erreur = sp.erreur ? (Object.hasOwn(ERREURS, sp.erreur) ? ERREURS[sp.erreur] : ERREURS.envoi) : null;
 
   return (
     <>

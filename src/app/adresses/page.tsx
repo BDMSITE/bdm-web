@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { metaPage } from "@/lib/seo";
 import { SectionListPage, type SectionConfig, type SectionSearch } from "@/components/site/section-page";
 
-export const metadata: Metadata = { title: "Les bonnes adresses" };
+export const metadata = metaPage("/adresses", "Les bonnes adresses", "Restaurants, commerces et services béninois dans le monde, recommandés par la communauté.");
 
 const CONFIG: SectionConfig = {
   section: "/adresses",
+  carte: "adresses",
   pre: "Les bonnes",
   em: "adresses",
   desc: "Restaurants, commerces et services béninois dans le monde, proposés par la communauté.",

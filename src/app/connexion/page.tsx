@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { avecSuite, suiteSure } from "@/lib/suite";
 import { PasswordInput } from "@/components/site/password-input";
 import type { Metadata } from "next";
+import { simples, type Param } from "@/lib/params";
 import { SiteHeader, SiteFooter } from "@/components/site/chrome";
 import { loginAction, magicLinkAction } from "@/lib/actions/auth";
 
@@ -27,9 +28,9 @@ const INPUT = "w-full rounded border border-line bg-paper px-3 py-2.5 text-sm fo
 export default async function ConnexionPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<Record<string, Param>>;
 }) {
-  const sp = await searchParams;
+  const sp = simples(await searchParams);
   /* Auth.js colle « ?provider=…&type=… » derrière l'URL de retour déjà paramétrée (/connexion?envoye=1) :
      on ne garde que la valeur avant le second « ? ». */
   const key = Object.entries(sp).map(([k, v]) => `${k}=${(v ?? "").split("?")[0]}`).find((k) => k in MESSAGES);

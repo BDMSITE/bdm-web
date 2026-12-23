@@ -24,7 +24,8 @@ export { NAV };
 const STAFF = new Set(["EDITOR", "MODERATOR", "ADMIN"]);
 
 /* `accueil` : la page d'accueil place elle-même le bandeau « En direct » et la carte. */
-export async function SiteHeader({ accueil = false }: { accueil?: boolean }) {
+/* `fil` : nom exact de la page dans le fil d'Ariane (l'adresse, elle, n'a pas d'accents). */
+export async function SiteHeader({ accueil = false, fil }: { accueil?: boolean; fil?: string }) {
   const [session, carte, counts] = await Promise.all([auth(), accueil ? null : mapData(), accueil ? null : siteCounts()]);
   const user = session?.user ?? null;
   const nonLus = user ? await db.message.count({ where: { toUserId: user.id, readAt: null } }).catch(() => 0) : 0;
@@ -92,7 +93,7 @@ export async function SiteHeader({ accueil = false }: { accueil?: boolean }) {
       </header>
 
       {!accueil && <LiveTicker />}
-      <Crumbs />
+      <Crumbs fil={fil} />
       <span id="contenu" tabIndex={-1} />
 
       {/* Carte : repliée ailleurs que sur l'accueil */}
@@ -140,9 +141,8 @@ const SITEMAP: { title: string; href: string; links: { label: string; href: stri
     title: "Magazine",
     href: "/magazine",
     links: [
-      { label: "Portraits", href: "/magazine" },
+      { label: "Tous les articles", href: "/magazine" },
       { label: "Béninois qui comptent", href: "/magazine/beninois-qui-comptent" },
-      { label: "Actualités", href: "/magazine" },
       { label: "Retour au pays", href: "/retour-au-pays" },
     ],
   },
@@ -158,7 +158,6 @@ const SITEMAP: { title: string; href: string; links: { label: string; href: stri
       { label: "Anciens élèves & promotions", href: "/communaute/anciens" },
       { label: "La diaspora par pays", href: "/pays" },
       { label: "La diaspora en chiffres", href: "/chiffres" },
-      { label: "Articles membres", href: "/magazine" },
     ],
   },
   {
@@ -167,7 +166,7 @@ const SITEMAP: { title: string; href: string; links: { label: string; href: stri
     links: [
       { label: "Offres d'emploi", href: "/emploi" },
       { label: "Espace recruteur", href: "/emploi/recruteurs" },
-      { label: "Déposer une offre", href: "/publier" },
+      { label: "Déposer une offre", href: "/publier?type=JOB" },
     ],
   },
   { title: "Bonnes adresses", href: "/adresses", links: [] },
@@ -177,7 +176,7 @@ const SITEMAP: { title: string; href: string; links: { label: string; href: stri
     title: "Pratique",
     href: "/annonces",
     links: [
-      { label: "Alertes / notifications", href: "/compte" },
+      { label: "Alertes par e-mail", href: "/compte/alertes" },
       { label: "Petites annonces", href: "/annonces" },
       { label: "Entraide : chercher / trouver", href: "/pratique/chercher-trouver" },
       { label: "Guides de démarches", href: "/pratique/demarches" },
@@ -230,7 +229,7 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
               <span className="block font-script text-[1.5rem] leading-none text-accent">
                 du Monde
               </span>
-              <span className="mt-2 block text-[0.65rem] uppercase tracking-[0.25em] text-white/45">
+              <span className="mt-2 block text-[0.65rem] uppercase tracking-[0.25em] text-white/70">
                 Le réseau de la diaspora béninoise
               </span>
             </Link>
@@ -278,7 +277,7 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
                       <li key={l.label}>
                         <Link
                           href={l.href}
-                          className="whitespace-nowrap text-white/65 transition-colors hover:text-accent"
+                          className="whitespace-nowrap text-white/80 transition-colors hover:text-accent"
                         >
                           {l.label}
                         </Link>
@@ -301,7 +300,7 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
             <Link href="/hcbe" className="mt-3 inline-block bg-white p-3 transition hover:bg-paper-2" aria-label="Le HCBE, partenaire officiel de Béninois du Monde">
               <Image src="/images/logo-hcbe.png" alt="Haut Conseil des Béninois de l'Extérieur" width={240} height={85} className="h-auto w-[240px]" />
             </Link>
-            <p className="mt-3 max-w-[280px] text-xs leading-relaxed text-white/55">
+            <p className="mt-3 max-w-[280px] text-xs leading-relaxed text-white/70">
               Le Haut Conseil des Béninois de l&apos;Extérieur, partenaire officiel de Béninois du Monde.
             </p>
           </div>
@@ -325,8 +324,8 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-xs tracking-wide text-white/40">
-              © 2026 Béninois du Monde — HCBE. Tous droits réservés.
+            <p className="mt-6 text-xs tracking-wide text-white/70">
+              © {new Date().getFullYear()} Béninois du Monde — HCBE. Tous droits réservés.
             </p>
           </div>
         </div>
@@ -337,15 +336,18 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
   );
 }
 
-export function SectionTitle({ pre, em, href }: { pre: string; em: string; href?: string }) {
+/* Pas d'espace après une apostrophe ou un trait d'union : « Offres d'emploi », « Qui sommes-nous ». */
+const joint = (pre: string) => (/['’-]$/.test(pre) ? "" : " ");
+
+export function SectionTitle({ pre, em, href, voir = "Tout voir" }: { pre: string; em: string; href?: string; voir?: string }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
       <h2 className="section-title text-2xl sm:text-3xl">
-        {pre} <em>{typo(em)}</em>
+        {pre}{joint(pre)}<em>{typo(em)}</em>
       </h2>
       {href && (
         <Link href={href} className="inline-flex min-h-11 items-center whitespace-nowrap font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
-          Tout voir
+          {voir}
         </Link>
       )}
     </div>
@@ -426,7 +428,7 @@ export function PageBanner({
     <div className={jaune ? "wax-bg-jaune bg-accent text-ink" : "wax-bg bg-primary-darker text-white"}>
       <div className="mx-auto max-w-6xl px-4 py-9 sm:py-12 lg:py-14">
         <h1 className="section-title text-4xl sm:text-5xl">
-          {typo(pre)} <em className={jaune ? "!text-primary-darker" : "!text-accent"}>{typo(em)}</em>
+          {typo(pre)}{joint(pre)}<em className={jaune ? "!text-primary-darker" : "!text-accent"}>{typo(em)}</em>
         </h1>
         {desc && <p className={`mt-4 max-w-2xl text-pretty text-lg leading-relaxed ${jaune ? "" : "text-white/90"}`}>{desc}</p>}
         {children && <div className="mt-6 flex flex-wrap items-center gap-3">{children}</div>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Liste } from "@/components/site/liste";
 import { useActionState, useState } from "react";
 import { Avatar } from "@/components/site/avatar";
 import { LieuFields } from "@/components/site/lieu-fields";
@@ -43,7 +44,7 @@ const KINDS = [
 export function ProfilForm({ values }: { values: ProfilFormValues }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(updateProfileAction, {});
   const [kind, setKind] = useState(values.kind);
-  const [edus, setEdus] = useState(values.educations.length ? values.educations : [EDU_VIDE]);
+  const [edus, setEdus] = useState(() => (values.educations.length ? values.educations : [EDU_VIDE]).map((e, cle) => ({ ...e, cle })));
 
   return (
     <form action={action} className="space-y-6">
@@ -56,9 +57,9 @@ export function ProfilForm({ values }: { values: ProfilFormValues }) {
 
       <div className="space-y-2 border border-line p-5">
         <label htmlFor="kind" className="block text-sm font-bold">Je représente</label>
-        <select id="kind" name="kind" defaultValue={values.kind} onChange={(e) => setKind(e.target.value as ProfilFormValues["kind"])} className={INPUT}>
+        <Liste id="kind" name="kind" defaultValue={values.kind} onChange={(e) => setKind(e.target.value as ProfilFormValues["kind"])} className={INPUT}>
           {KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
-        </select>
+        </Liste>
         <p className="text-xs text-muted">Ce choix décide de l&apos;annuaire où votre fiche apparaît : membres, entreprises, associations ou artistes. Modifiable à tout moment.</p>
         {kind === "COMPANY" && (
           <div className="grid gap-4 pt-3 sm:grid-cols-2">
@@ -68,10 +69,10 @@ export function ProfilForm({ values }: { values: ProfilFormValues }) {
             </div>
             <div>
               <label htmlFor="companySize" className="mb-1 block text-sm font-bold">Taille</label>
-              <select id="companySize" name="companySize" defaultValue={values.companySize} className={INPUT}>
+              <Liste id="companySize" name="companySize" defaultValue={values.companySize} className={INPUT}>
                 <option value="">Non précisée</option>
                 {TAILLES.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
+              </Liste>
             </div>
           </div>
         )}
@@ -151,7 +152,7 @@ export function ProfilForm({ values }: { values: ProfilFormValues }) {
         </div>
         <div className="space-y-3 p-4">
           {edus.map((e, i) => (
-            <div key={i} className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_110px_auto]">
+            <div key={e.cle} className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_110px_auto]">
               <div>
                 <label htmlFor={`edu_school_${i}`} className="mb-1 block text-xs font-bold">École ou université</label>
                 <input id={`edu_school_${i}`} name="edu_school" maxLength={120} defaultValue={e.school} placeholder="Lycée Béhanzin, UAC, Sorbonne…" className={INPUT} />
@@ -172,7 +173,7 @@ export function ProfilForm({ values }: { values: ProfilFormValues }) {
             </div>
           ))}
           {edus.length < MAX_EDU && (
-            <button type="button" onClick={() => setEdus([...edus, EDU_VIDE])} className="inline-flex min-h-10 items-center text-sm font-bold text-primary hover:underline">+ Ajouter une formation</button>
+            <button type="button" onClick={() => setEdus([...edus, { ...EDU_VIDE, cle: Math.max(...edus.map((x) => x.cle)) + 1 }])} className="inline-flex min-h-10 items-center text-sm font-bold text-primary hover:underline">+ Ajouter une formation</button>
           )}
         </div>
       </div>
@@ -184,8 +185,8 @@ export function ProfilForm({ values }: { values: ProfilFormValues }) {
       </div>
 
       <p className="text-xs text-muted">
-        Votre e-mail n&apos;est jamais affiché : les contacts passent par un formulaire relais. La visibilité champ par
-        champ (membres connectés / privé) arrive avec l&apos;espace communauté.
+        Votre e-mail n&apos;est jamais affiché : les contacts passent par un formulaire relais. Tout le reste de cette page
+        est visible sur votre fiche ; laissez vide ce que vous préférez garder pour vous.
       </p>
 
       <div className="flex gap-3 border-t border-line pt-4">

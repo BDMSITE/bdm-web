@@ -1,5 +1,6 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
-import { utcToLocalInput, DEFAULT_TZ } from "@/lib/temps";
+import { utcToLocalInput, jourInput, DEFAULT_TZ } from "@/lib/temps";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -13,11 +14,8 @@ export const metadata: Metadata = { title: "Modifier un contenu" };
 /* Édition admin de n'importe quel contenu (tous types, tous statuts).
    L'accès est filtré par proxy.ts (rôle rédaction / modération / admin). */
 
-const p = (n: number) => String(n).padStart(2, "0");
-/* Date → valeur d'un champ date (AAAA-MM-JJ). */
-const toDateInput = (d: Date | null | undefined) => (d ? `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` : "");
-
 export default async function AdminEditContentPage({ params }: { params: Promise<{ id: string }> }) {
+  await exigerEquipe();
   const { id } = await params;
   const content = await db.content.findUnique({
     where: { id },
@@ -39,7 +37,7 @@ export default async function AdminEditContentPage({ params }: { params: Promise
     lat: content.lat !== null ? String(content.lat) : "",
     lng: content.lng !== null ? String(content.lng) : "",
     featured: content.featured,
-    expiresAt: toDateInput(content.expiresAt),
+    expiresAt: jourInput(content.expiresAt),
     contractType: content.job?.contractType ?? "",
     salary: content.job?.salary ?? "",
     applyMode: content.job?.applyMode ?? "relay_email",
@@ -58,8 +56,8 @@ export default async function AdminEditContentPage({ params }: { params: Promise
     price: content.classified?.price ?? "",
     promoCode: content.deal?.promoCode ?? "",
     conditions: content.deal?.conditions ?? "",
-    validFrom: toDateInput(content.deal?.validFrom),
-    validTo: toDateInput(content.deal?.validTo),
+    validFrom: jourInput(content.deal?.validFrom),
+    validTo: jourInput(content.deal?.validTo),
     helpKind: content.help?.kind ?? "NEED",
     helpCategory: content.help?.category ?? "",
     urgent: content.help?.urgent ?? false,

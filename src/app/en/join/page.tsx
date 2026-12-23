@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { avecSuite, suiteSure } from "@/lib/suite";
 import type { Metadata } from "next";
 import { SiteHeader, SiteFooter, PageBanner, LangSwitch } from "@/components/site/chrome";
 import { InscriptionForm } from "@/app/inscription/form";
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
 /* English sign-up: same form and same account as the French one (one member account,
    free). Server-side validation messages are translated for the common cases. */
 
-export default function JoinPage() {
+export default async function JoinPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string | string[] }> }) {
+  const suite = suiteSure((await searchParams).callbackUrl);
   return (
     <div lang="en">
       <SiteHeader />
@@ -22,11 +24,11 @@ export default function JoinPage() {
         em="free account"
         desc="Individuals, companies, associations, artists: one free member account. You publish directly on the site."
       >
-        <LangSwitch fr="/inscription" en="/en/join" current="en" />
+        <LangSwitch fr={avecSuite("/inscription", suite)} en={avecSuite("/en/join", suite)} current="en" />
       </PageBanner>
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <InscriptionForm turnstileSiteKey={turnstileSiteKey} lang="en" />
+          <InscriptionForm suite={suite} turnstileSiteKey={turnstileSiteKey} lang="en" />
           <aside className="space-y-6">
             <div className="bg-primary-faint p-6">
               <h3 className="section-title text-xl">Free, <em>really</em></h3>
@@ -37,7 +39,7 @@ export default function JoinPage() {
               </ul>
             </div>
             <p className="text-xs leading-relaxed text-muted">
-              Your data stays yours: field-by-field visibility, self-service export and deletion. The site itself is in French;
+              Your data stays yours: you choose whether to appear in the directory, self-service export and deletion. The site itself is in French;
               the <Link href="/en/roots" className="font-bold text-primary hover:underline">Roots</Link> section and the community pages are available in English.{" "}
               <Link href="/legal/confidentialite" className="font-bold text-primary hover:underline">Privacy policy (French)</Link>.
             </p>

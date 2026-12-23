@@ -1,10 +1,11 @@
 "use server";
 
+import { debutDuJour, finDuJour } from "@/lib/temps";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { deposer } from "@/lib/fichiers";
 import type { Prisma } from "@prisma/client";
-import { auth } from "@/lib/auth";
+import { membreEquipe } from "@/lib/equipe";
 import { db } from "@/lib/db";
 import { SLOTS } from "@/lib/pub-slots";
 
@@ -16,11 +17,7 @@ const REGIE = new Set(["REGIE", "ADMIN"]);
 export type RegieState = { ok?: boolean; error?: string; message?: string; champ?: string; id?: string };
 const REFUS = { error: "Accès réservé à la régie publicitaire." } as const;
 
-async function requireRegie() {
-  const session = await auth();
-  if (!session?.user?.id || !REGIE.has(session.user.role ?? "")) return null;
-  return session.user;
-}
+const requireRegie = () => membreEquipe(REGIE);
 
 const vide = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 const optText = (max: number) => z.preprocess(vide, z.string().trim().max(max).optional());
@@ -81,9 +78,12 @@ async function buildData(d: Fields, formData: FormData, id: string | undefined):
   if (upP && typeof upP === "object") return { ok: false, state: upP };
   const image = up ?? d.image ?? null;
   if (d.kind === "IMAGE" && !image) return { ok: false, state: { error: "Un visuel est obligatoire pour une campagne « image ».", champ: "image" } };
-  const startsAt = new Date(d.startsAt);
-  const endsAt = d.endsAt ? new Date(d.endsAt) : null;
-  if (Number.isNaN(startsAt.getTime()) || (endsAt && Number.isNaN(endsAt.getTime()))) return { ok: false, state: { error: "Date invalide." } };
+  /* La campagne couvre ses deux jours limites en entier, à l'heure de Cotonou. */
+  const valide = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+  if (!valide(d.startsAt)) return { ok: false, state: { error: "Date de début invalide.", champ: "startsAt" } };
+  if (d.endsAt && !valide(d.endsAt)) return { ok: false, state: { error: "Date de fin invalide.", champ: "endsAt" } };
+  const startsAt = debutDuJour(d.startsAt);
+  const endsAt = d.endsAt ? finDuJour(d.endsAt) : null;
   if (endsAt && endsAt < startsAt) return { ok: false, state: { error: "La fin doit suivre le début.", champ: "endsAt" } };
   return { ok: true, data: {
     title: d.title, advertiser: d.advertiser, slot: d.slot as Prisma.BannerUncheckedCreateInput["slot"], kind: d.kind, link: d.link, alt: d.alt,

@@ -1,3 +1,4 @@
+import { enLigne } from "@/lib/en-ligne";
 import { db } from "./db";
 import { sendProfileReminder, sendWeeklyDigest, sendMonthlyReport, sendEventReminder, sendMembershipReminder } from "./mail";
 import { RAPPEL_JOURS, fmtEcheance, tarifs, deviseDuPays } from "./adhesion";
@@ -24,7 +25,7 @@ export async function weeklyDigest(budget: number): Promise<number> {
   if (abonnes.length === 0) return 0;
   const pays = [...new Set(abonnes.map((a) => a.country))];
   const contenus = await db.content.findMany({
-    where: { status: "PUBLISHED", publishedAt: { gte: depuis }, country: { in: pays } },
+    where: { ...enLigne(), publishedAt: { gte: depuis }, country: { in: pays } },
     orderBy: { publishedAt: "desc" },
     select: { title: true, slug: true, type: true, country: true, city: true },
   });

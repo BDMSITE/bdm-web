@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { avecSuite, suiteSure } from "@/lib/suite";
 import { PasswordInput } from "@/components/site/password-input";
 import type { Metadata } from "next";
 import { SiteHeader, SiteFooter } from "@/components/site/chrome";
@@ -15,6 +16,8 @@ const MESSAGES: Record<string, { tone: "ok" | "err"; text: string }> = {
   "erreur=trop": { tone: "err", text: "Trop de tentatives : patientez un quart d'heure avant de réessayer." },
   "erreur=inconnu": { tone: "err", text: "Aucun compte avec cette adresse. Vérifiez l'orthographe ou créez votre compte gratuit." },
   "erreur=auth": { tone: "err", text: "Connexion impossible pour le moment. Réessayez dans quelques instants." },
+  "erreur=envoi": { tone: "err", text: "L'e-mail n'a pas pu partir. Réessayez dans quelques instants." },
+  "inscrit=sans_mail": { tone: "err", text: "Votre compte est créé, mais l'e-mail de confirmation n'a pas pu partir. Demandez un nouveau lien ci-dessous pour l'activer." },
   "envoye=1": { tone: "ok", text: "Lien envoyé ! Vérifiez votre boîte mail (dossier indésirables inclus)." },
   "inscrit=1": { tone: "ok", text: "Compte créé ! Un lien de confirmation vous a été envoyé : cliquez dessus pour activer votre compte." },
 };
@@ -31,7 +34,7 @@ export default async function ConnexionPage({
      on ne garde que la valeur avant le second « ? ». */
   const key = Object.entries(sp).map(([k, v]) => `${k}=${(v ?? "").split("?")[0]}`).find((k) => k in MESSAGES);
   const message = key ? MESSAGES[key] : null;
-  const suite = sp.callbackUrl?.startsWith("/") ? sp.callbackUrl : "/compte";
+  const suite = suiteSure(sp.callbackUrl);
 
   return (
     <>
@@ -40,7 +43,7 @@ export default async function ConnexionPage({
         <section className="border border-line p-6">
           <div className="flex items-center justify-between gap-3">
             <h1 className="section-title text-2xl">Se <em>connecter</em></h1>
-            <Link href="/en/sign-in" lang="en" className="text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">English</Link>
+            <Link href={avecSuite("/en/sign-in", suite)} lang="en" className="text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">English</Link>
           </div>
 
           {message && (
@@ -76,6 +79,7 @@ export default async function ConnexionPage({
           </div>
 
           <form action={magicLinkAction} className="space-y-3">
+            <input type="hidden" name="suite" value={suite} />
             <label htmlFor="email-magic" className="block text-sm font-bold">
               Sans mot de passe : recevoir un lien de connexion
             </label>
@@ -83,7 +87,7 @@ export default async function ConnexionPage({
             <button type="submit" className="w-full rounded border-2 border-line py-3 text-base font-bold text-ink-2 hover:border-primary hover:text-primary">
               Recevoir un lien magique par e-mail
             </button>
-            <p className="text-xs text-muted">Mot de passe oublié ? Le lien magique vous connecte sans le saisir.</p>
+            <p className="text-xs text-muted">Mot de passe oublié ? Ce lien vous connecte sans le saisir ; vous pourrez ensuite en choisir un nouveau dans « Sécurité ».</p>
           </form>
         </section>
 
@@ -95,7 +99,7 @@ export default async function ConnexionPage({
               <li key={b} className="flex gap-2"><Check aria-hidden className="mt-0.5 h-4.5 w-4.5 shrink-0 text-primary" strokeWidth={3} />{b}</li>
             ))}
           </ul>
-          <Link href="/inscription" className="mt-5 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
+          <Link href={avecSuite("/inscription", suite)} className="mt-5 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
             Créer mon compte gratuit
           </Link>
         </section>

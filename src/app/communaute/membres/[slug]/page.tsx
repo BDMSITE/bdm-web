@@ -1,3 +1,4 @@
+import { enLigne } from "@/lib/en-ligne";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -28,7 +29,7 @@ async function getProfile(slug: string) {
     include: {
       user: { select: { accountType: true, createdAt: true } },
       keywords: { include: { keyword: true } },
-      contents: { where: { status: "PUBLISHED" }, orderBy: { publishedAt: "desc" }, take: 10 },
+      contents: { where: enLigne(), orderBy: { publishedAt: "desc" }, take: 10 },
       educations: { orderBy: { endYear: "desc" } },
       recommendations: { where: { status: "PUBLISHED" }, orderBy: { createdAt: "desc" }, take: 50, select: { id: true, text: true, createdAt: true, author: { select: { profile: { select: { slug: true, displayName: true, photo: true } } } } } },
     },

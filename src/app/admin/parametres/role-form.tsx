@@ -1,5 +1,6 @@
 "use client";
 
+import { Liste } from "@/components/site/liste";
 import { useActionState } from "react";
 import { setUserRoleAction, addTeamMemberAction, type AdminActionState } from "@/lib/actions/admin";
 
@@ -28,11 +29,11 @@ export function RoleSelect({ id, role, self }: { id: string; role: string; self:
     <form action={action} className="flex flex-col items-start gap-1">
       <input type="hidden" name="id" value={id} />
       <div className="flex flex-nowrap items-center gap-2">
-        <select name="role" defaultValue={role} aria-label="Rôle" className={SELECT}>
+        <Liste name="role" defaultValue={role} aria-label="Rôle" className={SELECT}>
           {ROLE_OPTIONS.map((o) => (
             <option key={o.value} value={o.value} disabled={self && o.value !== "ADMIN"}>{o.label}</option>
           ))}
-        </select>
+        </Liste>
         <button type="submit" disabled={pending} className={BTN}>{pending ? "…" : "Appliquer"}</button>
       </div>
       <Retour state={state} />
@@ -58,11 +59,11 @@ export function AddTeamMemberForm() {
       </div>
       <div>
         <label htmlFor="team-role" className="mb-1 block text-sm font-bold">Rôle</label>
-        <select id="team-role" name="role" defaultValue="ADMIN" className="rounded-xl border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none">
+        <Liste id="team-role" name="role" defaultValue="ADMIN" className="rounded-xl border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none">
           {ROLE_OPTIONS.filter((o) => o.value !== "USER").map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
-        </select>
+        </Liste>
       </div>
       <button
         type="submit"

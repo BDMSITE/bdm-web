@@ -1,5 +1,6 @@
 "use server";
 
+import { parseKeywords, keywordsCreate } from "@/lib/mots-cles";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -66,7 +67,7 @@ export async function updateProfileAction(_prev: ProfileState, formData: FormDat
     return { error: e instanceof Error ? e.message : "Formation invalide." };
   }
 
-  const keywordNames = [...new Set(d.keywords.split(",").map((k) => k.trim()).filter(Boolean))].slice(0, 15);
+  const keywordNames = parseKeywords(d.keywords);
 
   const avant = await db.profile.findUnique({ where: { userId: session.user.id }, select: { city: true, country: true, lat: true, photo: true } });
   if (!avant) return { error: "Votre profil est introuvable : contactez l'équipe du site." };
@@ -75,8 +76,8 @@ export async function updateProfileAction(_prev: ProfileState, formData: FormDat
   let photo: string | null | undefined;
   try {
     const nouvelle = await uploadPhoto(pid, formData.get("photo"));
-    if (nouvelle) { photo = nouvelle; await effacer(avant.photo); }
-    else if (d.removePhoto === "on") { photo = null; await effacer(avant.photo); }
+    if (nouvelle) photo = nouvelle;
+    else if (d.removePhoto === "on") photo = null;
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Photo impossible à enregistrer." };
   }
@@ -119,18 +120,12 @@ export async function updateProfileAction(_prev: ProfileState, formData: FormDat
       educations: { deleteMany: {}, create: educations },
       keywords: {
         deleteMany: {},
-        create: keywordNames.map((name) => ({
-          keyword: {
-            connectOrCreate: {
-              where: { slug: slugify(name) },
-              create: { name, slug: slugify(name), family: "THEME" },
-            },
-          },
-        })),
+        create: keywordsCreate(keywordNames),
       },
     },
     select: { id: true, slug: true },
   });
+  if (photo !== undefined && avant.photo !== photo) await effacer(avant.photo);
 
   await indexProfile(profile.id).catch(() => {});
   revalidatePath("/compte");

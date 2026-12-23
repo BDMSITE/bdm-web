@@ -105,10 +105,23 @@ export function fmtEventPeriode(debut: Date, fin: Date | null | undefined, tz: s
   return `${court(debut)} → ${court(fin)}`;
 }
 
-/** Filtre des événements à venir ou en cours : un festival de huit jours reste affiché jusqu'à sa fin. */
+/** Filtre des événements à venir ou en cours : un festival de huit jours reste affiché jusqu'à sa
+    fin ; sans heure de fin, l'événement reste affiché 24 heures. Même règle que `estTermine`. */
 export function pasTermine(now = new Date()) {
-  return { OR: [{ startsAt: { gte: new Date(now.getTime() - 864e5) } }, { endsAt: { gte: now } }] };
+  return { OR: [{ endsAt: { gte: now } }, { endsAt: null, startsAt: { gte: new Date(now.getTime() - 864e5) } }] };
 }
+
+/** L'événement est-il passé ? Même règle que le filtre `pasTermine`. */
+export function estTermine(e: { startsAt: Date; endsAt?: Date | null }, now = new Date()) {
+  return e.endsAt ? e.endsAt < now : e.startsAt.getTime() < now.getTime() - 864e5;
+}
+
+/* Dates sans heure (retrait du site, bon plan, campagne) : le jour choisi compte en entier,
+   à l'heure de Cotonou. */
+export const debutDuJour = (jour: string) => zonedToUtc(`${jour.slice(0, 10)}T00:00`, DEFAULT_TZ);
+export const finDuJour = (jour: string) => new Date(zonedToUtc(`${jour.slice(0, 10)}T23:59`, DEFAULT_TZ).getTime() + 59_999);
+/** Instant UTC → valeur d'un champ date, à l'heure de Cotonou. */
+export const jourInput = (date: Date | null | undefined) => utcToLocalInput(date, DEFAULT_TZ).slice(0, 10);
 
 /** Complément « · 18:00 à Cotonou » quand l'événement n'est pas au Bénin. */
 export function fmtCotonou(date: Date, tz: string) {
@@ -121,20 +134,29 @@ export function fmtCotonou(date: Date, tz: string) {
 /* ---------- iCal ---------- */
 
 const icsDate = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-const icsText = (s: string) => s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/[,;]/g, (c) => `\\${c}`);
+/* « 20270102 » : jour dans le fuseau de l'événement, pour ceux dont l'heure n'est pas précisée. */
+const icsJour = (d: Date, tz: string, plus = 0) => new Date(Date.parse(utcToLocalInput(d, tz).slice(0, 10)) + plus * 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+function icsPeriode(e: { startsAt: Date; endsAt?: Date | null; timezone?: string | null }) {
+  const tz = isTimezone(e.timezone) ? e.timezone : DEFAULT_TZ;
+  /* La fin d'une journée entière est exclue dans iCal : on ajoute un jour. */
+  if (sansHeure(e.startsAt, tz)) return { jours: true, debut: icsJour(e.startsAt, tz), fin: icsJour(e.endsAt ?? e.startsAt, tz, 1) };
+  return { jours: false, debut: icsDate(e.startsAt), fin: icsDate(e.endsAt ?? new Date(e.startsAt.getTime() + 2 * 3600 * 1000)) };
+}
+const icsText = (s: string) => s.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/[,;]/g, (c) => `\\${c}`);
 
-export type IcsEvent = { uid: string; title: string; description?: string; location?: string; url: string; startsAt: Date; endsAt?: Date | null; updatedAt: Date };
+export type IcsEvent = { uid: string; title: string; description?: string; location?: string; url: string; startsAt: Date; endsAt?: Date | null; timezone?: string | null; updatedAt: Date };
 
 export function buildIcs(events: IcsEvent[], calName = "Béninois du Monde") {
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Beninois du Monde//Agenda//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${icsText(calName)}`];
   for (const e of events) {
-    const end = e.endsAt ?? new Date(e.startsAt.getTime() + 2 * 3600 * 1000);
+    const p = icsPeriode(e);
+    const type = p.jours ? ";VALUE=DATE" : "";
     lines.push(
       "BEGIN:VEVENT",
       `UID:${e.uid}`,
       `DTSTAMP:${icsDate(e.updatedAt)}`,
-      `DTSTART:${icsDate(e.startsAt)}`,
-      `DTEND:${icsDate(end)}`,
+      `DTSTART${type}:${p.debut}`,
+      `DTEND${type}:${p.fin}`,
       `SUMMARY:${icsText(e.title)}`,
       ...(e.description ? [`DESCRIPTION:${icsText(e.description.slice(0, 1000))}`] : []),
       ...(e.location ? [`LOCATION:${icsText(e.location)}`] : []),
@@ -148,8 +170,8 @@ export function buildIcs(events: IcsEvent[], calName = "Béninois du Monde") {
 
 /** Lien « Ajouter à Google Agenda ». */
 export function googleCalendarUrl(e: Omit<IcsEvent, "uid" | "updatedAt">) {
-  const end = e.endsAt ?? new Date(e.startsAt.getTime() + 2 * 3600 * 1000);
-  const p = new URLSearchParams({ action: "TEMPLATE", text: e.title, dates: `${icsDate(e.startsAt)}/${icsDate(end)}`, details: `${e.description ?? ""}\n${e.url}`.trim() });
+  const periode = icsPeriode(e);
+  const p = new URLSearchParams({ action: "TEMPLATE", text: e.title, dates: `${periode.debut}/${periode.fin}`, details: `${e.description ?? ""}\n${e.url}`.trim() });
   if (e.location) p.set("location", e.location);
   return `https://calendar.google.com/calendar/render?${p.toString()}`;
 }

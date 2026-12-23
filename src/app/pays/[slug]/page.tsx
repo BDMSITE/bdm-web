@@ -1,3 +1,4 @@
+import { enLigne } from "@/lib/en-ligne";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -24,7 +25,7 @@ export const revalidate = 900;
 async function resolveCountry(slug: string) {
   const [profils, contenus] = await Promise.all([
     db.profile.findMany({ where: { ...publicProfileWhere(), country: { not: null } }, distinct: ["country"], select: { country: true } }),
-    db.content.findMany({ where: { status: "PUBLISHED", country: { not: null } }, distinct: ["country"], select: { country: true } }),
+    db.content.findMany({ where: { ...enLigne(), country: { not: null } }, distinct: ["country"], select: { country: true } }),
   ]);
   const noms = [...new Set([...profils, ...contenus].map((r) => r.country).filter((c): c is string => Boolean(c)))];
   return noms.find((n) => slugify(n) === slug) ?? null;

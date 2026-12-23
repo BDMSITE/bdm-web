@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: "Ambassades & consulats" };
    et sur chaque page pays. Aucune donnée n'est pré-remplie : tout vient du HCBE. */
 
 export default async function AdminConsulatsPage() {
+  await exigerEquipe();
   const rows = await db.consulate.findMany({ orderBy: [{ country: "asc" }, { kind: "asc" }, { city: "asc" }] });
   const pays = [...new Set(rows.map((r) => r.country))];
   return (

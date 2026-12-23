@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: "Campagne" };
 /* Édition d'une campagne + ses 30 derniers jours de statistiques. */
 
 export default async function AdminBannerPage({ params }: { params: Promise<{ id: string }> }) {
+  await exigerEquipe({ regie: true });
   const { id } = await params;
   const banner = await db.banner.findUnique({ where: { id }, include: { stats: { orderBy: { day: "desc" }, take: 30 } } });
   if (!banner) notFound();

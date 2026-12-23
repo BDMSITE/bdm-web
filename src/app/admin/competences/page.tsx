@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "Experts" };
    passent par la messagerie relais du profil (comptées sur 30 jours). */
 
 export default async function AdminCompetencesPage() {
+  await exigerEquipe();
   const depuis30j = new Date(new Date().getTime() - 30 * 864e5);
   const select = { id: true, slug: true, displayName: true, city: true, country: true, expertDomain: true, expertModes: true, expertPitch: true, expertAt: true, user: { select: { email: true } } };
   const [pending, approved, rejected, contacts] = await Promise.all([

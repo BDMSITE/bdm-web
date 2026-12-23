@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { STAFF_ROLES } from "@/lib/auth.config";
 import { redirect } from "next/navigation";
-import { flag } from "@/lib/settings";
 import { AdminSidebar } from "@/components/admin/sidebar";
 import { AdminTopbar } from "@/components/admin/ui";
 import { AdminMobileNav } from "@/components/admin/mobile-nav";
@@ -14,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 /* Coque du back-office : menu en 7 espaces, recherche de tâche, onglets, zone de travail.
-   L'accès est filtré en amont par proxy.ts (rôle rédaction / modération / admin).
+   L'accès est filtré par proxy.ts puis par lib/equipe.ts (rôle rédaction / modération / admin).
    Les pastilles de la nav sont calculées ici depuis la base. */
 
 const ROLE_LABEL: Record<string, string> = {
@@ -26,13 +25,11 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const [session, attente, deuxFacteursObligatoire] = await Promise.all([auth(), aFaire(), flag("securite.2fa_equipe")]);
-
-  /* 2FA obligatoire pour l'équipe : sans secret TOTP, direction la page Sécurité. */
-  if (deuxFacteursObligatoire && session?.user?.id) {
-    const u = await db.user.findUnique({ where: { id: session.user.id }, select: { twoFactorSecret: true } });
-    if (!u?.twoFactorSecret) redirect("/compte/securite?obligatoire=1");
-  }
+  /* Rôle, suspension et double authentification : contrôlés en base (chaque page le refait,
+     la coque n'étant pas rejouée quand on passe d'une page à l'autre). */
+  const [session, attente] = await Promise.all([auth(), aFaire()]);
+  if (!session?.user?.id) redirect("/connexion?callbackUrl=/admin");
+  if (!STAFF_ROLES.has(session.user.role ?? "")) redirect("/compte?acces=refuse");
 
   const badges = { valider: attente.total };
 

@@ -1,3 +1,4 @@
+import { enLigne } from "@/lib/en-ligne";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteHeader, SiteFooter, AdSlot, PageBanner, SectionTitle } from "@/components/site/chrome";
@@ -36,7 +37,7 @@ export default async function ChiffresPage() {
     db.profile.groupBy({ by: ["country"], where: { ...where, country: { not: null } }, _count: { _all: true }, orderBy: { _count: { country: "desc" } }, take: 12 }),
     db.keyword.findMany({ where: { family: "SECTOR" }, select: { name: true, _count: { select: { profiles: true } } }, orderBy: { profiles: { _count: "desc" } }, take: 10 }),
     db.user.findMany({ where: { status: "ACTIVE", createdAt: { gte: depuis12 } }, select: { createdAt: true } }),
-    db.content.groupBy({ by: ["type"], where: { status: "PUBLISHED" }, _count: { _all: true }, orderBy: { _count: { type: "desc" } } }),
+    db.content.groupBy({ by: ["type"], where: enLigne(), _count: { _all: true }, orderBy: { _count: { type: "desc" } } }),
     db.profile.findMany({ where: { ...where, city: { not: null } }, distinct: ["city"], select: { city: true } }),
     db.profile.count({ where: { ...where, expertStatus: "APPROVED" } }),
     db.hostingOffer.count({ where: { status: "PUBLISHED" } }),

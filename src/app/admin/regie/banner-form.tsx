@@ -1,5 +1,7 @@
 "use client";
 
+import { Liste } from "@/components/site/liste";
+import { jourInput } from "@/lib/temps";
 import { useActionState, useState } from "react";
 import type { Banner } from "@prisma/client";
 import { createBannerAction, updateBannerAction, type RegieState } from "@/lib/actions/regie";
@@ -14,7 +16,7 @@ const INPUT = "w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm f
 const LABEL = "mb-1 block text-sm font-bold";
 const STATUTS = [["DRAFT", "Brouillon"], ["IN_MODERATION", "À valider"], ["PUBLISHED", "En diffusion"], ["REJECTED", "Refusée"], ["ARCHIVED", "Archivée"]] as const;
 
-const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : "");
+const iso = (d: Date | null | undefined) => jourInput(d ? new Date(d) : null);
 
 export function BannerForm({ banner }: { banner?: Banner }) {
   const [state, action, pending] = useActionState<RegieState, FormData>(banner ? updateBannerAction : createBannerAction, {});
@@ -40,9 +42,9 @@ export function BannerForm({ banner }: { banner?: Banner }) {
         </div>
         <div>
           <label htmlFor="slot" className={LABEL}>Emplacement *</label>
-          <select id="slot" name="slot" value={slot} onChange={(e) => setSlot(e.target.value as typeof slot)} className={INPUT}>
+          <Liste id="slot" name="slot" value={slot} onChange={(e) => setSlot(e.target.value as typeof slot)} className={INPUT}>
             {SLOTS.map((s) => <option key={s.code} value={s.code}>{s.label} — {s.desktop.w}×{s.desktop.h}</option>)}
-          </select>
+          </Liste>
           <p className="mt-1 text-xs text-muted">{spec.where} Mobile : {spec.mobile.w}×{spec.mobile.h}.</p>
         </div>
         <div>
@@ -117,9 +119,9 @@ export function BannerForm({ banner }: { banner?: Banner }) {
         </div>
         <div>
           <label htmlFor="status" className={LABEL}>Statut</label>
-          <select id="status" name="status" defaultValue={banner?.status ?? "DRAFT"} className={INPUT}>
+          <Liste id="status" name="status" defaultValue={banner?.status ?? "DRAFT"} className={INPUT}>
             {STATUTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select>
+          </Liste>
         </div>
       </div>
 

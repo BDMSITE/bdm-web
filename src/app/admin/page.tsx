@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ContentType } from "@prisma/client";
@@ -29,6 +30,7 @@ const GESTES = [
 ];
 
 export default async function AdminAccueil() {
+  await exigerEquipe();
   const now = new Date();
   const il7j = new Date(now.getTime() - 7 * JOUR);
   const [session, attente, maint, file, parType, portraits, experts, sections, consulats, membres, inscrits7j, publies7j, abonnes, activite] = await Promise.all([

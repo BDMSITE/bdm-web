@@ -10,7 +10,7 @@ export const STAFF_ROLES = new Set(["EDITOR", "MODERATOR", "REGIE", "ADMIN"]);
 export const REGIE_ONLY = ["/admin/regie"];
 
 export const authConfig = {
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt", maxAge: 7 * 24 * 3600 },
   pages: {
     signIn: "/connexion",
     verifyRequest: "/connexion?envoye=1",
@@ -43,6 +43,8 @@ export const authConfig = {
       session.user.id = token.sub ?? "";
       session.user.role = token.role as Role | undefined;
       session.user.accountType = token.accountType as AccountType | undefined;
+      session.user.deuxFacteurs = Boolean(token.deuxFacteurs);
+      session.user.lienLe = typeof token.lienLe === "number" ? token.lienLe : undefined;
       return session;
     },
   },

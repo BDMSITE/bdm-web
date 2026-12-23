@@ -19,10 +19,10 @@ export default async function MessagesPage({ searchParams }: Props) {
   const [session, sp] = await Promise.all([auth(), searchParams]);
   const me = session!.user.id;
 
-  const roots = await db.message.findMany({
+  const fils = await db.message.findMany({
     where: { parentId: null, OR: [{ fromUserId: me }, { toUserId: me }] },
     orderBy: { createdAt: "desc" },
-    take: 50,
+    take: 300,
     include: {
       from: { select: { id: true, profile: { select: { displayName: true, slug: true } } } },
       to: { select: { userId: true, displayName: true, slug: true } },
@@ -30,6 +30,9 @@ export default async function MessagesPage({ searchParams }: Props) {
       replies: { orderBy: { createdAt: "asc" }, include: { from: { select: { id: true, profile: { select: { displayName: true } } } } } },
     },
   });
+  // La conversation qui vient de bouger est en tête, comme dans toute messagerie.
+  const dernier = (f: (typeof fils)[number]) => f.replies.at(-1)?.createdAt ?? f.createdAt;
+  const roots = fils.sort((a, b) => dernier(b).getTime() - dernier(a).getTime());
   const nonLus = await db.message.count({ where: { toUserId: me, readAt: null } });
 
   const blocked = new Set((await db.userBlock.findMany({ where: { blockerId: me }, select: { blockedId: true } })).map((b) => b.blockedId));
@@ -61,7 +64,7 @@ export default async function MessagesPage({ searchParams }: Props) {
         <EmptyState title="Aucun message" text="Écrivez à un membre depuis sa fiche, ou répondez à une offre ou une annonce : la conversation apparaîtra ici." href="/communaute/membres" cta="Voir l'annuaire" />
       ) : (
         <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <ul className="divide-y divide-line border border-line">
+          <ul className="max-h-[70vh] divide-y divide-line self-start overflow-y-auto border border-line">
             {roots.map((r) => {
               const a = autre(r);
               const unread = r.toUserId === me && !r.readAt || r.replies.some((x) => x.from.id !== me && !x.readAt);
@@ -70,7 +73,7 @@ export default async function MessagesPage({ searchParams }: Props) {
                   <Link href={`/compte/messages?fil=${r.id}`} className={`block px-4 py-3 text-sm hover:bg-primary-faint ${current?.id === r.id ? "bg-primary-faint" : ""}`}>
                     <p className={`truncate ${unread ? "font-extrabold" : "font-semibold"}`}>{a.name}</p>
                     {r.content && <p className="truncate text-xs text-muted">{r.content.title}</p>}
-                    <p className="text-xs text-muted">{fmtDate(r.createdAt, { day: "numeric", month: "short" })}</p>
+                    <p className="text-xs text-muted">{fmtDate(dernier(r), { day: "numeric", month: "short" })}</p>
                   </Link>
                 </li>
               );
@@ -102,7 +105,7 @@ export default async function MessagesPage({ searchParams }: Props) {
                 })}
               </ol>
               <div className="border-t border-line p-4">
-                <RelayForm parentId={current.id} label="Répondre" compact />
+                <RelayForm key={current.id} parentId={current.id} label="Répondre" compact />
               </div>
             </section>
           )}

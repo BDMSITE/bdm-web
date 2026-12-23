@@ -1,3 +1,4 @@
+import { enLigne } from "@/lib/en-ligne";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { auth } from "@/lib/auth";
@@ -29,7 +30,7 @@ export default async function ComptePage({ searchParams }: { searchParams: Promi
       take: 5,
       select: { id: true, title: true, type: true, status: true },
     }),
-    db.content.count({ where: { ownerProfile: { userId }, status: "PUBLISHED" } }),
+    db.content.count({ where: { ownerProfile: { userId }, ...enLigne() } }),
     db.alert.count({ where: { userId } }),
     db.alert.findMany({ where: { userId }, take: 3, select: { id: true, keywordIds: true } }),
     db.message.count({ where: { toUserId: userId, readAt: null } }),

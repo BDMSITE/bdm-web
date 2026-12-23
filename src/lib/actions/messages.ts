@@ -1,11 +1,13 @@
 "use server";
 
+import { enLigne } from "@/lib/en-ligne";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { sendRelayNotification, sendApplicationReceipt } from "@/lib/mail";
+import { sendRelayNotification, sendApplicationReceipt, sendExternalApplication } from "@/lib/mail";
+import { signToken } from "@/lib/signed-token";
 import { contentHref } from "@/lib/routes";
 import { SITE_URL as BASE_URL } from "@/lib/site-url";
 
@@ -38,6 +40,7 @@ export async function sendMessageAction(_prev: RelayState, formData: FormData): 
   if (!(await quota(session.user.id))) return { error: "Vous avez envoyé beaucoup de messages : réessayez dans une heure." };
 
   let toProfileId = d.toProfileId ?? null;
+  let filId = d.parentId ?? null;
   let contentId = d.contentId ?? null;
   if (d.parentId) {
     const parent = await db.message.findUnique({ where: { id: d.parentId }, include: { from: { include: { profile: { select: { id: true } } } }, to: { select: { userId: true } } } });
@@ -47,11 +50,19 @@ export async function sendMessageAction(_prev: RelayState, formData: FormData): 
     if (!isRecipient && !isSender) return { error: "Conversation introuvable." };
     toProfileId = isRecipient ? parent.from.profile?.id ?? null : parent.toProfileId;
     contentId = parent.contentId;
+    filId = parent.parentId ?? parent.id;
     if (!toProfileId) return { error: "Ce membre n'a plus de profil." };
   } else if (contentId) {
-    const c = await db.content.findUnique({ where: { id: contentId, status: "PUBLISHED" }, select: { ownerProfileId: true } });
-    if (!c?.ownerProfileId) return { error: "Ce contenu n'a pas d'auteur joignable." };
-    toProfileId = c.ownerProfileId;
+    const c = await db.content.findUnique({ where: { id: contentId }, select: { ownerProfileId: true, ownerProfile: { select: { userId: true } } } });
+    /* Le recruteur répond à un candidat depuis « Candidatures reçues », même si l'offre est terminée. */
+    const candidat = toProfileId && c?.ownerProfile?.userId === session.user.id
+      ? await db.application.findFirst({ where: { contentId, user: { profile: { id: toProfileId } } }, select: { id: true } })
+      : null;
+    if (!candidat) {
+      const visible = await db.content.count({ where: { AND: [{ id: contentId }, enLigne()] } });
+      if (!visible || !c?.ownerProfileId) return { error: "Cette publication n'est plus en ligne, ou son auteur n'est pas joignable." };
+      toProfileId = c.ownerProfileId;
+    }
   }
   if (!toProfileId) return { error: "Destinataire manquant." };
 
@@ -65,13 +76,14 @@ export async function sendMessageAction(_prev: RelayState, formData: FormData): 
   const fromProfile = await db.profile.findUnique({ where: { userId: session.user.id }, select: { displayName: true } });
   const content = contentId ? await db.content.findUnique({ where: { id: contentId }, select: { title: true } }) : null;
 
-  await db.message.create({
-    data: { fromUserId: session.user.id, toProfileId, toUserId: to.user.id, contentId, parentId: d.parentId ?? null, body: d.body },
+  const { id } = await db.message.create({
+    data: { fromUserId: session.user.id, toProfileId, toUserId: to.user.id, contentId, parentId: filId, body: d.body },
+    select: { id: true },
   });
 
   const fromName = fromProfile?.displayName ?? "Un membre";
   const subject = content ? `Message au sujet de « ${content.title} »` : `Nouveau message de ${fromName}`;
-  await sendRelayNotification(to.user.email, fromName, subject, d.body, `${BASE_URL}/compte/messages`).catch(() => {});
+  await sendRelayNotification(to.user.email, fromName, subject, d.body, `${BASE_URL}/compte/messages?fil=${filId ?? id}`).catch(() => {});
 
   revalidatePath("/compte/messages");
   return { ok: true };
@@ -91,22 +103,29 @@ export async function applyAction(_prev: RelayState, formData: FormData): Promis
   const d = parsed.data;
 
   const offre = await db.content.findUnique({
-    where: { id: d.contentId, status: "PUBLISHED", type: { in: ["JOB", "INTERNSHIP"] } },
-    include: { ownerProfile: { include: { user: { select: { id: true, email: true, status: true } } } } },
+    where: { id: d.contentId, ...enLigne(), type: { in: ["JOB", "INTERNSHIP"] } },
+    include: { job: true, ownerProfile: { include: { user: { select: { id: true, email: true, status: true } } } } },
   });
   if (!offre) return { error: "Cette offre n'est plus disponible." };
   if (offre.ownerProfile?.user.id === session.user.id) return { error: "Vous êtes l'auteur de cette offre." };
-  if (await db.application.findUnique({ where: { contentId_userId: { contentId: d.contentId, userId: session.user.id } } })) {
-    return { error: "Vous avez déjà postulé à cette offre." };
-  }
 
   const me = await db.profile.findUnique({ where: { userId: session.user.id }, select: { displayName: true, cvUrl: true } });
   const cvUrl = d.cvUrl || me?.cvUrl || null;
-  await db.application.create({ data: { contentId: d.contentId, userId: session.user.id, message: d.message, cvUrl } });
+  /* L'unicité est tenue par la base : deux clics rapprochés ne créent qu'une candidature. */
+  const { count } = await db.application.createMany({ data: [{ contentId: d.contentId, userId: session.user.id, message: d.message, cvUrl }], skipDuplicates: true });
+  if (!count) return { error: "Vous avez déjà postulé à cette offre." };
 
   if (offre.ownerProfile?.user.status === "ACTIVE") {
     const texte = `${d.message}${cvUrl ? `\n\nCV : ${cvUrl.startsWith("/") ? BASE_URL + cvUrl : cvUrl}` : ""}`;
-    await sendRelayNotification(offre.ownerProfile.user.email, me?.displayName ?? "Un membre", `Candidature : ${offre.title}`, texte, `${BASE_URL}/compte/candidatures-recues`).catch(() => {});
+    await sendRelayNotification(offre.ownerProfile.user.email, me?.displayName ?? "Un membre", `Candidature : ${offre.title}`, texte, `${BASE_URL}/compte/candidatures-recues`).catch((e) => console.error("[candidature] e-mail au recruteur non parti", e));
+  } else if (!offre.ownerProfile && offre.job?.applyMode !== "link") {
+    /* Offre publiée par l'équipe : la candidature part par e-mail au recruteur, sinon à l'équipe. */
+    const recruteur = offre.job?.applyMode === "relay_email" ? offre.job.applyTarget : null;
+    await sendExternalApplication(recruteur, {
+      titre: offre.title, nom: me?.displayName ?? "Un membre", email: session.user.email ?? "", message: d.message,
+      cv: cvUrl?.startsWith("/api/cv/") ? `${BASE_URL}${cvUrl}?jeton=${signToken({ purpose: "cv", route: cvUrl }, 60 * 86400)}` : cvUrl,
+      href: `${BASE_URL}${contentHref(offre.type, offre.slug)}`,
+    }).catch((e) => console.error("[candidature] e-mail au recruteur non parti", e));
   }
 
   if (session.user.email) {

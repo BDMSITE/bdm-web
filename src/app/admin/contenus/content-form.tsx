@@ -1,5 +1,6 @@
 "use client";
 
+import { Liste } from "@/components/site/liste";
 import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { TimezoneSelect } from "@/components/site/timezone-select";
@@ -126,9 +127,9 @@ export function ContentForm(props: Props) {
       {props.mode === "create" && props.typeOptions && props.typeOptions.length > 1 ? (
         <div>
           <label htmlFor="type" className={LABEL}>Type de contenu *</label>
-          <select id="type" name="type" value={type} onChange={(e) => setType(e.target.value as ContentType)} className={`${INPUT} sm:w-1/2`}>
+          <Liste id="type" name="type" value={type} onChange={(e) => setType(e.target.value as ContentType)} className={`${INPUT} sm:w-1/2`}>
             {props.typeOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
+          </Liste>
         </div>
       ) : (
         props.mode === "create" && <input type="hidden" name="type" value={type} />
@@ -181,9 +182,9 @@ export function ContentForm(props: Props) {
         <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
           <div>
             <label htmlFor="contractType" className={LABEL}>Type de contrat *</label>
-            <select id="contractType" name="contractType" defaultValue={values.contractType} aria-invalid={invalid("contractType")} className={INPUT}>
+            <Liste id="contractType" name="contractType" defaultValue={values.contractType} aria-invalid={invalid("contractType")} className={INPUT}>
               {withCurrent(type === "JOB" ? CONTRACTS_JOB : CONTRACTS_INTERNSHIP, values.contractType).map((c) => <option key={c}>{c}</option>)}
-            </select>
+            </Liste>
           </div>
           <div>
             <label htmlFor="salary" className={LABEL}>Rémunération <span className="font-normal text-muted">(facultatif)</span></label>
@@ -191,11 +192,11 @@ export function ContentForm(props: Props) {
           </div>
           <div>
             <label htmlFor="applyMode" className={LABEL}>Mode de candidature *</label>
-            <select id="applyMode" name="applyMode" value={applyMode} onChange={(e) => setApplyMode(e.target.value)} className={INPUT}>
+            <Liste id="applyMode" name="applyMode" value={applyMode} onChange={(e) => setApplyMode(e.target.value)} className={INPUT}>
               <option value="relay_email">E-mail relais (jamais affiché)</option>
               <option value="form">Formulaire du site</option>
               <option value="link">Lien externe</option>
-            </select>
+            </Liste>
           </div>
           <div>
             <label htmlFor="applyTarget" className={LABEL}>
@@ -233,9 +234,9 @@ export function ContentForm(props: Props) {
           </div>
           <div>
             <label htmlFor="category" className={LABEL}>Catégorie</label>
-            <select id="category" name="category" defaultValue={values.category} className={INPUT}>
+            <Liste id="category" name="category" defaultValue={values.category} className={INPUT}>
               {withCurrent(CATEGORIES_EVENT, values.category).map((c) => <option key={c}>{c}</option>)}
-            </select>
+            </Liste>
           </div>
           <div>
             <label htmlFor="ticketUrl" className={LABEL}>Billetterie <span className="font-normal text-muted">(adresse web, facultatif)</span></label>
@@ -256,9 +257,9 @@ export function ContentForm(props: Props) {
         <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
           <div>
             <label htmlFor="category" className={LABEL}>Catégorie *</label>
-            <select id="category" name="category" defaultValue={values.category} aria-invalid={invalid("category")} className={INPUT}>
+            <Liste id="category" name="category" defaultValue={values.category} aria-invalid={invalid("category")} className={INPUT}>
               {withCurrent(type === "MEMORY_PLACE" ? CATEGORIES_MEMORY : CATEGORIES_PLACE, values.category).map((c) => <option key={c}>{c}</option>)}
-            </select>
+            </Liste>
           </div>
           <div>
             <label htmlFor="address" className={LABEL}>Adresse</label>
@@ -283,9 +284,9 @@ export function ContentForm(props: Props) {
         <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
           <div>
             <label htmlFor="category" className={LABEL}>Catégorie *</label>
-            <select id="category" name="category" defaultValue={values.category} aria-invalid={invalid("category")} className={INPUT}>
+            <Liste id="category" name="category" defaultValue={values.category} aria-invalid={invalid("category")} className={INPUT}>
               {withCurrent(CATEGORIES_CLASSIFIED, values.category).map((c) => <option key={c}>{c}</option>)}
-            </select>
+            </Liste>
           </div>
           <div>
             <label htmlFor="price" className={LABEL}>Prix <span className="font-normal text-muted">(facultatif)</span></label>
@@ -298,15 +299,15 @@ export function ContentForm(props: Props) {
         <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-3">
           <div>
             <label htmlFor="helpKind" className={LABEL}>Il s&apos;agit de… *</label>
-            <select id="helpKind" name="helpKind" defaultValue={values.helpKind || "NEED"} aria-invalid={invalid("helpKind")} className={INPUT}>
+            <Liste id="helpKind" name="helpKind" defaultValue={values.helpKind || "NEED"} aria-invalid={invalid("helpKind")} className={INPUT}>
               {(["NEED", "OFFER"] as const).map((k) => <option key={k} value={k}>{HELP_KIND_LABEL[k]}</option>)}
-            </select>
+            </Liste>
           </div>
           <div>
             <label htmlFor="helpCategory" className={LABEL}>Catégorie d&apos;entraide *</label>
-            <select id="helpCategory" name="helpCategory" defaultValue={values.helpCategory} aria-invalid={invalid("helpCategory")} className={INPUT}>
+            <Liste id="helpCategory" name="helpCategory" defaultValue={values.helpCategory} aria-invalid={invalid("helpCategory")} className={INPUT}>
               {withCurrent([...HELP_CATEGORIES], values.helpCategory).map((c) => <option key={c}>{c}</option>)}
-            </select>
+            </Liste>
           </div>
           <label className="flex items-center gap-2.5 self-end pb-2 text-sm">
             <input type="checkbox" name="urgent" defaultChecked={values.urgent} className="h-4 w-4 accent-primary" />
@@ -341,14 +342,14 @@ export function ContentForm(props: Props) {
         <div>
           <label htmlFor="status" className={LABEL}>Que faire maintenant ?</label>
           {props.mode === "create" ? (
-            <select id="status" name="status" defaultValue="DRAFT" className={INPUT}>
+            <Liste id="status" name="status" defaultValue="DRAFT" className={INPUT}>
               <option value="DRAFT">Garder en brouillon (invisible)</option>
               <option value="PUBLISHED">Publier tout de suite</option>
-            </select>
+            </Liste>
           ) : (
-            <select id="status" name="status" defaultValue={ADMIN_STATUSES.includes(props.status as (typeof ADMIN_STATUSES)[number]) ? props.status : "DRAFT"} className={INPUT}>
+            <Liste id="status" name="status" defaultValue={ADMIN_STATUSES.includes(props.status as (typeof ADMIN_STATUSES)[number]) ? props.status : "DRAFT"} className={INPUT}>
               {ADMIN_STATUSES.map((s) => <option key={s} value={s}>{CONTENT_STATUS_LABEL[s]}</option>)}
-            </select>
+            </Liste>
           )}
           {props.mode === "edit" && (props.status === "SCHEDULED" || props.status === "EXPIRED") && (
             <p className={HINT}>État actuel : {CONTENT_STATUS_LABEL[props.status]} (choisissez le nouvel état ci-dessus).</p>

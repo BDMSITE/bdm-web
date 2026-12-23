@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { AccountType } from "@prisma/client";
@@ -33,6 +34,7 @@ const TYPE_LABEL_SINGULIER: Record<AccountType, string> = {
 };
 
 export default async function AdminCommunautePage({ searchParams }: { searchParams: Promise<{ q?: string; type?: string; statut?: string; page?: string }> }) {
+  await exigerEquipe();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 80);
   const type = (["MEMBER", "COMPANY", "ASSOCIATION", "ARTIST"] as const).find((t) => t === sp.type);

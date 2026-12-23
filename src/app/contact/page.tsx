@@ -17,6 +17,7 @@ export const metadata: Metadata = { title: "Contact" };
 const SUJETS = [
   "Question générale",
   "Question au HCBE",
+  "Adhésion HCBE",
   "Devenir annonceur / partenaire",
   "Recruteur",
   "Presse",
@@ -28,7 +29,7 @@ const schema = z.object({
   nom: z.string().trim().min(2, "nom").max(120, "nom"),
   email: z.email("email"),
   sujet: z.enum(SUJETS, { error: "sujet" }),
-  message: z.string().trim().min(20, "message").max(5000, "message"),
+  message: z.string().trim().min(20, "message").max(5000, "long"),
   consent: z.literal("on", { error: "consent" }),
   website: z.string().max(0, "spam").optional(),
 });
@@ -38,21 +39,22 @@ const ERREURS: Record<string, string> = {
   email: "Adresse e-mail invalide.",
   sujet: "Choisissez un sujet.",
   message: "Votre message doit faire au moins 20 caractères.",
+  long: "Votre message est trop long : 5 000 caractères au maximum.",
   consent: "Vous devez accepter le traitement de votre demande.",
   spam: "Le formulaire n'a pas pu être envoyé.",
   envoi: "Envoi impossible pour le moment. Réessayez dans quelques instants.",
   trop: "Trop de messages envoyés depuis votre connexion : réessayez dans une heure.",
-  robot: "Vérification anti-robot échouée : rechargez la page et réessayez.",
+  robot: "Vérification anti-robot échouée : attendez la coche verte et réessayez.",
 };
 
 async function contactAction(formData: FormData) {
   "use server";
-  const ip = await clientIp();
-  if (!(await rateLimit(`contact:${ip}`, 5, 3600))) redirect("/contact?erreur=trop");
-  if (!(await verifyTurnstile(String(formData.get("cf-turnstile-response") ?? ""), ip))) redirect("/contact?erreur=robot");
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) redirect(`/contact?erreur=${parsed.error.issues[0].message}`);
   const d = parsed.data;
+  const ip = await clientIp();
+  if (!(await rateLimit(`contact:${ip}`, 20, 3600))) redirect("/contact?erreur=trop");
+  if (!(await verifyTurnstile(String(formData.get("cf-turnstile-response") ?? ""), ip))) redirect("/contact?erreur=robot");
   try {
     await sendContactMessage({ name: d.nom, email: d.email.toLowerCase() }, d.sujet, d.message);
   } catch (e) {
@@ -111,7 +113,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               </div>
               <div>
                 <label htmlFor="message" className="mb-1 block text-sm font-bold">Votre message *</label>
-                <textarea id="message" name="message" rows={6} required minLength={20} className={INPUT} />
+                <textarea id="message" name="message" rows={6} required minLength={20} maxLength={5000} className={INPUT} />
               </div>
               {/* Anti-spam : champ invisible pour les humains, rempli par les robots */}
               <div className="hidden" aria-hidden="true">

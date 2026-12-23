@@ -1,3 +1,4 @@
+import { enLigne } from "@/lib/en-ligne";
 import { NextResponse } from "next/server";
 import type { ContentType } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -30,7 +31,7 @@ export async function GET(req: Request) {
     const types = ((a.contentTypes as string[]) ?? []) as ContentType[];
     if (!keywordIds.length || !types.length) continue;
     const contents = await db.content.findMany({
-      where: { status: "PUBLISHED", publishedAt: { gt: since }, type: { in: types }, keywords: { some: { keywordId: { in: keywordIds } } } },
+      where: { ...enLigne(now), publishedAt: { gt: since }, type: { in: types }, keywords: { some: { keywordId: { in: keywordIds } } } },
       orderBy: { publishedAt: "desc" },
       take: 20,
       select: { title: true, slug: true, type: true },

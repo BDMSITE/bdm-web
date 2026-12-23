@@ -1,5 +1,6 @@
 "use server";
 
+import { enLigne } from "@/lib/en-ligne";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -41,7 +42,7 @@ export async function recommendAction(_prev: RecoState, formData: FormData): Pro
     if (!p) return { error: "Membre introuvable." };
     target = { profileHref: profileHref(p.slug), email: p.user.email, prenom: p.displayName.split(" ")[0], emailOk: true };
   } else {
-    const c = await db.content.findFirst({ where: { id: d.contentId!, type: "PLACE", status: "PUBLISHED" }, select: { slug: true, type: true, ownerProfileId: true } });
+    const c = await db.content.findFirst({ where: { id: d.contentId!, type: "PLACE", ...enLigne() }, select: { slug: true, type: true, ownerProfileId: true } });
     if (!c) return { error: "Adresse introuvable." };
     if (c.ownerProfileId === me.profile.id) return { error: "Vous ne pouvez pas recommander votre propre adresse." };
     target = { contentHref: contentHref(c.type, c.slug) };

@@ -1,5 +1,6 @@
 "use client";
 
+import { Liste } from "@/components/site/liste";
 import { useActionState } from "react";
 import { saveConsulateAction, deleteConsulateAction, type AdminActionState } from "@/lib/actions/admin";
 import { PAYS, PAYS_FREQUENTS } from "@/lib/pays";
@@ -39,9 +40,9 @@ export function ConsulateForm({ values }: { values?: ConsulateValues }) {
         </div>
         <div>
           <label htmlFor={`c-kind-${v.id ?? "new"}`} className="mb-1 block text-xs font-bold">Type *</label>
-          <select id={`c-kind-${v.id ?? "new"}`} name="kind" defaultValue={v.kind} className={INPUT}>
+          <Liste id={`c-kind-${v.id ?? "new"}`} name="kind" defaultValue={v.kind} className={INPUT}>
             {KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
-          </select>
+          </Liste>
         </div>
         <div className="sm:col-span-3">
           <label htmlFor={`c-name-${v.id ?? "new"}`} className="mb-1 block text-xs font-bold">Nom officiel *</label>

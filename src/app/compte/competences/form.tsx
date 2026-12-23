@@ -1,5 +1,6 @@
 "use client";
 
+import { Liste } from "@/components/site/liste";
 import { useActionState } from "react";
 import { proposeExpertAction, withdrawExpertAction, type MemberServiceState } from "@/lib/actions/services-membre";
 import { EXPERT_DOMAINS, EXPERT_MODES } from "@/lib/competences";
@@ -17,10 +18,10 @@ export function ExpertForm({ values, status }: { values: { domain: string; modes
         {msg && <p role="status" className="rounded border border-primary bg-primary-faint px-3 py-2.5 text-sm text-primary-dark">{msg}</p>}
         <div>
           <label htmlFor="domain" className="mb-1 block text-sm font-bold">Domaine principal *</label>
-          <select id="domain" name="domain" required defaultValue={values.domain} className={INPUT}>
+          <Liste id="domain" name="domain" required defaultValue={values.domain} className={INPUT}>
             <option value="">Choisir…</option>
             {EXPERT_DOMAINS.map((d) => <option key={d} value={d}>{d}</option>)}
-          </select>
+          </Liste>
         </div>
         <fieldset>
           <legend className="mb-2 text-sm font-bold">Comment je peux contribuer *</legend>

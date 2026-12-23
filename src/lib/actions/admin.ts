@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma, type ContentType } from "@prisma/client";
-import { auth } from "@/lib/auth";
+import { membreEquipe } from "@/lib/equipe";
 import { db } from "@/lib/db";
 import { normalizeCountry, normalizeCity } from "@/lib/pays";
-import { zonedToUtc } from "@/lib/temps";
+import { zonedToUtc, debutDuJour, finDuJour, estTermine } from "@/lib/temps";
 import { sendModerationResult, sendPublicationRemoved, sendProVerified, sendRecommendationNotice, sendMembershipConfirmed } from "@/lib/mail";
 import { activerAdhesion, fmtEcheance, PLAN_LABEL } from "@/lib/adhesion";
 import { notifyHelpVolunteers } from "@/lib/entraide-alertes";
@@ -30,11 +30,7 @@ const STAFF = new Set(["EDITOR", "MODERATOR", "ADMIN"]);
 
 export type AdminActionState = { ok?: boolean; error?: string; message?: string };
 
-async function requireStaff() {
-  const session = await auth();
-  if (!session?.user?.id || !STAFF.has(session.user.role ?? "")) return null;
-  return session.user;
-}
+const requireStaff = () => membreEquipe(STAFF);
 
 const REFUS = { error: "Accès réservé à l'administration." } as const;
 
@@ -299,7 +295,6 @@ export async function createArticleAction(_prev: AdminActionState, formData: For
   const d = parsed.data;
 
   const profile = await db.profile.findUnique({ where: { userId: user.id }, select: { id: true } });
-  const keywordNames = [...new Set(d.keywords.split(",").map((k) => k.trim()).filter(Boolean))].slice(0, 15);
   const slug = await uniqueSlug(d.title);
 
   let cover: string | null;
@@ -321,16 +316,7 @@ export async function createArticleAction(_prev: AdminActionState, formData: For
       status: d.status,
       publishedAt: d.status === "PUBLISHED" ? new Date() : null,
       ownerProfileId: profile?.id ?? null,
-      keywords: {
-        create: keywordNames.map((name) => ({
-          keyword: {
-            connectOrCreate: {
-              where: { slug: slugify(name) },
-              create: { name, slug: slugify(name), family: "THEME" },
-            },
-          },
-        })),
-      },
+      keywords: { create: keywordsCreate(parseKeywords(d.keywords)) },
     },
     select: { id: true, slug: true },
   });
@@ -396,7 +382,7 @@ type AdminFields = z.infer<typeof adminFields>;
 const ARTICLE_TYPES = new Set<string>(["ARTICLE", "MEMBER_ARTICLE"]);
 
 function invalidDate(s: string | undefined) {
-  return s !== undefined && Number.isNaN(new Date(s).getTime());
+  return s !== undefined && (!/^\d{4}-\d{2}-\d{2}/.test(s) || Number.isNaN(new Date(s).getTime()));
 }
 
 function refineAdmin(type: ContentType, d: AdminFields, ctx: z.RefinementCtx) {
@@ -427,7 +413,8 @@ function refineAdmin(type: ContentType, d: AdminFields, ctx: z.RefinementCtx) {
   }
 }
 
-const date = (s: string | undefined) => (s ? new Date(s) : null);
+/* « Retirer du site le 3 » : la fiche reste visible toute la journée du 3, heure de Cotonou. */
+const dernierJour = (s: string | undefined) => (s ? finDuJour(s) : null);
 
 /* Valeurs des tables de détails : celles du guichet Publier + champs réservés à l'équipe. */
 function adminDetailValues(type: ContentType, d: AdminFields) {
@@ -438,7 +425,7 @@ function adminDetailValues(type: ContentType, d: AdminFields) {
   if (base.classified) return { classified: base.classified };
   if (base.help) return { help: base.help };
   if (type === "MEMORY_PLACE") return { place: { category: d.category!, address: d.address ?? null, phone: d.phone ?? null, hours: d.hours ?? null, verified: d.verified } };
-  if (type === "DEAL") return { deal: { promoCode: d.promoCode ?? null, conditions: d.conditions ?? null, validFrom: date(d.validFrom), validTo: date(d.validTo) } };
+  if (type === "DEAL") return { deal: { promoCode: d.promoCode ?? null, conditions: d.conditions ?? null, validFrom: d.validFrom ? debutDuJour(d.validFrom) : null, validTo: dernierJour(d.validTo) } };
   return {};
 }
 
@@ -507,7 +494,7 @@ export async function createContentAction(_prev: AdminFormState, formData: FormD
     lng: coords.lng,
     status: d.status,
     publishedAt: d.status === "PUBLISHED" ? new Date() : null,
-    expiresAt: date(d.expiresAt),
+    expiresAt: dernierJour(d.expiresAt),
     featured: d.featured,
     ...(profile && { ownerProfile: { connect: { id: profile.id } } }),
     keywords: { create: keywordsCreate(parseKeywords(d.keywords)) },
@@ -570,7 +557,7 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
     lng: coords.lng,
     status: d.status,
     publishedAt: d.status === "PUBLISHED" ? (content.publishedAt ?? new Date()) : content.publishedAt,
-    expiresAt: date(d.expiresAt),
+    expiresAt: dernierJour(d.expiresAt),
     featured: d.featured,
     keywords: { deleteMany: {}, create: keywordsCreate(parseKeywords(d.keywords)) },
   };

@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: "Sections locales du HCBE" };
    chaque page pays ; le contact passe par la messagerie relais du membre responsable. */
 
 export default async function AdminSectionsPage() {
+  await exigerEquipe();
   const rows = await db.hcbeSection.findMany({ orderBy: [{ country: "asc" }, { name: "asc" }], include: { contactProfile: { select: { displayName: true, user: { select: { email: true } } } } } });
   const pays = [...new Set(rows.map((r) => r.country))];
   return (

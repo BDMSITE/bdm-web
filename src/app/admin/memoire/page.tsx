@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: "Mémoire & portraits" };
 /* Mémoire : lieux de mémoire (MEMORY_PLACE) et fiches « Béninois qui comptent » (Celebrity). */
 
 export default async function AdminMemoirePage() {
+  await exigerEquipe();
   const [lieux, celebrites] = await Promise.all([
     db.content.findMany({
       where: { type: "MEMORY_PLACE" },

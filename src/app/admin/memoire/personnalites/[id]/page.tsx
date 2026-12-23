@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: "Modifier une personnalité" };
    L'accès est filtré par proxy.ts (rôle rédaction / modération / admin). */
 
 export default async function AdminEditCelebrityPage({ params }: { params: Promise<{ id: string }> }) {
+  await exigerEquipe();
   const { id } = await params;
   const celebrity = await db.celebrity.findUnique({ where: { id } });
   if (!celebrity) notFound();

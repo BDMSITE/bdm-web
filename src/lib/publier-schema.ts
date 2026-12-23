@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { zonedToUtc, isTimezone, DEFAULT_TZ } from "@/lib/temps";
 import type { ContentType } from "@prisma/client";
-import { slugify } from "@/lib/slug";
 import { HELP_CATEGORIES, isHelpKind } from "@/lib/entraide";
 
 /* Validation commune au dépôt (/publier) et à l'édition (/compte/publications/[id])
@@ -66,22 +65,7 @@ export function refinePublish(type: ContentType, d: PublishFields, ctx: z.Refine
   }
 }
 
-/* Mots-clés saisis « a, b, c » → noms uniques, 15 maximum. */
-export function parseKeywords(s: string) {
-  return [...new Set(s.split(",").map((k) => k.trim()).filter(Boolean))].slice(0, 15);
-}
-
-/* Clause Prisma `create` des mots-clés d'un contenu (famille THEME). */
-export function keywordsCreate(names: string[]) {
-  return names.map((name) => ({
-    keyword: {
-      connectOrCreate: {
-        where: { slug: slugify(name) },
-        create: { name, slug: slugify(name), family: "THEME" as const },
-      },
-    },
-  }));
-}
+export { parseKeywords, keywordsCreate } from "@/lib/mots-cles";
 
 /* Valeurs des tables de détails selon le type (sans les champs techniques). */
 export function detailValues(type: ContentType, d: PublishFields) {

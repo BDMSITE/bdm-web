@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
@@ -24,6 +25,7 @@ const STATUT: Record<string, { l: string; tone: "green" | "gray" | "blue" | "yel
 const PARTNER_LABEL: Record<string, string> = { rh: "Partenaire RH", annonceur: "Annonceur", avantages: "Bons plans membres" };
 
 export default async function AdminRegiePage() {
+  await exigerEquipe({ regie: true });
   const now = new Date();
   const depuis30j = new Date(now.getTime() - 30 * 864e5);
   const [campagnes, partenaires, stats30] = await Promise.all([

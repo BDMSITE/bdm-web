@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
@@ -15,6 +16,7 @@ export const metadata: Metadata = { title: "Lettre d'information" };
    reprise automatique par le cron du matin. */
 
 export default async function AdminNewsletterPage() {
+  await exigerEquipe();
   const [session, destinataires, recents, total, confirmes, segmentsBruts, derniers, numeros] = await Promise.all([
     auth(),
     countRecipients(),

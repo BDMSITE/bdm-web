@@ -1,5 +1,6 @@
 "use client";
 
+import { Liste } from "@/components/site/liste";
 import { useActionState } from "react";
 import { saveHostingAction, withdrawHostingAction, type MemberServiceState } from "@/lib/actions/services-membre";
 import { HOSTING_KINDS, HOSTING_AUDIENCES } from "@/lib/competences";
@@ -21,10 +22,10 @@ export function HostingForm({ values, exists }: { values: Values; exists: boolea
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="kind" className="mb-1 block text-sm font-bold">Type d&apos;accueil *</label>
-            <select id="kind" name="kind" required defaultValue={values.kind} className={INPUT}>
+            <Liste id="kind" name="kind" required defaultValue={values.kind} className={INPUT}>
               <option value="">Choisir…</option>
               {HOSTING_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
-            </select>
+            </Liste>
           </div>
           <div>
             <label htmlFor="capacity" className="mb-1 block text-sm font-bold">Nombre de personnes</label>

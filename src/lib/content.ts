@@ -1,4 +1,5 @@
 import { pasTermine } from "@/lib/temps";
+import { enLigne } from "@/lib/en-ligne";
 import type { ContentType, Prisma, AccountType, HelpKind } from "@prisma/client";
 import { contentHref } from "@/lib/routes";
 import { flag } from "@/lib/settings";
@@ -45,15 +46,15 @@ export async function contentWhere(p: ListParams): Promise<Prisma.ContentWhereIn
   const keyword = clean(p.keyword);
   const category = clean(p.category);
   const contractType = clean(p.contractType);
+  const ligne = enLigne();
   return {
     type: { in: p.types },
-    status: "PUBLISHED",
-    OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+    ...ligne,
     ...(q && { id: { in: await idsContenus(q) } }),
     ...(country && { country }),
     ...(city && { city }),
     ...(keyword && { keywords: { some: { keyword: { slug: keyword } } } }),
-    ...(category && { AND: [{ OR: [{ place: { category } }, { classified: { category } }, { event: { category } }, { help: { category } }] }] }),
+    ...(category && { AND: [...ligne.AND, { OR: [{ place: { category } }, { classified: { category } }, { event: { category } }, { help: { category } }] }] }),
     ...(contractType && { job: { contractType } }),
     ...(p.helpKind && { help: { kind: p.helpKind } }),
     ...(p.upcoming && { event: pasTermine() }),
@@ -78,14 +79,15 @@ export async function listContents(p: ListParams) {
 }
 
 export async function getContent(slug: string) {
-  return db.content.findFirst({ where: { slug, status: "PUBLISHED" }, include: CONTENT_INCLUDE });
+  return db.content.findFirst({ where: { slug, ...enLigne() }, include: CONTENT_INCLUDE });
 }
 
 export async function relatedContents(item: ContentFull, take = 3) {
   return db.content.findMany({
     where: {
       id: { not: item.id },
-      status: "PUBLISHED",
+      ...enLigne(),
+      NOT: { type: "EVENT", event: { NOT: pasTermine() } },
       OR: [
         { type: item.type },
         { keywords: { some: { keywordId: { in: item.keywords.map((k) => k.keywordId) } } } },
@@ -99,7 +101,7 @@ export async function relatedContents(item: ContentFull, take = 3) {
 
 export async function listCountries(types: ContentType[]) {
   const rows = await db.content.findMany({
-    where: { type: { in: types }, status: "PUBLISHED", country: { not: null } },
+    where: { type: { in: types }, ...enLigne(), country: { not: null } },
     distinct: ["country"],
     select: { country: true },
     orderBy: { country: "asc" },
@@ -108,7 +110,7 @@ export async function listCountries(types: ContentType[]) {
 }
 
 export async function listCategories(type: ContentType) {
-  const content = { type, status: "PUBLISHED" as const };
+  const content = { type, ...enLigne() };
   const sel = { distinct: ["category" as const], select: { category: true } };
   const rows =
     type === "PLACE" || type === "MEMORY_PLACE" ? await db.placeDetails.findMany({ where: { content }, ...sel })
@@ -121,7 +123,7 @@ export async function listCategories(type: ContentType) {
 
 export async function listContractTypes() {
   const rows = await db.jobDetails.findMany({
-    where: { content: { status: "PUBLISHED" } },
+    where: { content: enLigne() },
     distinct: ["contractType"],
     select: { contractType: true },
   });
@@ -167,7 +169,7 @@ export async function siteCounts() {
   const [members, countries, contents] = await Promise.all([
     db.profile.count({ where }),
     db.profile.findMany({ where: { ...where, country: { not: null } }, distinct: ["country"], select: { country: true } }),
-    db.content.groupBy({ by: ["type"], where: { status: "PUBLISHED" }, _count: { _all: true } }),
+    db.content.groupBy({ by: ["type"], where: enLigne(), _count: { _all: true } }),
   ]);
   return {
     members,
@@ -195,8 +197,8 @@ export async function mapData(): Promise<MapData> {
     cityBalls({}, (city) => `/communaute/membres?q=${encodeURIComponent(city)}`),
     cityBalls({ keywords: { some: { keyword: { slug: "afrodescendants" } } } }, (city) => `/communaute/membres?q=${encodeURIComponent(city)}`),
     cityBalls({ user: { status: "ACTIVE", accountType: "ASSOCIATION" } }, (city) => `/communaute/associations?q=${encodeURIComponent(city)}`),
-    db.content.findMany({ where: { status: "PUBLISHED", type: { in: ["PLACE", "MEMORY_PLACE"] }, lat: { not: null }, lng: { not: null } }, select: { title: true, slug: true, type: true, lat: true, lng: true }, take: 500 }),
-    db.content.findMany({ where: { status: "PUBLISHED", type: "EVENT", lat: { not: null }, lng: { not: null }, event: pasTermine(now) }, select: { title: true, slug: true, type: true, lat: true, lng: true }, take: 300 }),
+    db.content.findMany({ where: { ...enLigne(now), type: { in: ["PLACE", "MEMORY_PLACE"] }, lat: { not: null }, lng: { not: null } }, select: { title: true, slug: true, type: true, lat: true, lng: true }, take: 500 }),
+    db.content.findMany({ where: { ...enLigne(now), type: "EVENT", lat: { not: null }, lng: { not: null }, event: pasTermine(now) }, select: { title: true, slug: true, type: true, lat: true, lng: true }, take: 300 }),
   ]);
   const pin = (c: { title: string; slug: string; type: ContentType; lat: number | null; lng: number | null }): MapPoint => ({ name: c.title, n: 1, lat: c.lat!, lng: c.lng!, href: contentHref(c.type, c.slug) });
   return { membres, afrodescendants, associations, adresses: adresses.map(pin), evenements: evenements.map(pin) };

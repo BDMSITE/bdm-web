@@ -2,6 +2,7 @@ import { Meilisearch } from "meilisearch";
 import type { ContentType, Prisma } from "@prisma/client";
 import { db } from "./db";
 import { idsContenus, idsProfils } from "./sans-accent";
+import { enLigne } from "./en-ligne";
 
 /* Recherche : Meilisearch quand MEILI_HOST est défini (tolérance aux fautes,
    facettes), sinon repli Postgres sans accents (sans-accent.ts) — zéro service payant
@@ -76,7 +77,7 @@ export async function search(query: string, type?: ContentType | "PROFILE"): Pro
 
   const [contenus, profils] = await Promise.all([idsContenus(query, { texte: true }), wantProfiles ? idsProfils(query) : []]);
   const contentMatch: Prisma.ContentWhereInput = {
-    status: "PUBLISHED",
+    ...enLigne(),
     id: { in: contenus },
   };
   const profileMatch: Prisma.ProfileWhereInput = {
@@ -139,7 +140,7 @@ export async function indexProfile(id: string) {
 export async function reindexAll() {
   if (!contentIndex || !profileIndex) return { contents: 0, profiles: 0 };
   await configureIndexes();
-  const contents = await db.content.findMany({ where: { status: "PUBLISHED" }, include: CONTENT_INCLUDE });
+  const contents = await db.content.findMany({ where: enLigne(), include: CONTENT_INCLUDE });
   const profiles = await db.profile.findMany({ where: { user: { status: "ACTIVE" } }, include: PROFILE_INCLUDE });
   await contentIndex.deleteAllDocuments();
   await profileIndex.deleteAllDocuments();

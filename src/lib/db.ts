@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import "./zod-fr";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 /* Client Prisma unique (singleton) — Prisma 7 passe par l'adaptateur pg.

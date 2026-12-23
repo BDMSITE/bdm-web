@@ -1,3 +1,4 @@
+import { enLigne } from "@/lib/en-ligne";
 import { db } from "@/lib/db";
 import { buildIcs, pasTermine } from "@/lib/temps";
 import { SITE_URL } from "@/lib/site-url";
@@ -11,7 +12,7 @@ export async function GET() {
   /* Site fermé aux visiteurs : calendrier vide, comme le flux et le sitemap. */
   const ferme = (await maintenance()).on;
   const items = await db.content.findMany({
-    where: { type: "EVENT", status: "PUBLISHED", event: pasTermine() },
+    where: { type: "EVENT", ...enLigne(), event: pasTermine() },
     include: { event: true },
     orderBy: { event: { startsAt: "asc" } },
     take: ferme ? 0 : 300,
@@ -26,7 +27,7 @@ export async function GET() {
             location: c.event.isOnline ? "En ligne" : [c.event.venue, c.city, c.country].filter(Boolean).join(", "),
             url: `${SITE_URL}/agenda/${c.slug}`,
             startsAt: c.event.startsAt,
-            endsAt: c.event.endsAt,
+            endsAt: c.event.endsAt, timezone: c.event.timezone,
             updatedAt: c.updatedAt,
           }]
         : [],

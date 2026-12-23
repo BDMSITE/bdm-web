@@ -12,7 +12,7 @@ import { authConfig, STAFF_ROLES, REGIE_ONLY } from "@/lib/auth.config";
 const garde = NextAuth(authConfig).auth((req) => {
   const { pathname } = req.nextUrl;
   const user = req.auth?.user;
-  const connexion = () => NextResponse.redirect(new URL(`/connexion?callbackUrl=${encodeURIComponent(pathname)}`, req.nextUrl));
+  const connexion = () => NextResponse.redirect(new URL(`/connexion?callbackUrl=${encodeURIComponent(pathname + req.nextUrl.search)}`, req.nextUrl));
 
   if (pathname.startsWith("/admin")) {
     if (!user) return connexion();

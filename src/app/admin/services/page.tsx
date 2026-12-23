@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ContentType } from "@prisma/client";
@@ -23,6 +24,7 @@ const RUBRIQUES: { type: ContentType; titre: string; vide: string }[] = [
 ];
 
 export default async function AdminServicesPage({ searchParams }: { searchParams: Promise<{ rubrique?: string }> }) {
+  await exigerEquipe();
   const { rubrique } = await searchParams;
   const accueil = rubrique === "ACCUEIL";
   const r = RUBRIQUES.find((x) => x.type === rubrique) ?? RUBRIQUES[0];

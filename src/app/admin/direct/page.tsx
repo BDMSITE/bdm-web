@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ContentType } from "@prisma/client";
@@ -15,6 +16,7 @@ export const metadata: Metadata = { title: "Bandeau En direct" };
    Épingler / désépingler = toggleFeaturedAction. */
 
 export default async function AdminDirectPage() {
+  await exigerEquipe();
   const [bandeau, epingles, recents] = await Promise.all([
     tickerItems(),
     db.content.findMany({

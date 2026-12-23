@@ -1,3 +1,4 @@
+import { enLigne } from "@/lib/en-ligne";
 import { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { sendNewsletter } from "./mail";
@@ -51,7 +52,7 @@ export async function issuePayload(issueId: string) {
   const ids = Array.isArray(issue.contentIds) ? (issue.contentIds as unknown[]).filter((x): x is string => typeof x === "string") : [];
   const intro = issue.intro ?? "";
   const contents = ids.length
-    ? await db.content.findMany({ where: { id: { in: ids }, status: "PUBLISHED" }, select: { id: true, title: true, slug: true, type: true, excerpt: true, city: true, country: true } })
+    ? await db.content.findMany({ where: { id: { in: ids }, ...enLigne() }, select: { id: true, title: true, slug: true, type: true, excerpt: true, city: true, country: true } })
     : [];
   const byId = new Map(contents.map((c) => [c.id, c]));
   const items = ids.flatMap((id) => {

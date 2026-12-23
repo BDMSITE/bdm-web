@@ -129,22 +129,22 @@ export function sendMagicLink(to: string, url: string) {
   );
 }
 
-export function sendEmailConfirmation(to: string, url: string) {
+export function sendEmailConfirmation(to: string, displayName: string, url: string) {
   return send(
     to,
     "Bienvenue ! Une dernière étape",
-    `Bienvenue sur Béninois du Monde.\n\nConfirmez votre adresse pour activer votre compte :\n${url}\n\nEnsuite : complétez votre profil, choisissez ce qui est visible, publiez vos annonces et suivez les mots-clés qui vous intéressent.${SIGN}`,
+    `Bienvenue sur Béninois du Monde.\n\nUn compte vient d'être créé avec cette adresse${displayName ? ` au nom de ${displayName}` : ""}. Si ce n'est pas vous, n'ouvrez pas le lien : rien ne sera activé.\n\nConfirmez votre adresse pour activer votre compte :\n${url}\n\nEnsuite : complétez votre profil, choisissez ce qui est visible, publiez vos annonces et suivez les mots-clés qui vous intéressent.${SIGN}`,
     layout({
       preheader: "Confirmez votre adresse et votre espace s'ouvre.",
       eyebrow: "Bienvenue",
       title: "Bonne arrivée parmi les vôtres.",
       paragraphs: [
-        "Votre compte est créé. Il ne manque qu'une confirmation pour l'activer et rejoindre le réseau de la diaspora béninoise.",
+        `Votre compte${displayName ? ` au nom de <strong>${esc(displayName)}</strong>` : ""} est créé. Il ne manque qu'une confirmation pour l'activer et rejoindre le réseau de la diaspora béninoise.`,
       ],
       cta: { label: "Activer mon compte", url },
       panel: `<p style="margin:0 0 8px;font:600 15px/1.4 Helvetica,Arial,sans-serif;color:${INK}">Ensuite, en trois minutes :</p>
         <p style="margin:0;font:15px/1.7 Helvetica,Arial,sans-serif;color:${INK}">1. Complétez votre profil et choisissez ce qui est visible.<br>2. Suivez les mots-clés qui vous concernent (ville, métier, passion).<br>3. Publiez votre première annonce, votre événement ou votre bonne adresse.</p>`,
-      footnote: "Vous n'avez pas créé de compte ? Ignorez ce message, rien ne sera activé.",
+      footnote: "Vous n'avez pas créé de compte ? N'ouvrez pas ce lien : quelqu'un a saisi votre adresse, et rien ne sera activé sans vous. Lien valable 24 heures.",
     }),
   );
 }
@@ -286,6 +286,26 @@ export function sendAlertDigest(to: string, items: { title: string; href: string
 }
 
 /* Candidature : accusé de réception au candidat. */
+/* Candidature à une offre publiée par l'équipe : le recruteur n'a pas de compte sur le site,
+   il répond directement au candidat (qui en est prévenu avant d'envoyer). */
+export function sendExternalApplication(to: string | null, c: { titre: string; nom: string; email: string; message: string; cv: string | null; href: string }) {
+  return send(
+    to || (process.env.CONTACT_EMAIL ?? parseFrom(FROM).email),
+    `Candidature : ${c.titre}`,
+    `${c.nom} répond à l'offre « ${c.titre} » publiée sur Béninois du Monde.\n${c.href}\n\n${c.message}\n${c.cv ? `\nCV : ${c.cv}\n` : ""}\nPour répondre au candidat : ${c.email}${SIGN}`,
+    layout({
+      preheader: `${c.nom} répond à votre offre.`,
+      eyebrow: "Candidature",
+      title: `${c.nom} postule à votre offre.`,
+      paragraphs: [`Offre : <a href="${c.href}" style="color:${GREEN}">${esc(c.titre)}</a>`, `Pour répondre : <strong>${esc(c.email)}</strong>`],
+      panel: `<p style="margin:0;font:16px/1.65 Helvetica,Arial,sans-serif;color:${INK};white-space:pre-line">${esc(c.message)}</p>`,
+      panelFirst: true,
+      ...(c.cv && { cta: { label: "Ouvrir le CV", url: c.cv } }),
+      footnote: "Répondez au candidat à l'adresse ci-dessus. Cet e-mail est envoyé automatiquement par Béninois du Monde.",
+    }),
+  );
+}
+
 export function sendApplicationReceipt(to: string, offer: { title: string; url: string; recruiter: string }) {
   return send(
     to,

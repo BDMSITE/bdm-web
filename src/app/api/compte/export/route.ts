@@ -8,7 +8,7 @@ export async function GET() {
   if (!session?.user) return new Response("Connexion requise", { status: 401 });
   const userId = session.user.id;
 
-  const [user, profile, contents, alerts, applications, messages, favorites, hosting, reports, blocks, recommandationsDonnees] = await Promise.all([
+  const [user, profile, contents, alerts, applications, messages, favorites, hosting, reports, blocks, recommandationsDonnees, rsvps, memberships] = await Promise.all([
     db.user.findUnique({
       where: { id: userId },
       select: { id: true, email: true, emailVerified: true, name: true, image: true, role: true, accountType: true, status: true, createdAt: true, updatedAt: true },
@@ -27,7 +27,7 @@ export async function GET() {
     db.content.findMany({
       where: { ownerProfile: { userId } },
       orderBy: { createdAt: "desc" },
-      include: { keywords: { select: { keyword: { select: { name: true, slug: true } } } }, job: true, event: true, classified: true, place: true, deal: true },
+      include: { keywords: { select: { keyword: { select: { name: true, slug: true } } } }, job: true, event: true, classified: true, place: true, deal: true, help: true },
     }),
     db.alert.findMany({ where: { userId }, orderBy: { createdAt: "desc" } }),
     db.application.findMany({
@@ -45,12 +45,16 @@ export async function GET() {
     db.report.findMany({ where: { reporterId: userId }, select: { reason: true, status: true, createdAt: true, content: { select: { title: true } } } }),
     db.userBlock.findMany({ where: { blockerId: userId }, select: { createdAt: true, blocked: { select: { profile: { select: { displayName: true } } } } } }),
     db.recommendation.findMany({ where: { authorId: userId }, select: { text: true, status: true, createdAt: true, profile: { select: { displayName: true } }, content: { select: { title: true } } } }),
+    db.eventRsvp.findMany({ where: { userId }, select: { createdAt: true, content: { select: { title: true, slug: true } } } }),
+    db.membership.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, select: { plan: true, status: true, amount: true, currency: true, startsAt: true, endsAt: true, paymentRef: true, createdAt: true } }),
   ]);
   if (!user) return new Response("Compte introuvable", { status: 404 });
 
   const keywordIds = [...new Set(alerts.flatMap((a) => a.keywordIds as string[]))];
   const keywords = keywordIds.length ? await db.keyword.findMany({ where: { id: { in: keywordIds } }, select: { id: true, name: true } }) : [];
   const keywordName = new Map(keywords.map((k) => [k.id, k.name]));
+
+  const abonnement = await db.subscriber.findUnique({ where: { email: user.email }, select: { email: true, confirmedAt: true, segments: true, createdAt: true } });
 
   const payload = {
     exportedAt: new Date().toISOString(),
@@ -63,6 +67,9 @@ export async function GET() {
     messages: messages.map((m) => ({ id: m.id, envoye: m.fromUserId === userId, de: m.fromUserId === userId ? "moi" : (m.from.profile?.displayName ?? "membre"), a: m.fromUserId === userId ? m.to.displayName : "moi", sujet: m.content?.title ?? null, body: m.body, createdAt: m.createdAt, readAt: m.readAt, parentId: m.parentId })),
     favorites: favorites.map((f) => ({ ...f.content, addedAt: f.createdAt })),
     hosting,
+    participations: rsvps.map((x) => ({ ...x.content, annonceLe: x.createdAt })),
+    adhesions: memberships,
+    lettre: abonnement,
     reports,
     blocks: blocks.map((b) => ({ membre: b.blocked.profile?.displayName ?? "membre", depuis: b.createdAt })),
   };

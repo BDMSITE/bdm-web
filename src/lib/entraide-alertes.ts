@@ -1,3 +1,4 @@
+import { enLigne } from "@/lib/en-ligne";
 import { db } from "@/lib/db";
 import { sendHelpAlert } from "@/lib/mail";
 import { SITE_URL } from "@/lib/site-url";
@@ -12,7 +13,7 @@ const MAX_VOLONTAIRES = 200;
 /** Prévient les membres volontaires de la ville (puis du pays si la ville est vide) d'un besoin publié. */
 export async function notifyHelpVolunteers(contentId: string) {
   const c = await db.content.findUnique({
-    where: { id: contentId, type: "HELP_REQUEST", status: "PUBLISHED" },
+    where: { id: contentId, type: "HELP_REQUEST", ...enLigne() },
     select: { id: true, title: true, slug: true, excerpt: true, city: true, country: true, type: true, ownerProfile: { select: { userId: true, displayName: true } }, help: true },
   });
   if (!c || !c.help || c.help.kind !== "NEED") return 0;

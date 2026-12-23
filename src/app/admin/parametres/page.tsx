@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
@@ -34,6 +35,7 @@ function Etat({ ok, oui, non }: { ok: boolean; oui: string; non: string }) {
 }
 
 export default async function AdminParametresPage({ searchParams }: { searchParams: Promise<{ onglet?: string }> }) {
+  await exigerEquipe();
   const [session, sp] = await Promise.all([auth(), searchParams]);
   const onglet = ONGLETS.find((o) => o.id === sp.onglet)?.id ?? "site";
   const me = session?.user;

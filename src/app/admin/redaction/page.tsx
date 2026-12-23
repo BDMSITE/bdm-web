@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: "Articles" };
 /* Rédaction : tous les articles (rédaction + membres, tous statuts) et création d'un article. */
 
 export default async function RedactionPage() {
+  await exigerEquipe();
   const [articles, publies, brouillons, enModeration] = await Promise.all([
     db.content.findMany({
       where: { type: { in: ["ARTICLE", "MEMBER_ARTICLE"] } },

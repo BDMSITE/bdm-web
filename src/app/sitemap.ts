@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site-url";
 import { db } from "@/lib/db";
+import { enLigne } from "@/lib/en-ligne";
 import { contentHref } from "@/lib/routes";
 import { slugify } from "@/lib/slug";
 import { maintenance } from "@/lib/settings";
@@ -17,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_URL;
   if ((await maintenance()).on) return [];
   const [contents, profiles, pays] = await Promise.all([
-    db.content.findMany({ where: { status: "PUBLISHED" }, select: { type: true, slug: true, updatedAt: true } }).catch(() => []),
+    db.content.findMany({ where: enLigne(), select: { type: true, slug: true, updatedAt: true } }).catch(() => []),
     db.profile.findMany({ where: { user: { status: "ACTIVE" }, visibility: { path: ["directory"], equals: true } }, select: { slug: true, updatedAt: true } }).catch(() => []),
     db.profile.findMany({ where: { user: { status: "ACTIVE" }, visibility: { path: ["directory"], equals: true }, country: { not: null } }, distinct: ["country"], select: { country: true } }).catch(() => []),
   ]);

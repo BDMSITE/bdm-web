@@ -6,7 +6,7 @@ import { changePasswordAction, setPasswordAction, type ActionState } from "@/lib
 
 const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none";
 
-export function PasswordForm() {
+export function PasswordForm({ parLien = false }: { parLien?: boolean }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(changePasswordAction, {});
 
   return (
@@ -21,10 +21,12 @@ export function PasswordForm() {
       )}
 
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        <div>
-          <label htmlFor="current" className="mb-1 block text-sm font-semibold text-muted">Mot de passe actuel</label>
-          <PasswordInput id="current" name="current" required autoComplete="current-password" className={INPUT} />
-        </div>
+        {!parLien && (
+          <div>
+            <label htmlFor="current" className="mb-1 block text-sm font-semibold text-muted">Mot de passe actuel</label>
+            <PasswordInput id="current" name="current" required autoComplete="current-password" className={INPUT} />
+          </div>
+        )}
         <div>
           <label htmlFor="next" className="mb-1 block text-sm font-semibold text-muted">Nouveau mot de passe</label>
           <PasswordInput id="next" name="next" required minLength={8} autoComplete="new-password" className={INPUT} />
@@ -34,7 +36,7 @@ export function PasswordForm() {
           <PasswordInput id="confirm" name="confirm" required minLength={8} autoComplete="new-password" className={INPUT} />
         </div>
       </div>
-      <p className="mt-2 text-xs text-muted">8 caractères minimum.</p>
+      <p className="mt-2 text-xs text-muted">8 caractères minimum.{parLien ? " Vous venez d'entrer par le lien reçu par e-mail : l'ancien mot de passe n'est pas demandé." : ""}</p>
       <button type="submit" disabled={pending} className="mt-4 rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
         {pending ? "Mise à jour…" : "Mettre à jour"}
       </button>

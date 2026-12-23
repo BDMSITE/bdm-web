@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
@@ -12,6 +13,7 @@ const PAR_PAGE = 50;
 type Props = { searchParams: Promise<{ page?: string }> };
 
 export default async function AdminJournalPage({ searchParams }: Props) {
+  await exigerEquipe();
   const { page: pageParam } = await searchParams;
   const page = Math.max(1, Number.parseInt(pageParam ?? "1", 10) || 1);
 

@@ -30,18 +30,18 @@ const ERREURS: Record<string, string> = {
   spam: "Le formulaire n'a pas pu être envoyé.",
   envoi: "Envoi impossible pour le moment. Réessayez dans quelques instants.",
   trop: "Trop de demandes depuis votre connexion : réessayez dans une heure.",
-  robot: "Vérification anti-robot échouée : rechargez la page et réessayez.",
+  robot: "Vérification anti-robot échouée : attendez la coche verte et réessayez.",
   jeton: "Ce lien n'est plus valable : demandez un nouvel e-mail de confirmation.",
 };
 
 async function subscribeAction(formData: FormData) {
   "use server";
-  const ip = await clientIp();
-  if (!(await rateLimit(`newsletter:${ip}`, 5, 3600))) redirect("/newsletter?erreur=trop");
-  if (!(await verifyTurnstile(String(formData.get("cf-turnstile-response") ?? ""), ip))) redirect("/newsletter?erreur=robot");
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) redirect(`/newsletter?erreur=${parsed.error.issues[0].message}`);
   const email = parsed.data.email.toLowerCase();
+  const ip = await clientIp();
+  if (!(await rateLimit(`newsletter:${ip}`, 20, 3600)) || !(await rateLimit(`newsletter:${email}`, 5, 3600))) redirect("/newsletter?erreur=trop");
+  if (!(await verifyTurnstile(String(formData.get("cf-turnstile-response") ?? ""), ip))) redirect("/newsletter?erreur=robot");
   const existing = await db.subscriber.findUnique({ where: { email }, select: { confirmedAt: true } });
   if (existing?.confirmedAt) redirect("/newsletter?envoye=deja");
   await db.subscriber.upsert({ where: { email }, update: {}, create: { email } });
@@ -128,7 +128,7 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
             <div className="rounded border border-line p-5">
               <p className="section-title">Membre du site ?</p>
               <p className="mt-2 text-ink-2">
-                Les membres peuvent aussi créer des <Link href="/compte/alertes" className="font-bold text-primary hover:underline">alertes par mots-clés</Link> : un e-mail dès qu&apos;un contenu les concerne.
+                Les membres peuvent aussi créer des <Link href="/compte/alertes" className="font-bold text-primary hover:underline">alertes par mots-clés</Link> : un e-mail le matin quand un nouveau contenu les concerne.
               </p>
             </div>
           </aside>

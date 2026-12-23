@@ -1,5 +1,6 @@
 "use client";
 
+import { Liste } from "@/components/site/liste";
 import { useActionState, useState } from "react";
 import { TimezoneSelect } from "@/components/site/timezone-select";
 import { LieuFields } from "@/components/site/lieu-fields";
@@ -115,9 +116,9 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
       {isJob && (
         <div className="border-t border-line pt-5">
           <label htmlFor="contractType" className="mb-1 block text-sm font-bold">Type de contrat *</label>
-          <select id="contractType" name="contractType" defaultValue={values.contractType} aria-invalid={invalid("contractType")} className={`${INPUT} sm:w-1/2`}>
+          <Liste id="contractType" name="contractType" defaultValue={values.contractType} aria-invalid={invalid("contractType")} className={`${INPUT} sm:w-1/2`}>
             {withCurrent(type === "JOB" ? CONTRACTS_JOB : CONTRACTS_INTERNSHIP, values.contractType).map((c) => <option key={c}>{c}</option>)}
-          </select>
+          </Liste>
         </div>
       )}
 
@@ -138,9 +139,9 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
           </div>
           <div>
             <label htmlFor="category" className="mb-1 block text-sm font-bold">Catégorie</label>
-            <select id="category" name="category" defaultValue={values.category} className={INPUT}>
+            <Liste id="category" name="category" defaultValue={values.category} className={INPUT}>
               {withCurrent(CATEGORIES_EVENT, values.category).map((c) => <option key={c}>{c}</option>)}
-            </select>
+            </Liste>
           </div>
           <div>
             <label htmlFor="venue" className="mb-1 block text-sm font-bold">Lieu</label>
@@ -157,9 +158,9 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
         <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
           <div>
             <label htmlFor="category" className="mb-1 block text-sm font-bold">Catégorie *</label>
-            <select id="category" name="category" defaultValue={values.category} aria-invalid={invalid("category")} className={INPUT}>
+            <Liste id="category" name="category" defaultValue={values.category} aria-invalid={invalid("category")} className={INPUT}>
               {withCurrent(CATEGORIES_PLACE, values.category).map((c) => <option key={c}>{c}</option>)}
-            </select>
+            </Liste>
           </div>
           <div>
             <label htmlFor="address" className="mb-1 block text-sm font-bold">Adresse</label>
@@ -172,9 +173,9 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
         <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
           <div>
             <label htmlFor="category" className="mb-1 block text-sm font-bold">Catégorie *</label>
-            <select id="category" name="category" defaultValue={values.category} aria-invalid={invalid("category")} className={INPUT}>
+            <Liste id="category" name="category" defaultValue={values.category} aria-invalid={invalid("category")} className={INPUT}>
               {withCurrent(CATEGORIES_CLASSIFIED, values.category).map((c) => <option key={c}>{c}</option>)}
-            </select>
+            </Liste>
           </div>
           <div>
             <label htmlFor="price" className="mb-1 block text-sm font-bold">Prix <span className="font-normal text-muted">(facultatif)</span></label>
@@ -187,15 +188,15 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
         <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-3">
           <div>
             <label htmlFor="helpKind" className="mb-1 block text-sm font-bold">Il s&apos;agit de… *</label>
-            <select id="helpKind" name="helpKind" defaultValue={values.helpKind || "NEED"} aria-invalid={invalid("helpKind")} className={INPUT}>
+            <Liste id="helpKind" name="helpKind" defaultValue={values.helpKind || "NEED"} aria-invalid={invalid("helpKind")} className={INPUT}>
               {(["NEED", "OFFER"] as const).map((k) => <option key={k} value={k}>{HELP_KIND_LABEL[k]}</option>)}
-            </select>
+            </Liste>
           </div>
           <div>
             <label htmlFor="helpCategory" className="mb-1 block text-sm font-bold">Catégorie *</label>
-            <select id="helpCategory" name="helpCategory" defaultValue={values.helpCategory} aria-invalid={invalid("helpCategory")} className={INPUT}>
+            <Liste id="helpCategory" name="helpCategory" defaultValue={values.helpCategory} aria-invalid={invalid("helpCategory")} className={INPUT}>
               {withCurrent([...HELP_CATEGORIES], values.helpCategory).map((c) => <option key={c}>{c}</option>)}
-            </select>
+            </Liste>
           </div>
           <label className="flex items-center gap-2.5 self-end pb-2 text-sm">
             <input type="checkbox" name="urgent" defaultChecked={values.urgent} className="h-4 w-4 accent-primary" />

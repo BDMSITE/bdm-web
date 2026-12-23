@@ -78,8 +78,8 @@ export async function updateContentAction(_prev: PublicationState, formData: For
   let cover: string | null | undefined;
   try {
     const nouveau = await uploadCover(formData.get("cover"));
-    if (nouveau) { cover = nouveau; await effacer(content.cover); }
-    else if (formData.get("removeCover") === "on") { cover = null; await effacer(content.cover); }
+    if (nouveau) cover = nouveau;
+    else if (formData.get("removeCover") === "on") cover = null;
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Visuel impossible à enregistrer.", champ: "cover" };
   }
@@ -111,6 +111,7 @@ export async function updateContentAction(_prev: PublicationState, formData: For
   if (v.help) data.help = { upsert: { create: v.help, update: v.help } };
 
   await db.content.update({ where: { id: content.id }, data });
+  if (cover !== undefined && content.cover !== cover) await effacer(content.cover);
   if (content.document !== joint.document) await effacer(content.document);
   await afterChange(content);
   if (content.status === "PUBLISHED" && demenage) apresMiseEnLigne(content.id);

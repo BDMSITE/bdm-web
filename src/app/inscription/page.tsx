@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { avecSuite, suiteSure } from "@/lib/suite";
 import type { Metadata } from "next";
 import { SiteHeader, SiteFooter, PageBanner, LangSwitch } from "@/components/site/chrome";
 import { InscriptionForm } from "./form";
@@ -12,7 +13,8 @@ export const metadata: Metadata = { title: "Créer un compte" };
    artiste) se choisit ensuite dans le profil. Le compte est créé PENDING_EMAIL ;
    le lien reçu par e-mail l'active. */
 
-export default function InscriptionPage() {
+export default async function InscriptionPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string | string[] }> }) {
+  const suite = suiteSure((await searchParams).callbackUrl);
   return (
     <>
       <SiteHeader />
@@ -21,11 +23,11 @@ export default function InscriptionPage() {
         em="compte gratuit"
         desc="Particuliers, entreprises, associations, artistes : un seul compte membre, gratuit. Vous publiez directement sur le site."
       >
-        <LangSwitch fr="/inscription" en="/en/join" current="fr" />
+        <LangSwitch fr={avecSuite("/inscription", suite)} en={avecSuite("/en/join", suite)} current="fr" />
       </PageBanner>
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <InscriptionForm turnstileSiteKey={turnstileSiteKey} />
+          <InscriptionForm suite={suite} turnstileSiteKey={turnstileSiteKey} />
 
           <aside className="space-y-6">
             <div className="bg-primary-faint p-6">
@@ -37,7 +39,7 @@ export default function InscriptionPage() {
               </ul>
             </div>
             <p className="text-xs leading-relaxed text-muted">
-              Vos données restent les vôtres : visibilité champ par champ, export et suppression
+              Vos données restent les vôtres : présence dans l&apos;annuaire au choix, export et suppression
               en libre-service. <Link href="/legal/confidentialite" className="font-bold text-primary hover:underline">Politique de confidentialité</Link>.
             </p>
           </aside>

@@ -1,10 +1,11 @@
 "use server";
 
+import { parseKeywords } from "@/lib/mots-cles";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { hash, verify } from "argon2";
 import { z } from "zod";
-import type { ContentType } from "@prisma/client";
+import { Prisma, type ContentType } from "@prisma/client";
 import { auth, signOut } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/slug";
@@ -63,7 +64,7 @@ export async function createAlertAction(_prev: ActionState, formData: FormData):
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
 
-  const names = [...new Set(d.keywords.split(",").map((k) => k.trim()).filter(Boolean))].slice(0, 10);
+  const names = parseKeywords(d.keywords, 10);
   if (names.length === 0) return { error: "Indiquez au moins un mot-clé" };
 
   const keywords = await Promise.all(
@@ -165,9 +166,16 @@ export async function removeCvAction(): Promise<void> {
 
 /* --- Mot de passe ------------------------------------------------------- */
 
+/* Entré par le lien reçu par e-mail il y a moins de 30 minutes : la personne a prouvé que
+   la boîte est à elle, l'ancien mot de passe (sans doute oublié) n'est pas redemandé. */
+async function vientDuLien() {
+  const lienLe = (await auth())?.user.lienLe;
+  return Boolean(lienLe && Date.now() - lienLe < 30 * 60_000);
+}
+
 const passwordSchema = z
   .object({
-    current: z.string(),
+    current: z.string().default(""),
     next: z.string().min(8, "Le nouveau mot de passe doit faire 8 caractères minimum").max(200),
     confirm: z.string(),
   })
@@ -182,7 +190,7 @@ export async function changePasswordAction(_prev: ActionState, formData: FormDat
 
   const user = await db.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
   if (!user?.passwordHash) return { error: "Ce compte n'a pas de mot de passe : il se connecte par lien magique." };
-  if (!(await verify(user.passwordHash, d.current))) return { error: "Mot de passe actuel incorrect" };
+  if (!(await vientDuLien()) && !(await verify(user.passwordHash, d.current))) return { error: "Mot de passe actuel incorrect. Oublié ? Déconnectez-vous et demandez un lien de connexion : vous pourrez en choisir un nouveau." };
   if (d.current === d.next) return { error: "Le nouveau mot de passe doit être différent de l'actuel" };
 
   await db.user.update({ where: { id: userId }, data: { passwordHash: await hash(d.next) } });
@@ -215,8 +223,11 @@ export async function deleteAccountAction(_prev: ActionState, formData: FormData
   if (String(formData.get("confirm") ?? "").trim() !== "SUPPRIMER") {
     return { error: "Tapez SUPPRIMER en majuscules pour confirmer" };
   }
-  const compte = await db.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
-  if (compte?.passwordHash) {
+  const compte = await db.user.findUnique({ where: { id: userId }, select: { passwordHash: true, email: true, role: true } });
+  if (compte?.role === "ADMIN" && (await db.user.count({ where: { role: "ADMIN", status: "ACTIVE" } })) <= 1) {
+    return { error: "Vous êtes le seul administrateur du site : nommez-en un autre dans Admin → Équipe avant de supprimer votre compte." };
+  }
+  if (compte?.passwordHash && !(await vientDuLien())) {
     const mdp = String(formData.get("password") ?? "");
     if (!mdp || !(await verify(compte.passwordHash, mdp))) return { error: "Mot de passe incorrect : il est demandé pour confirmer la suppression." };
   }
@@ -226,8 +237,8 @@ export async function deleteAccountAction(_prev: ActionState, formData: FormData
     await removeHostedCv(profile.id, profile.cvUrl);
     await effacer(profile.photo);
     // Documents joints à ses publications ; les articles de la rédaction restent en place.
-    const joints = await db.content.findMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" }, document: { not: null } }, select: { document: true } });
-    await Promise.all(joints.map((j) => effacer(j.document)));
+    const joints = await db.content.findMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" }, OR: [{ document: { not: null } }, { cover: { not: null } }] }, select: { document: true, cover: true } });
+    await Promise.all(joints.flatMap((j) => [effacer(j.document), effacer(j.cover)]));
   }
   const visibility = ((profile?.visibility as Record<string, unknown> | null) ?? {}) as Record<string, unknown>;
 
@@ -249,6 +260,8 @@ export async function deleteAccountAction(_prev: ActionState, formData: FormData
     db.favorite.deleteMany({ where: { userId } }),
     db.application.deleteMany({ where: { userId } }),
     db.message.deleteMany({ where: { OR: [{ fromUserId: userId }, { toUserId: userId }] } }),
+    db.eventRsvp.deleteMany({ where: { userId } }),
+    ...(compte ? [db.subscriber.deleteMany({ where: { email: compte.email } })] : []),
     db.report.deleteMany({ where: { reporterId: userId } }),
     db.userBlock.deleteMany({ where: { OR: [{ blockerId: userId }, { blockedId: userId }] } }),
     db.recommendation.deleteMany({ where: { authorId: userId } }),
@@ -256,17 +269,21 @@ export async function deleteAccountAction(_prev: ActionState, formData: FormData
       ? [
           db.hostingOffer.deleteMany({ where: { profileId: profile.id } }),
           db.education.deleteMany({ where: { profileId: profile.id } }),
+          db.companyDetails.deleteMany({ where: { profileId: profile.id } }),
+          db.associationDetails.deleteMany({ where: { profileId: profile.id } }),
+          db.artistDetails.deleteMany({ where: { profileId: profile.id } }),
           db.recommendation.deleteMany({ where: { profileId: profile.id } }),
           db.profileKeyword.deleteMany({ where: { profileId: profile.id } }),
-          db.content.updateMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" } }, data: { document: null, documentTitle: null, documentSize: null } }),
-          db.content.updateMany({ where: { ownerProfileId: profile.id, status: { in: ["PUBLISHED", "IN_MODERATION", "DRAFT", "SCHEDULED"] } }, data: { status: "ARCHIVED" } }),
+          db.content.updateMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" } }, data: { cover: null, document: null, documentTitle: null, documentSize: null } }),
+          db.content.updateMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" }, status: { in: ["PUBLISHED", "IN_MODERATION", "DRAFT", "SCHEDULED"] } }, data: { status: "ARCHIVED" } }),
           db.profile.update({
             where: { id: profile.id },
             data: {
+              displayName: "Ancien membre", slug: `ancien-membre-${profile.id}`, proVerifiedAt: null,
               visibility: { ...visibility, directory: false },
-              cvUrl: null, cvPublished: false, phone: null, photo: null, bio: null, headline: null, website: null, socials: undefined,
+              cvUrl: null, cvPublished: false, phone: null, photo: null, bio: null, headline: null, website: null, socials: Prisma.DbNull,
               city: null, country: null, lat: null, lng: null,
-              expertStatus: "NONE", expertDomain: null, expertPitch: null, expertModes: undefined, helpVolunteer: false,
+              expertStatus: "NONE", expertDomain: null, expertPitch: null, expertModes: Prisma.DbNull, expertAt: null, helpVolunteer: false,
             },
           }),
         ]

@@ -1,3 +1,4 @@
+import { enLigne } from "@/lib/en-ligne";
 import { after } from "next/server";
 import { db } from "@/lib/db";
 import { geocode } from "@/lib/geocode";
@@ -52,7 +53,7 @@ export async function aFaireRelire(contentId: string) {
 export async function quotaOffresAtteint(userId: string, profileId: string) {
   if ((await adhesionProposee()) && (await isAdherent(userId))) return null;
   const quota = await numberSetting("quota.offres");
-  const n = await db.content.count({ where: { ownerProfileId: profileId, type: { in: ["JOB", "INTERNSHIP"] }, status: { in: ["PUBLISHED", "IN_MODERATION"] } } });
+  const n = await db.content.count({ where: { ownerProfileId: profileId, type: { in: ["JOB", "INTERNSHIP"] }, OR: [enLigne(), { status: "IN_MODERATION" }] } });
   if (n < quota) return null;
   return `Vous avez déjà ${n} offre${n > 1 ? "s" : ""} en ligne ou en attente : le quota gratuit est de ${quota}. Retirez une offre terminée, ou écrivez au HCBE pour publier davantage.`;
 }

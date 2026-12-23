@@ -1,3 +1,4 @@
+import { estTermine } from "@/lib/temps";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -258,7 +259,7 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
           <Link href={viewer ? "/compte/adhesion" : "/connexion?callbackUrl=/compte/adhesion"} className="font-bold text-primary hover:underline">{viewer ? "Adhérer (20 €/an)" : "Se connecter puis adhérer"}</Link>
         </p>
       )}
-      {item.event && (item.event.endsAt ?? item.event.startsAt) > new Date() && (
+      {item.event && !estTermine(item.event) && (
         <div className="mt-4 bg-paper-2 p-6">
           <RsvpButton contentId={item.id} retour={contentHref(item.type, item.slug)} going={Boolean(viewer?.going)} count={rsvpCount} connected={Boolean(viewer)} />
           {participants.length > 0 && (
@@ -273,7 +274,7 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
         <div className="mt-4 flex flex-wrap gap-3">
           <a href={`/agenda/${item.slug}/ical`} className="inline-flex min-h-11 items-center rounded border-2 border-primary px-4 font-bold text-primary hover:bg-primary hover:text-white">Ajouter à mon agenda (.ics)</a>
           <a
-            href={googleCalendarUrl({ title: item.title, description: item.excerpt ?? undefined, location: item.event.isOnline ? "En ligne" : [item.event.venue, item.city, item.country].filter(Boolean).join(", "), url: `${SITE_URL}${contentHref(item.type, item.slug)}`, startsAt: item.event.startsAt, endsAt: item.event.endsAt })}
+            href={googleCalendarUrl({ title: item.title, description: item.excerpt ?? undefined, location: item.event.isOnline ? "En ligne" : [item.event.venue, item.city, item.country].filter(Boolean).join(", "), url: `${SITE_URL}${contentHref(item.type, item.slug)}`, startsAt: item.event.startsAt, endsAt: item.event.endsAt, timezone: item.event.timezone })}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center rounded border-2 border-line px-4 font-bold text-ink-2 hover:border-primary hover:text-primary"

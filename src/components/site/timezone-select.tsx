@@ -1,5 +1,6 @@
 "use client";
 
+import { Liste } from "@/components/site/liste";
 import { useEffect, useRef } from "react";
 import { TIMEZONES, DEFAULT_TZ } from "@/lib/temps";
 
@@ -13,12 +14,14 @@ export function TimezoneSelect({ value, className, id = "timezone" }: { value?: 
   useEffect(() => {
     if (value || !ref.current) return;
     const local = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (local && TIMEZONES.some((t) => t.id === local)) ref.current.value = local;
+    if (!local || !TIMEZONES.some((t) => t.id === local)) return;
+    ref.current.value = local;
+    for (const o of ref.current.options) o.defaultSelected = o.value === local;
   }, [value]);
   return (
-    <select ref={ref} id={id} name="timezone" defaultValue={initial} className={className}>
+    <Liste ref={ref} id={id} name="timezone" defaultValue={initial} className={className}>
       {!connu && <option value={initial}>{initial}</option>}
       {TIMEZONES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-    </select>
+    </Liste>
   );
 }

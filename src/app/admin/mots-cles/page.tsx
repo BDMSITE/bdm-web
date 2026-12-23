@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { KeywordFamily } from "@prisma/client";
@@ -18,6 +19,7 @@ const FAMILLES: { family: KeywordFamily; titre: string; desc: string }[] = [
 ];
 
 export default async function AdminMotsClesPage() {
+  await exigerEquipe();
   const keywords = await db.keyword.findMany({
     orderBy: [{ family: "asc" }, { name: "asc" }],
     select: { id: true, name: true, slug: true, family: true, _count: { select: { contents: true, profiles: true } } },

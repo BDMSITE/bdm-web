@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import type { Metadata } from "next";
 import { PageHead, StatCard, Card, Badge, EmptyState, TableShell, Th, Td } from "@/components/admin/ui";
 import { db } from "@/lib/db";
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "Invitations" };
    L'import lui-même se fait par script : pnpm import:membres <fichier> --go */
 
 export default async function AdminImportsPage() {
+  await exigerEquipe();
   const [total, actives, invites, aInviter, derniers] = await Promise.all([
     db.user.count({ where: { importedFrom: { not: null } } }),
     db.user.count({ where: { importedFrom: { not: null }, status: "ACTIVE" } }),

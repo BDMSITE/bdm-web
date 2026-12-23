@@ -16,6 +16,8 @@ export default async function SecuritePage({ searchParams }: { searchParams: Pro
   const session = await auth();
   const obligatoire = Boolean((await searchParams).obligatoire);
   const user = await db.user.findUnique({ where: { id: session!.user.id }, select: { passwordHash: true, twoFactorSecret: true } });
+  // eslint-disable-next-line react-hooks/purity -- page rendue à chaque visite
+  const parLien = Boolean(session!.user.lienLe && Date.now() - session!.user.lienLe < 30 * 60_000);
   const hasPassword = Boolean(user?.passwordHash);
   const staff = STAFF.has(session!.user.role ?? "");
   const twoFactor = Boolean(user?.twoFactorSecret);
@@ -28,7 +30,7 @@ export default async function SecuritePage({ searchParams }: { searchParams: Pro
         <p className="mt-1 text-sm text-ink-2">Mot de passe et protection de votre compte.</p>
       </div>
 
-      {hasPassword ? <PasswordForm /> : <SetPasswordForm />}
+      {hasPassword ? <PasswordForm parLien={parLien} /> : <SetPasswordForm />}
 
       <div className="space-y-4 border border-line p-5">
         <div className="flex flex-wrap items-center gap-4">
@@ -36,7 +38,7 @@ export default async function SecuritePage({ searchParams }: { searchParams: Pro
             <p className="font-bold">Double authentification (2FA)</p>
             <p className="text-sm text-ink-2">
               {staff
-                ? "Un code de votre application d'authentification est demandé à chaque connexion par mot de passe. Fortement recommandée pour les comptes qui accèdent au back-office."
+                ? "Un code de votre application d'authentification est demandé à chaque connexion, par mot de passe ou par lien. Fortement recommandée pour les comptes qui accèdent au back-office."
                 : "Réservée aux comptes de l'équipe du site (rédaction, modération, régie, administration)."}
             </p>
           </div>

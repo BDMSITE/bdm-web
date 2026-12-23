@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { MembershipStatus } from "@prisma/client";
@@ -27,6 +28,7 @@ const montant = (n: number, currency: string) => currency === "XOF" ? `${fmtNumb
 const STATUT_TONE: Record<MembershipStatus, "green" | "yellow" | "gray" | "red"> = { ACTIVE: "green", PENDING: "yellow", EXPIRED: "gray", CANCELLED: "red" };
 
 export default async function AdminAdhesionsPage({ searchParams }: { searchParams: Promise<{ statut?: string; q?: string; page?: string }> }) {
+  await exigerEquipe();
   const sp = await searchParams;
   const statut = (["ACTIVE", "PENDING", "EXPIRED", "CANCELLED"] as const).find((s) => s === sp.statut);
   const q = (sp.q ?? "").trim().slice(0, 80);

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { avecSuite } from "@/lib/suite";
 import { PasswordInput } from "@/components/site/password-input";
 import { LieuFields } from "@/components/site/lieu-fields";
 import { useActionState } from "react";
@@ -22,13 +23,13 @@ const T = {
     cgu1: "I accept the ", cguLien: "terms of use and publishing charter (in French)", annuaire: "List me in the public member directory (you can change this anytime).",
     newsletter: "Subscribe me to the monthly newsletter.", creer: "Create my account", creation: "Creating…", deja: "Already a member?", connexion: "Sign in", connexionHref: "/en/sign-in",
     represente: "Representing a company, an association or a band? You will say so in your profile, after signing up.",
-    erreurs: { prenom: "First name is required.", nom: "Last name is required.", email: "Invalid email address.", pays: "Country is required.", ville: "City is required.", password: "Password: 8 characters minimum.", password2: "Passwords do not match.", cgu: "You must accept the terms of use." } as Record<string, string>,
+    erreurs: { prenom: "First name is required.", nom: "Last name is required.", email: "Invalid email address.", pays: "Country is required.", ville: "City is required.", password: "Password: 8 characters minimum.", password2: "Passwords do not match.", cgu: "You must accept the terms of use.", existe: "There is already an account with this address: please sign in.", trop: "Too many attempts from your connection: please try again in an hour.", robot: "Anti-robot check failed: wait for the green tick and try again." } as Record<string, string>,
   },
 };
 
 const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
 
-export function InscriptionForm({ turnstileSiteKey = "", lang = "fr" }: { turnstileSiteKey?: string; lang?: "fr" | "en" }) {
+export function InscriptionForm({ turnstileSiteKey = "", lang = "fr", suite = "/compte" }: { turnstileSiteKey?: string; lang?: "fr" | "en"; suite?: string }) {
   const [state, action, pending] = useActionState<RegisterState, FormData>(registerAction, {});
   const invalid = (champ: string) => (state.champ === champ ? true : undefined);
   const t = T[lang];
@@ -38,6 +39,7 @@ export function InscriptionForm({ turnstileSiteKey = "", lang = "fr" }: { turnst
     <form action={action} noValidate>
       <input type="hidden" name="accountType" value="MEMBER" />
       <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="suite" value={suite} />
       <h2 className="section-title mb-5 text-2xl">
         {t.titre[0]} <em>{t.titre[1]}</em>
       </h2>
@@ -107,7 +109,7 @@ export function InscriptionForm({ turnstileSiteKey = "", lang = "fr" }: { turnst
             {pending ? t.creation : t.creer}
           </button>
           <span className="text-sm text-ink-2">
-            {t.deja} <Link href={t.connexionHref} className="font-bold text-primary hover:underline">{t.connexion}</Link>
+            {t.deja} <Link href={avecSuite(t.connexionHref, suite)} className="font-bold text-primary hover:underline">{t.connexion}</Link>
           </span>
         </div>
         <p className="text-xs text-muted">{t.represente}</p>

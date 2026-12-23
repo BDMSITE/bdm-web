@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
@@ -14,6 +15,7 @@ export const metadata: Metadata = { title: "Emploi & stages" };
 const JOUR = 864e5;
 
 export default async function AdminEmploiPage() {
+  await exigerEquipe();
   const now = new Date();
   const dans7j = new Date(now.getTime() + 7 * JOUR);
   const TYPES = ["JOB", "INTERNSHIP"] as const;

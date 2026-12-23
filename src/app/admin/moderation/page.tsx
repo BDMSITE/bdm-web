@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
@@ -38,6 +39,7 @@ function Vide({ titre, children }: { titre: string; children: React.ReactNode })
 }
 
 export default async function ModerationPage({ searchParams }: { searchParams: Promise<{ voir?: string; q?: string; id?: string }> }) {
+  await exigerEquipe();
   const [sp, attente] = await Promise.all([searchParams, aFaire()]);
   const vue = VUES.find((v) => v === sp.voir) ?? "publications";
   const now = new Date();

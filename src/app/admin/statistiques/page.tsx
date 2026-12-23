@@ -1,3 +1,4 @@
+import { exigerEquipe } from "@/lib/equipe";
 import type { Metadata } from "next";
 import type { ContentType } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -30,6 +31,7 @@ function Bars({ rows, vide }: { rows: { label: string; n: number }[]; vide: stri
 }
 
 export default async function AdminStatistiquesPage() {
+  await exigerEquipe();
   const now = new Date();
   const debut = new Date(now.getFullYear(), now.getMonth() - 5, 1);
 

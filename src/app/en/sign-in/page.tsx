@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import { SiteHeader, SiteFooter } from "@/components/site/chrome";
+import { avecSuite, suiteSure } from "@/lib/suite";
 import { PasswordInput } from "@/components/site/password-input";
 import { loginAction, magicLinkAction } from "@/lib/actions/auth";
 
@@ -18,6 +19,8 @@ const MESSAGES: Record<string, { tone: "ok" | "err"; text: string }> = {
   "erreur=trop": { tone: "err", text: "Too many attempts: wait fifteen minutes and try again." },
   "erreur=inconnu": { tone: "err", text: "No account with this address. Check the spelling or create your free account." },
   "erreur=auth": { tone: "err", text: "Sign-in is not possible right now. Please try again in a moment." },
+  "erreur=envoi": { tone: "err", text: "The email could not be sent. Please try again in a moment." },
+  "inscrit=sans_mail": { tone: "err", text: "Your account is created, but the confirmation email could not be sent. Request a new link below to activate it." },
   "envoye=1": { tone: "ok", text: "Link sent! Check your inbox (and the spam folder)." },
   "inscrit=1": { tone: "ok", text: "Account created! We sent you a confirmation link: click it to activate your account." },
 };
@@ -28,7 +31,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const key = Object.entries(sp).map(([k, v]) => `${k}=${(v ?? "").split("?")[0]}`).find((k) => k in MESSAGES);
   const message = key ? MESSAGES[key] : null;
-  const suite = sp.callbackUrl?.startsWith("/") ? sp.callbackUrl : "/compte";
+  const suite = suiteSure(sp.callbackUrl);
 
   return (
     <div lang="en">
@@ -37,7 +40,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <section className="border border-line p-6">
           <div className="flex items-center justify-between gap-3">
             <h1 className="section-title text-2xl">Sign <em>in</em></h1>
-            <Link href="/connexion" lang="fr" className="text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Français</Link>
+            <Link href={avecSuite("/connexion", suite)} lang="fr" className="text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">Français</Link>
           </div>
           {message && (
             <p role={message.tone === "err" ? "alert" : "status"} className={`mt-4 rounded border px-3 py-2.5 text-sm ${message.tone === "err" ? "border-danger bg-danger-light text-danger" : "border-primary bg-primary-faint text-primary-dark"}`}>
@@ -61,11 +64,12 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
             <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
           </div>
           <form action={magicLinkAction} className="space-y-3">
+            <input type="hidden" name="suite" value={suite} />
             <input type="hidden" name="lang" value="en" />
             <label htmlFor="email-magic" className="block text-sm font-bold">No password: get a sign-in link</label>
             <input id="email-magic" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className={INPUT} />
             <button type="submit" className="w-full rounded border-2 border-line py-3 text-base font-bold text-ink-2 hover:border-primary hover:text-primary">Email me a magic link</button>
-            <p className="text-xs text-muted">Forgot your password? The magic link signs you in without it.</p>
+            <p className="text-xs text-muted">Forgot your password? This link signs you in without it; you can then choose a new one in your account (“Sécurité”).</p>
           </form>
         </section>
         <section className="bg-primary-faint p-6">
@@ -76,7 +80,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
               <li key={b} className="flex gap-2"><Check aria-hidden className="mt-0.5 h-4.5 w-4.5 shrink-0 text-primary" strokeWidth={3} />{b}</li>
             ))}
           </ul>
-          <Link href="/en/join" className="mt-5 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Create my free account</Link>
+          <Link href={avecSuite("/en/join", suite)} className="mt-5 inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Create my free account</Link>
         </section>
       </main>
       <SiteFooter />

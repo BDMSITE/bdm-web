@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { enLigne } from "@/lib/en-ligne";
 import { contentHref, CONTENT_LABEL } from "@/lib/routes";
 import { maintenance } from "@/lib/settings";
 
@@ -14,7 +15,7 @@ export async function GET() {
   /* Site fermé aux visiteurs : le flux reste valide mais ne diffuse plus rien. */
   const ferme = (await maintenance()).on;
   const items = await db.content.findMany({
-    where: { status: "PUBLISHED" },
+    where: enLigne(),
     orderBy: { publishedAt: "desc" },
     take: ferme ? 0 : 30,
     select: { title: true, slug: true, type: true, excerpt: true, publishedAt: true, city: true, country: true },

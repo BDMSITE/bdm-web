@@ -31,6 +31,8 @@ export default async function AdminEditContentPage({ params }: { params: Promise
     city: content.city ?? "",
     keywords: content.keywords.map((k) => k.keyword.name).join(", "),
     cover: content.cover ?? "",
+    coverCredit: content.coverCredit ?? "",
+    coverSource: content.coverSource ?? "",
     document: content.document ?? "",
     documentTitle: content.documentTitle ?? "",
     documentSize: content.documentSize,

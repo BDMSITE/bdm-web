@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { uploadCover } from "@/lib/photo";
 import { effacer } from "@/lib/fichiers";
 import { documentChoisi, type DocumentJoint } from "@/lib/document";
+import { creditPhoto } from "@/lib/credit-photo";
 import { normalizeCountry, normalizeCity } from "@/lib/pays";
 import { indexContent } from "@/lib/search";
 import { aFaireRelire, apresMiseEnLigne, quotaOffresAtteint } from "@/lib/mise-en-ligne";
@@ -36,7 +37,7 @@ async function requireUserId() {
 async function ownedContent(id: string, userId: string) {
   return db.content.findFirst({
     where: { id, ownerProfile: { userId } },
-    select: { id: true, type: true, slug: true, status: true, publishedAt: true, cover: true, document: true, documentTitle: true, documentSize: true, city: true, country: true, ownerProfileId: true, expiresAt: true, event: { select: { startsAt: true, endsAt: true } }, job: { select: { applyMode: true } } },
+    select: { id: true, type: true, slug: true, status: true, publishedAt: true, cover: true, coverCredit: true, coverSource: true, document: true, documentTitle: true, documentSize: true, city: true, country: true, ownerProfileId: true, expiresAt: true, event: { select: { startsAt: true, endsAt: true } }, job: { select: { applyMode: true } } },
   });
 }
 
@@ -101,6 +102,7 @@ export async function updateContentAction(_prev: PublicationState, formData: For
   const data: Prisma.ContentUpdateInput = {
     title: d.title,
     ...(cover !== undefined && { cover }),
+    ...creditPhoto(d, cover === undefined ? content.cover : cover, content),
     ...joint,
     excerpt: d.excerpt || null,
     body: d.body,

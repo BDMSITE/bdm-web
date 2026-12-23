@@ -235,6 +235,7 @@ Tous les e-mails utilisent un gabarit maison unique (bande tricolore, fresque, b
 | F-169 | Document PDF joint à une publication : aperçu page par page sur la fiche, bouton « Télécharger », ajout, remplacement et retrait par l'équipe comme par les membres | /publier · /compte/publications · /admin/redaction · /admin/contenus | V · M · E | ✅ |
 | F-170 | Audit complet : listes d'administration avec recherche, état et pages, motif envoyé à chaque retrait, carte par rubrique, recherche paginée, contenus expirés masqués partout, données structurées pour Google, publicité comptée quand elle est vue | tout le site | V · M · E | ✅ |
 | F-171 | Position des membres sur la carte calculée dès l'inscription, avec rattrapage automatique chaque matin | accueil · /inscription | V · M | ✅ |
+| F-172 | Crédit et page d'origine d'une photo, affichés sous l'image ; lieux de mémoire présentés en photos | /memoire · accueil · /en/roots · /publier · /compte/publications · /admin | V · M · A | ✅ |
 
 ## L. En attente de décision ou non engagé
 

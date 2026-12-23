@@ -270,6 +270,8 @@ model Content {
   excerpt        String?
   body           String?
   cover          String?
+  coverCredit    String?       // photographe et licence, affichés sous l'image (lib/credit-photo.ts)
+  coverSource    String?       // page d'origine de la photo
   document       String?       // PDF joint, affiché page par page sur la fiche (lib/document.ts)
   documentTitle  String?
   documentSize   Int?          // en octets

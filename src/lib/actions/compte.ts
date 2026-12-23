@@ -271,7 +271,7 @@ export async function deleteAccountAction(_prev: ActionState, formData: FormData
           db.artistDetails.deleteMany({ where: { profileId: profile.id } }),
           db.recommendation.deleteMany({ where: { profileId: profile.id } }),
           db.profileKeyword.deleteMany({ where: { profileId: profile.id } }),
-          db.content.updateMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" } }, data: { cover: null, document: null, documentTitle: null, documentSize: null } }),
+          db.content.updateMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" } }, data: { cover: null, coverCredit: null, coverSource: null, document: null, documentTitle: null, documentSize: null } }),
           db.content.updateMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" }, status: { in: ["PUBLISHED", "IN_MODERATION", "DRAFT", "SCHEDULED"] } }, data: { status: "ARCHIVED" } }),
           db.profile.update({
             where: { id: profile.id },

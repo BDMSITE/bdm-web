@@ -252,9 +252,16 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
 
       {item.cover && (
         /* Image entière : une affiche en hauteur perdrait son titre et sa date si on la recadrait. */
-        <figure className="mt-8 flex min-h-48 items-center justify-center bg-paper-2">
-          {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues, fichier déjà réduit au dépôt */}
-          <img src={item.cover} alt="" className="max-h-[42rem] w-auto max-w-full" />
+        <figure className="mt-8">
+          <div className="flex min-h-48 items-center justify-center bg-paper-2">
+            {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues, fichier déjà réduit au dépôt */}
+            <img src={item.cover} alt="" className="max-h-[42rem] w-auto max-w-full" />
+          </div>
+          {item.coverCredit && (
+            <figcaption className="mt-2 break-words text-sm text-muted">
+              Photo : {item.coverSource ? <a href={item.coverSource} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-primary">{item.coverCredit}</a> : item.coverCredit}
+            </figcaption>
+          )}
         </figure>
       )}
 

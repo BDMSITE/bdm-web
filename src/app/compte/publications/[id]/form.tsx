@@ -9,6 +9,7 @@ import { updateContentAction, withdrawContentAction, republishContentAction, res
 import { HELP_CATEGORIES, HELP_KIND_LABEL } from "@/lib/entraide";
 import { ChampFichier } from "@/components/site/champ-fichier";
 import { ChampDocument } from "@/components/site/champ-document";
+import { ChampCredit } from "@/components/site/champ-credit";
 import { ChampsEnPlus, type ValeursEnPlus } from "@/components/site/champs-publication";
 
 /* Édition d'une publication du membre : mêmes champs que le guichet Publier,
@@ -25,6 +26,8 @@ export type PublicationFormValues = ValeursEnPlus & {
   city: string;
   keywords: string;
   cover: string;
+  coverCredit: string;
+  coverSource: string;
   document: string;
   documentTitle: string;
   documentSize: number | null;
@@ -112,6 +115,7 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
         )}
         <p className="mt-1 text-xs text-muted">JPG, PNG ou WebP. Une photo trop lourde est réduite automatiquement.</p>
       </div>
+      <ChampCredit key={`${values.cover}|${values.coverCredit}|${values.coverSource}`} credit={values.coverCredit} source={values.coverSource} champ={state.champ} inputClass={INPUT} />
       <ChampDocument key={values.document} actuel={values.document} titre={values.documentTitle} taille={values.documentSize} invalide={invalid("document")} inputClass={INPUT} />
 
       {isJob && (

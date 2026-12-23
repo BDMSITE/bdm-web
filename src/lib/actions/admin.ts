@@ -17,6 +17,7 @@ import { slugify } from "@/lib/slug";
 import { imageAdmin } from "@/lib/photo";
 import { effacer } from "@/lib/fichiers";
 import { documentChoisi, type DocumentJoint } from "@/lib/document";
+import { champsCredit, creditPhoto } from "@/lib/credit-photo";
 import { indexContent } from "@/lib/search";
 import { geocode } from "@/lib/geocode";
 import { contentHref, profileHref, SECTION } from "@/lib/routes";
@@ -287,6 +288,7 @@ export async function toggleFeaturedAction(_prev: AdminActionState, formData: Fo
 /* ---------- Rédaction : nouvel article ---------- */
 
 const articleSchema = z.object({
+  ...champsCredit,
   title: z.string().trim().min(5, "Titre trop court (5 caractères minimum)").max(160, "Titre limité à 160 caractères"),
   excerpt: z.string().trim().max(400, "Chapô limité à 400 caractères"),
   body: z.string().trim().min(30, "Le texte de l'article est trop court (30 caractères minimum)").max(50_000, "Article trop long"),
@@ -342,6 +344,7 @@ export async function createArticleAction(_prev: AdminActionState, formData: For
       excerpt: d.excerpt || null,
       body: d.body,
       cover,
+      ...creditPhoto(d, cover),
       ...joint,
       country: normalizeCountry(d.country) || null,
       city: normalizeCity(d.city) || null,
@@ -534,6 +537,7 @@ export async function createContentAction(_prev: AdminFormState, formData: FormD
     excerpt: d.excerpt || null,
     body: d.body,
     cover,
+    ...creditPhoto(d, cover),
     ...joint,
     country: normalizeCountry(d.country) || null,
     city: normalizeCity(d.city) || null,
@@ -579,7 +583,7 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
   if (!user) return REFUS;
 
   const id = String(formData.get("id") ?? "");
-  const content = await db.content.findUnique({ where: { id }, select: { ...A_SUPPRIMER, publishedAt: true, lat: true, lng: true, city: true, country: true, cover: true, document: true, documentTitle: true, documentSize: true } });
+  const content = await db.content.findUnique({ where: { id }, select: { ...A_SUPPRIMER, publishedAt: true, lat: true, lng: true, city: true, country: true, cover: true, coverCredit: true, coverSource: true, document: true, documentTitle: true, documentSize: true } });
   if (!content) return { error: "Contenu introuvable." };
 
   const parsed = updateContentSchema.superRefine((d, ctx) => refineAdmin(content.type, d, ctx)).safeParse(Object.fromEntries(formData));
@@ -604,6 +608,7 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
     excerpt: d.excerpt || null,
     body: d.body,
     cover,
+    ...creditPhoto(d, cover, content),
     ...joint,
     country: pays,
     city: ville,

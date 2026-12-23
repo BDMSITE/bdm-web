@@ -1,3 +1,4 @@
+import { champsCredit } from "@/lib/credit-photo";
 import { z } from "zod";
 import { zonedToUtc, isTimezone, DEFAULT_TZ, estTermine, finDuJour } from "@/lib/temps";
 import type { ContentType } from "@prisma/client";
@@ -17,6 +18,7 @@ export const DATE_RETRAIT = new Set<ContentType>(["JOB", "INTERNSHIP", "CLASSIFI
 
 /* Champs communs + champs selon le type (nettoyés : chaîne vide → absent). */
 export const publishFields = z.object({
+  ...champsCredit,
   title: z.string().trim().min(5, "Titre trop court (5 caractères minimum)").max(160, "Titre limité à 160 caractères"),
   excerpt: z.string().trim().max(400, "Chapô limité à 400 caractères"),
   body: z.string().trim().min(30, "Décrivez votre contenu (30 caractères minimum)").max(50_000, "Texte limité à 50 000 caractères"),

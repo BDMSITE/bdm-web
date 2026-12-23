@@ -11,6 +11,7 @@ import { ADMIN_STATUSES, CONTENT_STATUS_LABEL, type AdminContentType } from "@/c
 import { HELP_CATEGORIES, HELP_KIND_LABEL } from "@/lib/entraide";
 import { ChampImage } from "@/components/admin/champ-image";
 import { ChampDocument } from "@/components/site/champ-document";
+import { ChampCredit } from "@/components/site/champ-credit";
 
 /* Formulaire générique de contenu du back-office (création et modification).
    Champs communs + champs de détails selon le type ; l'équipe choisit le statut.
@@ -29,6 +30,8 @@ export type ContentFormValues = {
   city: string;
   keywords: string;
   cover: string;
+  coverCredit: string;
+  coverSource: string;
   document: string;
   documentTitle: string;
   documentSize: number | null;
@@ -62,7 +65,7 @@ export type ContentFormValues = {
 };
 
 export const EMPTY_VALUES: ContentFormValues = {
-  title: "", excerpt: "", body: "", country: "", city: "", keywords: "", cover: "", document: "", documentTitle: "", documentSize: null, lat: "", lng: "", featured: false, expiresAt: "",
+  title: "", excerpt: "", body: "", country: "", city: "", keywords: "", cover: "", coverCredit: "", coverSource: "", document: "", documentTitle: "", documentSize: null, lat: "", lng: "", featured: false, expiresAt: "",
   contractType: "", salary: "", applyMode: "relay_email", applyTarget: "",
   startsAt: "", endsAt: "", timezone: "", venue: "", isOnline: false, category: "", ticketUrl: "",
   address: "", phone: "", hours: "", verified: false,
@@ -172,6 +175,9 @@ export function ContentForm(props: Props) {
         </div>
         <div>
           <ChampImage key={values.cover} name="cover" label="Image de couverture" actuelle={values.cover} invalide={invalid("cover")} />
+        </div>
+        <div className="sm:col-span-2">
+          <ChampCredit key={`${values.cover}|${values.coverCredit}|${values.coverSource}`} credit={values.coverCredit} source={values.coverSource} champ={state.champ} inputClass={INPUT} />
         </div>
         <div className="sm:col-span-2">
           <ChampDocument key={values.document} actuel={values.document} titre={values.documentTitle} taille={values.documentSize} invalide={invalid("document")} inputClass={INPUT} />

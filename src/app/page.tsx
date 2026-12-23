@@ -101,7 +101,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <LiveTicker />
         <div id="explorer" />
 
-        {/* Lieux de mémoire : pas de photo en base, donc une affiche de noms. */}
+        {/* Lieux de mémoire : mosaïque de photos ; sans photos, une affiche de noms. */}
         {memoire.items.length > 0 && (
           <section className="relative bg-accent text-ink" aria-labelledby="t-memoire">
             <div aria-hidden className="wax-bg-jaune absolute inset-y-0 left-0 hidden w-2/5 [mask-image:linear-gradient(90deg,#000_45%,transparent)] lg:block" />
@@ -117,17 +117,33 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                   {(counts.byType.MEMORY_PLACE ?? 0) > memoire.items.length ? `Voir les ${counts.byType.MEMORY_PLACE} lieux` : "Voir les lieux"}
                 </Link>
               </div>
-              <ul className="border-t-2 border-ink">
-                {memoire.items.map((l) => (
-                  <li key={l.id} className="border-b border-ink/30 max-sm:nth-[n+5]:hidden">
-                    <Link href={contentHref(l.type, l.slug)} className="group grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
-                      <span className="text-balance font-display text-xl font-extrabold leading-snug decoration-2 underline-offset-4 group-hover:underline sm:text-2xl">{typo(l.title)}</span>
-                      {l.city && <span className="font-semibold">{l.city}</span>}
-                      {l.excerpt && <span className="line-clamp-2 max-w-[62ch] text-[0.95rem] leading-relaxed sm:col-span-2 sm:line-clamp-1">{l.excerpt}</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              {memoire.items.filter((l) => l.cover).length >= 3 ? (
+                <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-5">
+                  {memoire.items.filter((l) => l.cover).map((l) => (
+                    <li key={l.id} className="max-sm:nth-[n+5]:hidden">
+                      <Link href={contentHref(l.type, l.slug)} className="group block">
+                        <span className="relative block aspect-[4/3] overflow-hidden bg-ink/10">
+                          <Image src={l.cover!} alt="" fill unoptimized sizes="(min-width: 640px) 16rem, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+                        </span>
+                        <span className="mt-2.5 block text-balance font-display text-lg font-extrabold leading-snug decoration-2 underline-offset-4 group-hover:underline">{typo(l.title)}</span>
+                        {l.city && <span className="mt-0.5 block text-[0.95rem] font-semibold">{l.city}</span>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul className="border-t-2 border-ink">
+                  {memoire.items.map((l) => (
+                    <li key={l.id} className="border-b border-ink/30 max-sm:nth-[n+5]:hidden">
+                      <Link href={contentHref(l.type, l.slug)} className="group grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
+                        <span className="text-balance font-display text-xl font-extrabold leading-snug decoration-2 underline-offset-4 group-hover:underline sm:text-2xl">{typo(l.title)}</span>
+                        {l.city && <span className="font-semibold">{l.city}</span>}
+                        {l.excerpt && <span className="line-clamp-2 max-w-[62ch] text-[0.95rem] leading-relaxed sm:col-span-2 sm:line-clamp-1">{l.excerpt}</span>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </section>
         )}

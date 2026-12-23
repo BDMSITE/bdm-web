@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { metaPage } from "@/lib/seo";
 import { SiteHeader, SiteFooter, SectionTitle, AdSlot, PageBanner, LangSwitch } from "@/components/site/chrome";
-import { ContentList } from "@/components/site/content";
+import { ContentCard, ContentList } from "@/components/site/content";
 import { listContents, listCountries } from "@/lib/content";
 import { Pagination, pageHref, pageParam, versDernierePage } from "@/components/site/pagination";
 import { simples, type Param } from "@/lib/params";
@@ -63,11 +63,16 @@ export default async function MemoirePage({ searchParams }: { searchParams: Prom
                   <p className="w-full text-ink-2"><strong className="text-ink">{total}</strong> lieu{total > 1 ? "x" : ""}{filtre && <>, <Link href="/memoire" className="font-bold text-primary underline underline-offset-4">tout afficher</Link></>}</p>
                 </form>
               )}
-              <ContentList
-                items={items}
-                cols={2}
-                empty={filtre ? { title: "Aucun lieu ne correspond à ces critères", text: "Essayez un autre mot ou retirez un filtre.", href: "/memoire", cta: "Tout afficher" } : { title: "Les lieux de mémoire sont en cours de documentation", text: "Chaque lieu sera publié avec ses sources, après relecture par la rédaction." }}
-              />
+              {items.length > 0 ? (
+                <div className="grid gap-6 sm:grid-cols-2">
+                  {items.map((lieu) => <ContentCard key={lieu.id} item={lieu} label={false} />)}
+                </div>
+              ) : (
+                <ContentList
+                  items={items}
+                  empty={filtre ? { title: "Aucun lieu ne correspond à ces critères", text: "Essayez un autre mot ou retirez un filtre.", href: "/memoire", cta: "Tout afficher" } : { title: "Les lieux de mémoire sont en cours de documentation", text: "Chaque lieu sera publié avec ses sources, après relecture par la rédaction." }}
+                />
+              )}
               <Pagination page={page} total={total} perPage={PAR_PAGE} href={lienPage} />
             </section>
 

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteHeader, SiteFooter, SectionTitle, AdSlot, LangSwitch, PageBanner } from "@/components/site/chrome";
@@ -82,12 +83,19 @@ export default async function RootsPage() {
               ) : (
                 <div className="grid gap-4 sm:grid-cols-3">
                   {places.items.map((p) => (
-                    <article key={p.id} className="bg-paper-2 p-5">
-                      <p className="card-location">{[p.city, p.country].filter(Boolean).join(" · ")}</p>
-                      <h3 className="mt-1 font-bold leading-tight">
-                        <Link href={contentHref(p.type, p.slug)} className="hover:text-primary">{p.title}</Link>
-                      </h3>
-                      {p.excerpt && <p className="mt-1 line-clamp-3 text-sm text-ink-2">{p.excerpt}</p>}
+                    <article key={p.id} className="bg-paper-2">
+                      {p.cover && (
+                        <div className="relative aspect-[4/3] overflow-hidden bg-line">
+                          <Image src={p.cover} alt="" fill unoptimized sizes="(min-width: 640px) 16rem, 100vw" className="object-cover" />
+                        </div>
+                      )}
+                      <div className="p-5">
+                        <p className="card-location">{[p.city, p.country].filter(Boolean).join(" · ")}</p>
+                        <h3 className="mt-1 font-bold leading-tight">
+                          <Link href={contentHref(p.type, p.slug)} className="hover:text-primary">{p.title}</Link>
+                        </h3>
+                        {p.excerpt && <p className="mt-1 line-clamp-3 text-sm text-ink-2">{p.excerpt}</p>}
+                      </div>
                     </article>
                   ))}
                 </div>

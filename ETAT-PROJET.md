@@ -48,7 +48,7 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   Les 23 fiches ont leur photo créditée (Wikimedia Commons : CC BY, CC BY-SA ou CC0). Les 11 fiches sans ville en ont reçu une
   (Ouidah ×7, Cotonou, Porto-Novo, Grand-Popo, Possotomè pour le lac Ahémé). 22 lieux sont sur la carte : Koussoukoingou
   (Tata Somba) n'y est pas trouvé, il faut saisir sa latitude et sa longitude dans l'admin.
-- **Carte cadrée sur la rubrique (23/12/2026) — sur `feat/publication-directe`, PAS ENCORE EN LIGNE.** Arrivée par
+- **Carte cadrée sur la rubrique (23/12/2026) — EN LIGNE (commit e0e850f).** Arrivée par
   « Voir sur la carte » (`?carte=…`) : la carte s'ouvre sur les points de la rubrique (`cadre`, `map-band.tsx`) et non sur le monde.
 - **Tous les membres sur la carte (F-171, 23/12/2026) — EN LIGNE le 23/12** (commit bce1931). La position n'était
   calculée qu'à la modification du profil : 2 membres sur 13 apparaissaient. `src/lib/positions.ts` place le membre dès son

@@ -42,11 +42,12 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
-- **Photos des lieux de mémoire et crédit photo (F-172, 23/12/2026) — sur `feat/publication-directe`, PAS ENCORE EN LIGNE.**
-  Champs `Content.coverCredit` et `Content.coverSource` (migration `20261223030000_credit_photo`, appliquée en local ;
-  **à appliquer sur Neon AVANT la mise en ligne**, le build lit la base). Saisie dans l'admin et l'espace membre
-  (`champ-credit.tsx`), affichage sous l'image de la fiche. `/memoire`, l'accueil et `/en/roots` montrent les photos.
-  Les 23 photos (Wikimedia Commons, licences CC BY, CC BY-SA ou CC0) restent à poser sur les fiches après la mise en ligne.
+- **Photos des lieux de mémoire et crédit photo (F-172, 23/12/2026) — EN LIGNE (commit 8ea7855, migration appliquée sur Neon).**
+  Champs `Content.coverCredit` et `Content.coverSource` (migration `20261223030000_credit_photo`). Saisie dans l'admin et
+  l'espace membre (`champ-credit.tsx`), affichage sous l'image de la fiche. `/memoire`, l'accueil et `/en/roots` montrent les photos.
+  Photos Wikimedia Commons (CC BY, CC BY-SA ou CC0) : 12 fiches sur 23 faites. **Reste 11 fiches sans ville** (Place de l'Amazone,
+  Bouche du Roy, Zoungbodji, Temple des Pythons, lac Ahémé, musée da Silva, Kpassè, Route de l'Esclave, Porte du Non-Retour,
+  Arbre du Retour, Arbre de l'Oubli) : l'admin refuse d'enregistrer sans ville, il faut la renseigner avec la photo.
 - **Tous les membres sur la carte (F-171, 23/12/2026) — EN LIGNE le 23/12** (commit bce1931). La position n'était
   calculée qu'à la modification du profil : 2 membres sur 13 apparaissaient. `src/lib/positions.ts` place le membre dès son
   inscription et le cron du matin (`/api/cron/alertes`) rattrape 30 lieux au plus par jour (membres et contenus).

@@ -42,7 +42,7 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
-- **Tous les membres sur la carte (F-171, 23/12/2026) — sur `feat/publication-directe`, PAS ENCORE EN LIGNE.** La position n'était
+- **Tous les membres sur la carte (F-171, 23/12/2026) — EN LIGNE le 23/12** (commit bce1931). La position n'était
   calculée qu'à la modification du profil : 2 membres sur 13 apparaissaient. `src/lib/positions.ts` place le membre dès son
   inscription et le cron du matin (`/api/cron/alertes`) rattrape 30 lieux au plus par jour (membres et contenus).
 - **Audit complet du code et du site (F-170, 23/12/2026) — EN LIGNE le 23/12** (commit 92f61a0). Tout le code relu,

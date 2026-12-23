@@ -82,6 +82,9 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Publications du 23/12/2026** : articles CIVIKA et Célébrez-Vous, portraits Vivimé Lucrèce Wavoeke et Olga Johnson (sources publiques,
   sans photo). La page « Béninois qui comptent » coupait les biographies à 4 lignes et n'affichait pas les liens : corrigé
   (`src/lib/personnalites.ts`).
+- **Premier remplissage du site (23/12/2026)** : 4 événements, 3 offres, 4 adresses et 4 articles tirés de sources publiques, textes
+  originaux et source liée. Bons plans et petites annonces restent vides : offres négociées et annonces de vrais membres seulement.
+  Offres avec lien externe : « Postuler » s'ouvre aussi sans compte ; « Retirer du site le » = lendemain de la clôture.
 - **Agenda sur plusieurs jours (23/12/2026)** : un événement restait caché 24 h après son début ; il reste maintenant affiché jusqu'à sa
   fin (`pasTermine`, `src/lib/temps.ts` : listes, carte, calendrier abonnable, « J'y vais »). Date de fin saisissable aussi par les
   membres ; 00:00 / 23:59 = heure non précisée. Dates du site calculées à l'heure de Cotonou.

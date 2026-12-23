@@ -291,17 +291,18 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
       {cta && (
         <div className="mt-10 bg-primary-faint p-6 sm:p-8">
           <h2 className="font-display text-2xl font-extrabold">{cta}</h2>
-          {!viewer ? (
+          {/* Candidature chez le recruteur : ouverte à tous, rien ne passe par le site. */}
+          {!owner && isJob && item.job?.applyMode === "link" && item.job.applyTarget ? (
+            <>
+              <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-2">La candidature se fait sur le site du recruteur.</p>
+              <a href={item.job.applyTarget} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Postuler sur le site du recruteur</a>
+            </>
+          ) : !viewer ? (
             <>
               <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-2">Le contact passe par un formulaire relais : votre e-mail n&apos;est jamais affiché. Réservé aux membres connectés.</p>
               <Link href={`/connexion?callbackUrl=${encodeURIComponent(contentHref(item.type, item.slug))}`} className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                 Se connecter pour continuer
               </Link>
-            </>
-          ) : !owner && isJob && item.job?.applyMode === "link" && item.job.applyTarget ? (
-            <>
-              <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-2">La candidature se fait sur le site du recruteur.</p>
-              <a href={item.job.applyTarget} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Postuler sur le site du recruteur</a>
             </>
           ) : !owner ? (
             <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-2">Ce contenu a été publié par la rédaction : utilisez le <Link href={`/contact?sujet=${encodeURIComponent(isJob ? "Recruteur" : "Question générale")}`} className="font-bold text-primary hover:underline">formulaire de contact</Link> en indiquant « {item.title} ».</p>

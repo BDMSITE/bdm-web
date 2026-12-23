@@ -45,9 +45,11 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Photos des lieux de mémoire et crédit photo (F-172, 23/12/2026) — EN LIGNE (commit 8ea7855, migration appliquée sur Neon).**
   Champs `Content.coverCredit` et `Content.coverSource` (migration `20261223030000_credit_photo`). Saisie dans l'admin et
   l'espace membre (`champ-credit.tsx`), affichage sous l'image de la fiche. `/memoire`, l'accueil et `/en/roots` montrent les photos.
-  Photos Wikimedia Commons (CC BY, CC BY-SA ou CC0) : 12 fiches sur 23 faites. **Reste 11 fiches sans ville** (Place de l'Amazone,
-  Bouche du Roy, Zoungbodji, Temple des Pythons, lac Ahémé, musée da Silva, Kpassè, Route de l'Esclave, Porte du Non-Retour,
-  Arbre du Retour, Arbre de l'Oubli) : l'admin refuse d'enregistrer sans ville, il faut la renseigner avec la photo.
+  Les 23 fiches ont leur photo créditée (Wikimedia Commons : CC BY, CC BY-SA ou CC0). Les 11 fiches sans ville en ont reçu une
+  (Ouidah ×7, Cotonou, Porto-Novo, Grand-Popo, Possotomè pour le lac Ahémé). 22 lieux sont sur la carte : Koussoukoingou
+  (Tata Somba) n'y est pas trouvé, il faut saisir sa latitude et sa longitude dans l'admin.
+- **Carte cadrée sur la rubrique (23/12/2026) — sur `feat/publication-directe`, PAS ENCORE EN LIGNE.** Arrivée par
+  « Voir sur la carte » (`?carte=…`) : la carte s'ouvre sur les points de la rubrique (`cadre`, `map-band.tsx`) et non sur le monde.
 - **Tous les membres sur la carte (F-171, 23/12/2026) — EN LIGNE le 23/12** (commit bce1931). La position n'était
   calculée qu'à la modification du profil : 2 membres sur 13 apparaissaient. `src/lib/positions.ts` place le membre dès son
   inscription et le cron du matin (`/api/cron/alertes`) rattrape 30 lieux au plus par jour (membres et contenus).

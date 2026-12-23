@@ -29,6 +29,14 @@ export function MapBand({ fixe = false, data, membres, pays, theme }: { fixe?: b
   const [actifs, setActifs] = useState<Set<ThemeCarte>>(() => new Set([THEMES.find((t) => t.key === theme)?.key ?? "membres"]));
   /* Une rubrique vide n'a rien à montrer : pas de case à cocher pour elle. */
   const themes = THEMES.filter((t) => t.key === "membres" || actifs.has(t.key) || data[t.key].length > 0);
+  /* Arrivée par « Voir sur la carte » : on cadre les points de la rubrique, sinon ceux du Bénin s'empilent sur la vue du monde. */
+  const [cadre] = useState<[[number, number], [number, number]] | null>(() => {
+    const points = data[THEMES.find((t) => t.key === theme)?.key ?? "membres"];
+    if (!theme || points.length === 0) return null;
+    const lng = points.map((p) => p.lng);
+    const lat = points.map((p) => p.lat);
+    return [[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]];
+  });
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
@@ -46,8 +54,11 @@ export function MapBand({ fixe = false, data, membres, pays, theme }: { fixe?: b
           sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap" } },
           layers: [{ id: "osm", type: "raster", source: "osm" }],
         },
-        bounds: [[-82, -8], [118, 55]],
-        fitBoundsOptions: { padding: { top: 30, bottom: 30, left: 70, right: 70 } },
+        bounds: cadre ?? [[-82, -8], [118, 55]],
+        /* Cadrage serré : la recherche (en haut sur téléphone) et la liste des thèmes (à gauche sur ordinateur) ne couvrent rien. */
+        fitBoundsOptions: cadre
+          ? { maxZoom: 9, padding: containerRef.current.clientWidth >= 640 ? { top: 50, bottom: 40, left: 310, right: 70 } : { top: 100, bottom: 50, left: 40, right: 60 } }
+          : { padding: { top: 30, bottom: 30, left: 70, right: 70 } },
         minZoom: 0.8,
         maxZoom: 12,
         attributionControl: { compact: true },
@@ -67,7 +78,7 @@ export function MapBand({ fixe = false, data, membres, pays, theme }: { fixe?: b
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [open]);
+  }, [open, cadre]);
 
   /* Marqueurs : reconstruits à chaque changement de thème. */
   useEffect(() => {

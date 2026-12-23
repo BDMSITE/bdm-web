@@ -93,8 +93,9 @@ export function MapBand({ fixe = false, data, membres, pays, theme }: { fixe?: b
           b.href = v.href;
           b.className = `bdm-ball bdm-ball-${t.key}${v.n >= max / 2 && v.n > 1 ? " bdm-ball-big" : ""}`;
           b.textContent = String(v.n);
-          b.title = `${v.name} — ${v.n} ${t.label.toLowerCase()}`;
-          b.setAttribute("aria-label", `${v.n} ${t.label.toLowerCase()} à ${v.name}`);
+          const quoi = v.n === 1 ? `1 ${t.label.toLowerCase().replace(/s$/, "")}` : `${v.n} ${t.label.toLowerCase()}`;
+          b.title = `${v.name} — ${quoi}`;
+          b.setAttribute("aria-label", `${quoi}, ${v.name}`);
           el = b;
         }
         markersRef.current.push(new maplibregl.Marker({ element: el, anchor: v.pin ? "bottom" : "center" }).setLngLat([v.lng, v.lat]).addTo(map));

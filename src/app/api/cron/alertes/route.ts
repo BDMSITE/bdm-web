@@ -6,6 +6,7 @@ import { sendAlertDigest } from "@/lib/mail";
 import { contentHref, CONTENT_LABEL } from "@/lib/routes";
 import { SITE_URL as BASE } from "@/lib/site-url";
 import { compterMails, resteMails } from "@/lib/quota-mails";
+import { completerPositions } from "@/lib/positions";
 import { pendingIssues, sendNewsletterBatch } from "@/lib/newsletter";
 import { weeklyDigest, profileReminders, monthlyHcbeReport, eventReminders, expireMemberships, membershipReminders } from "@/lib/rappels";
 
@@ -93,5 +94,7 @@ export async function GET(req: Request) {
     await compterMails(hebdo + rappels);
   }
   if (now.getUTCDate() === 1) rapport = await monthlyHcbeReport().catch((e) => { console.error("[rapport mensuel] impossible", e); return false; });
-  return NextResponse.json({ ok: true, alertes: alerts.length, envoyes, sansNouveaute, newsletter, evenements, adhesionsEchues, rappelsAdhesion, hebdo, rappels, rapport });
+  /* En dernier, après les e-mails : membres et contenus pas encore placés sur la carte. */
+  const positions = await completerPositions().catch((e) => { console.error("[carte] rattrapage impossible", e); return 0; });
+  return NextResponse.json({ ok: true, positions, alertes: alerts.length, envoyes, sansNouveaute, newsletter, evenements, adhesionsEchues, rappelsAdhesion, hebdo, rappels, rapport });
 }

@@ -2,12 +2,14 @@
 
 import { AuthError, CredentialsSignin } from "next-auth";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { hash, verify } from "argon2";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { normalizeCountry, normalizeCity } from "@/lib/pays";
 import { signIn, signOut } from "@/lib/auth";
+import { placerMembre } from "@/lib/positions";
 import { slugify } from "@/lib/slug";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -132,7 +134,8 @@ export async function registerAction(_prev: RegisterState, formData: FormData): 
   let slug = base;
   for (let n = 2; pris.has(slug); n++) slug = `${base}-${n}`;
 
-  await db.user.create({
+  const cree = await db.user.create({
+    select: { id: true },
     data: {
       email,
       name: `${d.prenom} ${d.nom}`,
@@ -164,6 +167,8 @@ export async function registerAction(_prev: RegisterState, formData: FormData): 
       },
     },
   });
+
+  after(() => placerMembre(cree.id).catch((e) => console.error("[carte] position du membre", e)));
 
   if (d.newsletter === "on") {
     await db.subscriber.upsert({ where: { email }, update: {}, create: { email } });

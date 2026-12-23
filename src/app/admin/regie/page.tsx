@@ -76,7 +76,9 @@ export default async function AdminRegiePage() {
           ) : (
             <TableShell head={<><Th>Campagne</Th><Th>Emplacement</Th><Th>Période</Th><Th>Affichages</Th><Th>Clics</Th><Th>État</Th><Th>Actions</Th></>}>
               {campagnes.map((b) => {
-                const st = STATUT[b.status];
+                const st = b.status === "PUBLISHED" && b.endsAt && b.endsAt < now ? { l: "Terminée", tone: "gray" as const }
+                  : b.status === "PUBLISHED" && b.startsAt > now ? { l: "Programmée", tone: "blue" as const }
+                  : STATUT[b.status];
                 return (
                   <tr key={b.id} className="hover:bg-primary-faint/60">
                     <Td>
@@ -87,7 +89,7 @@ export default async function AdminRegiePage() {
                     <Td className="whitespace-nowrap text-muted">{fmtDate(b.startsAt)} → {b.endsAt ? fmtDate(b.endsAt) : "sans fin"}</Td>
                     <Td className="tabular-nums text-ink-2">{fmtNumber(b.impressions)}</Td>
                     <Td className="tabular-nums text-ink-2">{fmtNumber(b.clicks)}</Td>
-                    <Td><Badge tone={st.tone}>{enDiffusion(b) ? "En diffusion" : st.l}</Badge></Td>
+                    <Td><Badge tone={st.tone}>{st.l}</Badge></Td>
                     <Td>
                       <div className="flex flex-wrap gap-1.5">
                         {b.status !== "PUBLISHED" && <RegieActionButton action={setBannerStatusAction} fields={{ id: b.id, status: "PUBLISHED" }} label="Diffuser" tone="primary" />}
@@ -102,10 +104,8 @@ export default async function AdminRegiePage() {
           )}
         </Card>
 
+        {partenaires.length > 0 && (
         <Card title="Partenaires">
-          {partenaires.length === 0 ? (
-            <EmptyState title="Aucun partenaire enregistré.">Un partenaire est un compte entreprise ou association lié à une formule (RH, annonceur, bons plans).</EmptyState>
-          ) : (
             <TableShell head={<><Th>Partenaire</Th><Th>Type</Th><Th>Formule</Th><Th>Début</Th><Th>Fin</Th></>}>
               {partenaires.map((p) => (
                 <tr key={p.id} className="hover:bg-primary-faint/60">
@@ -117,8 +117,8 @@ export default async function AdminRegiePage() {
                 </tr>
               ))}
             </TableShell>
-          )}
         </Card>
+        )}
       </div>
     </>
   );

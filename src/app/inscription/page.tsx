@@ -33,7 +33,7 @@ export default async function InscriptionPage({ searchParams }: { searchParams: 
             <div className="bg-primary-faint p-6">
               <h3 className="section-title text-xl">Gratuit, <em>vraiment</em></h3>
               <ul className="mt-3 space-y-2 text-sm">
-                {["Profil dans l'annuaire mondial", "Publication directe de vos contenus", "Alertes e-mail sur vos mots-clés", "CV visible des recruteurs si vous voulez", "Bons plans partenaires réservés aux membres"].map((b) => (
+                {["Profil dans l'annuaire mondial", "Publication directe de vos contenus", "Alertes e-mail sur vos mots-clés", "CV visible des recruteurs si vous voulez", "Messagerie du site, sans montrer votre e-mail"].map((b) => (
                   <li key={b} className="flex gap-2"><Check aria-hidden className="mt-0.5 h-4.5 w-4.5 shrink-0 text-primary" strokeWidth={3} />{b}</li>
                 ))}
               </ul>

@@ -1,5 +1,7 @@
 import { Resend } from "resend";
+import { enPays } from "./pays";
 import { SITE_URL } from "./site-url";
+import { slugify } from "./slug";
 import { fmtEventDate, fmtCotonou } from "./temps";
 
 /* E-mails transactionnels. Fournisseur choisi par la clé présente :
@@ -86,10 +88,18 @@ export function layout(m: Mail) {
     </td></tr></table>
   </td></tr>
 </table>
-<p style="margin:16px 0 0;font:12px/1.5 Helvetica,Arial,sans-serif;color:#8a918d">Vous recevez ce message parce qu'une action a été demandée avec cette adresse sur Béninois du Monde.</p>
+<p style="margin:16px 0 0;font:12px/1.5 Helvetica,Arial,sans-serif;color:#8a918d">Vous recevez ce message parce que cette adresse est utilisée sur Béninois du Monde (compte, lettre ou demande).</p>
 </td></tr></table>
 </body></html>`;
 }
+
+/** Échec d'envoi, avec le code de réponse du service : 400 ou 422 = message ou adresse refusés. */
+export class EnvoiImpossible extends Error {
+  constructor(message: string, readonly status?: number) {
+    super(message);
+  }
+}
+export const adresseRefusee = (e: unknown) => e instanceof EnvoiImpossible && (e.status === 400 || e.status === 422);
 
 async function send(to: string, subject: string, text: string, html: string) {
   if (process.env.BREVO_API_KEY) {
@@ -98,12 +108,12 @@ async function send(to: string, subject: string, text: string, html: string) {
       headers: { "api-key": process.env.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ sender: parseFrom(FROM), to: [{ email: to }], subject, textContent: text, htmlContent: html }),
     });
-    if (!res.ok) throw new Error(`Envoi e-mail impossible (Brevo ${res.status}) : ${await res.text()}`);
+    if (!res.ok) throw new EnvoiImpossible(`Envoi e-mail impossible (Brevo ${res.status}) : ${await res.text()}`, res.status);
     return;
   }
   if (process.env.RESEND_API_KEY) {
     const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from: FROM, to, subject, text, html });
-    if (error) throw new Error(`Envoi e-mail impossible (Resend) : ${error.message}`);
+    if (error) throw new EnvoiImpossible(`Envoi e-mail impossible (Resend) : ${error.message}`, error.statusCode ?? undefined);
     return;
   }
   console.log(`\n[mail → ${to}] ${subject}\n${text}\n`);
@@ -261,7 +271,10 @@ export function sendNewsletter(
 /* Alertes par mots-clés : la sélection du jour, un e-mail par membre. */
 export function sendAlertDigest(to: string, items: { title: string; href: string; label: string }[], manageLink: string) {
   const n = items.length;
-  const list = items
+  const vus = items.slice(0, 20);
+  const reste = n - vus.length;
+  const autres = reste > 0 ? `Et ${reste} autre${reste > 1 ? "s" : ""} nouveauté${reste > 1 ? "s" : ""} à découvrir sur le site.` : "";
+  const list = vus
     .map(
       (i) => `<tr><td style="padding:10px 0;border-bottom:1px solid ${LINE}">
         <span style="display:inline-block;margin-bottom:4px;padding:2px 8px;background:#fdf4cd;font:700 11px/1.4 Helvetica,Arial,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:${INK}">${esc(i.label)}</span><br>
@@ -271,13 +284,13 @@ export function sendAlertDigest(to: string, items: { title: string; href: string
   return send(
     to,
     n > 1 ? `${n} nouveautés qui vous concernent` : "Une nouveauté qui vous concerne",
-    `Voici ce qui vient de paraître sur vos mots-clés :\n\n${items.map((i) => `• [${i.label}] ${i.title}\n  ${i.href}`).join("\n")}\n\nGérer mes alertes : ${manageLink}${SIGN}`,
+    `Voici ce qui vient de paraître sur vos mots-clés :\n\n${vus.map((i) => `• [${i.label}] ${i.title}\n  ${i.href}`).join("\n")}${autres ? `\n\n${autres} ${SITE_URL}` : ""}\n\nGérer mes alertes : ${manageLink}${SIGN}`,
     layout({
       preheader: items[0] ? `${items[0].label} : ${items[0].title}` : "Vos mots-clés ont parlé.",
       eyebrow: "Vos alertes",
       title: n > 1 ? `${n} nouveautés sur vos mots-clés.` : "Une nouveauté sur vos mots-clés.",
       paragraphs: ["Vous suivez ces sujets, voici ce qui vient de paraître. Un clic pour lire, postuler ou réserver."],
-      panel: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${list}</table>`,
+      panel: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${list}</table>${autres ? `<p style="margin:14px 0 0;font:15px/1.5 Helvetica,Arial,sans-serif;color:${INK_2}">${autres}</p>` : ""}`,
       cta: { label: "Gérer mes alertes", url: manageLink },
       panelFirst: true,
       footnote: "Vous recevez cet e-mail parce que vous avez créé une alerte. Modifiez vos mots-clés ou supprimez l'alerte à tout moment depuis votre espace.",
@@ -324,19 +337,24 @@ export function sendApplicationReceipt(to: string, offer: { title: string; url: 
 }
 
 /* Rappel unique : profil sans ville ni bio une semaine après l'inscription. */
-export function sendProfileReminder(to: string, displayName: string, url: string) {
+export function sendProfileReminder(to: string, displayName: string, url: string, manque: { ville: boolean; presentation: boolean }) {
   const prenom = displayName.trim();
+  const constat = manque.ville && manque.presentation
+    ? "il manque votre ville et votre présentation : difficile de vous trouver dans l'annuaire"
+    : manque.ville
+      ? "il manque votre ville : les Béninois près de chez vous ne peuvent pas vous trouver"
+      : "il manque votre présentation : les visiteurs ne savent pas encore ce que vous faites";
   return send(
     to,
-    "Votre profil mérite mieux qu'une page blanche",
-    `Bonjour${prenom ? ` ${prenom}` : ""},\n\nVotre compte Béninois du Monde est ouvert, mais votre profil est encore vide : sans ville ni présentation, personne ne vous trouve dans l'annuaire. Deux minutes suffisent :\n${url}${SIGN}`,
+    "Complétez votre profil en deux minutes",
+    `Bonjour${prenom ? ` ${prenom}` : ""},\n\nVotre compte Béninois du Monde est ouvert, mais ${constat}. Deux minutes suffisent :\n${url}${SIGN}`,
     layout({
       preheader: "Deux minutes pour être trouvé par la communauté.",
       eyebrow: "Votre profil",
-      title: prenom ? `${prenom}, on ne vous voit pas encore.` : "On ne vous voit pas encore.",
+      title: prenom ? `${prenom}, votre profil est presque prêt.` : "Votre profil est presque prêt.",
       paragraphs: [
-        "Votre compte est ouvert, mais votre profil est encore vide. Sans ville ni présentation, vous n'apparaissez pas sur la carte ni dans l'annuaire des Béninois près de chez vous.",
-        "Deux minutes suffisent : votre ville, une phrase sur vous, trois mots-clés.",
+        `Votre compte est ouvert, mais ${constat}.`,
+        `Deux minutes suffisent : ${[manque.ville && "votre ville", manque.presentation && "une phrase sur vous", "trois mots-clés"].filter(Boolean).join(", ")}.`,
       ],
       cta: { label: "Compléter mon profil", url },
       footnote: "Vous recevez ce rappel une seule fois. Votre e-mail n'est jamais affiché sur le site.",
@@ -356,44 +374,17 @@ export function sendWeeklyDigest(to: string, country: string, items: { title: st
   const n = items.length;
   return send(
     to,
-    `Cette semaine en ${country} : ${n} nouveauté${n > 1 ? "s" : ""}`,
+    `Cette semaine ${enPays(country)} : ${n} nouveauté${n > 1 ? "s" : ""}`,
     `Ce qui s'est passé cette semaine près de chez vous (${country}) :\n\n${items.map((i) => `• [${i.label}] ${i.title}\n  ${i.href}`).join("\n")}\n\nSe désinscrire : ${unsubscribeUrl}${SIGN}`,
     layout({
       preheader: items[0] ? `${items[0].label} : ${items[0].title}` : "Les nouveautés près de chez vous.",
       eyebrow: "Près de chez vous",
-      title: `Cette semaine en ${country}.`,
+      title: `Cette semaine ${enPays(country)}.`,
       paragraphs: [`${n} nouveauté${n > 1 ? "s" : ""} publiée${n > 1 ? "s" : ""} par la communauté dans votre pays ces sept derniers jours.`],
       panel: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${list}</table>`,
       panelFirst: true,
-      cta: { label: "Voir tout près de chez moi", url: `${SITE_URL}/recherche?pays=${encodeURIComponent(country)}` },
+      cta: { label: "Voir la page de mon pays", url: `${SITE_URL}/pays/${slugify(country)}` },
       footnote: `Vous recevez cet e-mail parce que vous êtes abonné à la lettre et que votre profil indique ${esc(country)}. <a href="${unsubscribeUrl}" style="color:${INK_2}">Se désinscrire</a>.`,
-    }),
-  );
-}
-
-/* Rapport mensuel de la régie à l'adresse de contact du HCBE. */
-export function sendRegieReport(to: string, mois: string, rows: { advertiser: string; title: string; slot: string; house: boolean; impressions: number; clicks: number }[], csvUrl: string) {
-  const fmt = (n: number) => n.toLocaleString("fr-FR");
-  const totalImp = rows.reduce((s, r) => s + r.impressions, 0);
-  const totalClics = rows.reduce((s, r) => s + r.clicks, 0);
-  const table = rows
-    .map(
-      (r) => `<tr><td style="padding:8px 0;border-bottom:1px solid ${LINE};font:14px/1.4 Helvetica,Arial,sans-serif;color:${INK}"><strong>${esc(r.advertiser)}</strong><br><span style="color:${INK_2}">${esc(r.title)} · ${esc(r.slot)}${r.house ? " · maison" : ""}</span></td><td align="right" style="padding:8px 0;border-bottom:1px solid ${LINE};font:14px/1.4 Helvetica,Arial,sans-serif;color:${INK};white-space:nowrap">${fmt(r.impressions)} aff.<br>${fmt(r.clicks)} clics (${r.impressions ? ((r.clicks / r.impressions) * 100).toFixed(2) : "0"} %)</td></tr>`,
-    )
-    .join("");
-  return send(
-    to,
-    `Régie : rapport de ${mois}`,
-    `Rapport de la régie publicitaire, ${mois}.\n\n${rows.map((r) => `${r.advertiser} — ${r.title} (${r.slot}) : ${r.impressions} affichages, ${r.clicks} clics`).join("\n")}\n\nTotal : ${totalImp} affichages, ${totalClics} clics.\nCSV détaillé (connexion admin) : ${csvUrl}${SIGN}`,
-    layout({
-      preheader: `${fmt(totalImp)} affichages, ${fmt(totalClics)} clics sur le mois.`,
-      eyebrow: "Régie publicitaire",
-      title: `Rapport de ${mois}.`,
-      paragraphs: [`<strong>${fmt(totalImp)}</strong> affichages et <strong>${fmt(totalClics)}</strong> clics sur ${rows.length} campagne${rows.length > 1 ? "s" : ""}. Chiffres à transmettre aux annonceurs.`],
-      panel: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${table}</table>`,
-      panelFirst: true,
-      cta: { label: "Télécharger le détail (CSV)", url: csvUrl },
-      footnote: "Lien réservé à l'équipe connectée au back-office.",
     }),
   );
 }
@@ -453,6 +444,33 @@ export function sendModerationResult(to: string, r: { title: string; published: 
       panelFirst: true,
       cta: { label: "Corriger ma publication", url: `${SITE_URL}/compte/publications` },
       footnote: "Une question ? Répondez via le formulaire de contact du site.",
+    }),
+  );
+}
+
+/* Experts et hébergement : la décision de l'équipe est annoncée au membre, avec le motif. */
+export function sendPropositionResult(to: string, p: { displayName: string; quoi: "expert" | "accueil"; decision: "validee" | "refusee" | "retiree"; reason: string | null; href: string }) {
+  const prenom = p.displayName.trim().split(" ")[0] ?? "";
+  const objet = p.quoi === "expert" ? "proposition d'expert" : "offre d'hébergement";
+  const url = p.decision === "validee" ? p.href : `${SITE_URL}/compte/${p.quoi === "expert" ? "competences" : "accueil"}`;
+  const titre = { validee: `Votre ${objet} est en ligne`, refusee: `Votre ${objet} n'a pas été retenue`, retiree: `Votre ${objet} a été retirée du site` }[p.decision];
+  const phrase = p.decision === "validee"
+    ? "Les membres peuvent maintenant vous écrire par la messagerie du site. Votre e-mail n'est jamais affiché."
+    : "Vous pouvez la compléter et la proposer de nouveau depuis votre espace.";
+  return send(
+    to,
+    titre,
+    `Bonjour${prenom ? ` ${prenom}` : ""},\n\n${titre}.${p.reason ? `\n\nMessage de l'équipe : ${p.reason}` : ""}\n\n${phrase}\n${url}${SIGN}`,
+    layout({
+      preheader: `${titre}.`,
+      eyebrow: p.quoi === "expert" ? "Experts" : "Hébergement",
+      title: `${titre}.`,
+      paragraphs: [phrase],
+      ...(p.reason && {
+        panel: `<p style="margin:0 0 6px;font:600 13px/1.4 Helvetica,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:${INK_2}">Message de l'équipe</p><p style="margin:0;font:16px/1.6 Helvetica,Arial,sans-serif;color:${INK};white-space:pre-line">${esc(p.reason)}</p>`,
+        panelFirst: true,
+      }),
+      cta: { label: p.decision === "validee" ? "Voir la page" : "Ouvrir mon espace", url },
     }),
   );
 }
@@ -597,7 +615,7 @@ export function sendRecommendationNotice(to: string, r: { prenom: string; auteur
       panel: `<p style="margin:0;font:italic 17px/1.6 Georgia,'Times New Roman',serif;color:${INK}">« ${esc(r.text)} »</p><p style="margin:8px 0 0;font:600 13px/1.4 Helvetica,Arial,sans-serif;color:${INK_2}">— ${esc(r.auteur)}</p>`,
       panelFirst: true,
       cta: { label: "Voir ma fiche", url: r.href },
-      footnote: "Une recommandation vous semble déplacée ? Signalez-la depuis votre fiche ou écrivez-nous.",
+      footnote: "Cette recommandation vous semble déplacée ? Écrivez-nous par la page Contact : l'équipe la retirera.",
     }),
   );
 }

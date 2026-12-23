@@ -7,9 +7,11 @@ import { membreEquipe } from "@/lib/equipe";
 import { db } from "@/lib/db";
 import { normalizeCountry, normalizeCity } from "@/lib/pays";
 import { zonedToUtc, debutDuJour, finDuJour, estTermine } from "@/lib/temps";
-import { sendModerationResult, sendPublicationRemoved, sendProVerified, sendRecommendationNotice, sendMembershipConfirmed } from "@/lib/mail";
+import { sendModerationResult, sendPublicationRemoved, sendProVerified, sendRecommendationNotice, sendMembershipConfirmed, sendPropositionResult } from "@/lib/mail";
 import { activerAdhesion, fmtEcheance, PLAN_LABEL } from "@/lib/adhesion";
-import { notifyHelpVolunteers } from "@/lib/entraide-alertes";
+import { enLigne } from "@/lib/en-ligne";
+import { apresMiseEnLigne } from "@/lib/mise-en-ligne";
+import { resteMails } from "@/lib/quota-mails";
 import { SITE_URL } from "@/lib/site-url";
 import { slugify } from "@/lib/slug";
 import { imageAdmin } from "@/lib/photo";
@@ -20,7 +22,7 @@ import { geocode } from "@/lib/geocode";
 import { contentHref, profileHref, SECTION } from "@/lib/routes";
 import { publishFields, refinePublish, parseKeywords, keywordsCreate, detailValues } from "@/lib/publier-schema";
 import { ADMIN_CONTENT_TYPES, ADMIN_STATUSES } from "@/components/admin/ui";
-import { SOCIAL_NETWORKS, NUMBER_SETTINGS, FLAG_SETTINGS, numberSetting, MAINTENANCE_KEY, MAINTENANCE_MESSAGE_KEY } from "@/lib/settings";
+import { SOCIAL_NETWORKS, NUMBER_SETTINGS, FLAG_SETTINGS, MAINTENANCE_KEY, MAINTENANCE_MESSAGE_KEY } from "@/lib/settings";
 import { countRecipients, issueStats, sendNewsletterBatch } from "@/lib/newsletter";
 
 /* Actions du back-office. Chaque action : session vérifiée (rôle rédaction,
@@ -62,21 +64,22 @@ export async function moderateContentAction(_prev: AdminActionState, formData: F
 
   const content = await db.content.findUnique({
     where: { id },
-    select: { id: true, type: true, slug: true, status: true, title: true, ownerProfile: { select: { displayName: true, user: { select: { email: true, status: true } } } } },
+    select: { id: true, type: true, slug: true, status: true, title: true, publishedAt: true, ownerProfile: { select: { displayName: true, user: { select: { email: true, status: true } } } } },
   });
   if (!content) return { error: "Contenu introuvable." };
   if (content.status !== "IN_MODERATION") return { error: "Ce contenu n'est plus en modération." };
   const reason = parsed.data.reason ?? null;
 
   if (decision === "publish") {
-    const lieu = await db.content.findUnique({ where: { id }, select: { lat: true, city: true, country: true } });
-    const geo = lieu && lieu.lat === null && lieu.city ? await geocode(lieu.city, lieu.country) : null;
-    await db.content.update({ where: { id }, data: { status: "PUBLISHED", publishedAt: new Date(), moderationNote: null, ...(geo && { lat: geo.lat, lng: geo.lng }) } });
+    await db.content.update({ where: { id }, data: { status: "PUBLISHED", publishedAt: new Date(), moderationNote: null } });
     await audit(user.id, "content.publish", "Content", id, { title: content.title, type: content.type });
-    /* Entraide : les volontaires de la ville sont prévenus d'un besoin publié. */
-    if (content.type === "HELP_REQUEST") notifyHelpVolunteers(id).catch((e) => console.error("[entraide] alertes", e));
+    /* Point sur la carte, recherche ; entraide : les volontaires de la ville sont prévenus la première fois. */
+    apresMiseEnLigne(id, { prevenirVolontaires: content.type === "HELP_REQUEST" && !content.publishedAt });
   } else {
-    await db.content.update({ where: { id }, data: { status: "REJECTED", moderationNote: reason } });
+    await db.$transaction([
+      db.content.update({ where: { id }, data: { status: "REJECTED", moderationNote: reason, featured: false } }),
+      db.report.updateMany({ where: { contentId: id, status: "open" }, data: { status: "closed" } }),
+    ]);
     await audit(user.id, "content.reject", "Content", id, { title: content.title, type: content.type, reason });
   }
   await indexContent(id).catch(() => {});
@@ -125,6 +128,19 @@ async function supprimerPublication(userId: string, content: ASupprimer, reason:
       .catch((e) => console.error("[modération] e-mail impossible", e));
   }
   revalidateContent(content.type, content.slug);
+}
+
+/* L'équipe remet en ligne la publication d'un membre qui attendait une relecture ou avait été supprimée : il est prévenu. */
+async function prevenirRemiseEnLigne(content: ASupprimer) {
+  const auteur = content.ownerProfile?.user;
+  if (auteur?.role !== "USER" || auteur.status !== "ACTIVE" || (content.status !== "IN_MODERATION" && content.status !== "REJECTED")) return;
+  await sendModerationResult(auteur.email, {
+    title: content.title,
+    published: true,
+    href: `${SITE_URL}${contentHref(content.type, content.slug)}`,
+    reason: null,
+    displayName: content.ownerProfile?.displayName ?? "",
+  }).catch((e) => console.error("[modération] e-mail impossible", e));
 }
 
 const removeSchema = z.object({
@@ -204,7 +220,7 @@ export async function setContentStatusAction(_prev: AdminActionState, formData: 
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   const { id, status } = parsed.data;
 
-  const content = await db.content.findUnique({ where: { id }, select: { ...A_SUPPRIMER, publishedAt: true } });
+  const content = await db.content.findUnique({ where: { id }, select: { ...A_SUPPRIMER, publishedAt: true, expiresAt: true } });
   if (!content) return { error: "Contenu introuvable." };
   if (content.status === status) return { error: "Le contenu est déjà dans cet état." };
 
@@ -215,25 +231,28 @@ export async function setContentStatusAction(_prev: AdminActionState, formData: 
     return { ok: true, message: "Publication supprimée du site." };
   }
 
+  if (status === "PUBLISHED" && content.expiresAt && content.expiresAt < new Date()) {
+    return { error: "Sa date de retrait est passée : cliquez sur « Modifier » pour la changer, puis publiez." };
+  }
+
   await db.content.update({
     where: { id },
-    data: status === "PUBLISHED" ? { status, publishedAt: content.publishedAt ?? new Date(), moderationNote: null } : { status },
+    data: status === "PUBLISHED" ? { status, publishedAt: content.publishedAt ?? new Date(), moderationNote: null } : { status, featured: false },
   });
+  if (status === "ARCHIVED") await db.report.updateMany({ where: { contentId: id, status: "open" }, data: { status: "closed" } });
   await audit(user.id, status === "PUBLISHED" ? "content.publish" : "content.archive", "Content", id, {
     title: content.title,
     type: content.type,
     from: content.status,
   });
   await indexContent(id).catch(() => {});
+  if (status === "PUBLISHED") {
+    apresMiseEnLigne(id, { prevenirVolontaires: content.type === "HELP_REQUEST" && !content.publishedAt });
+    await prevenirRemiseEnLigne(content);
+  }
 
-  revalidatePath("/admin");
-  revalidatePath("/admin/emploi");
-  revalidatePath("/admin/services");
-  revalidatePath("/admin/memoire");
-  revalidatePath("/admin/moderation");
-  revalidatePath(SECTION[content.type]);
-  revalidatePath(contentHref(content.type, content.slug));
-  return { ok: true, message: status === "PUBLISHED" ? "Contenu publié." : "Contenu archivé." };
+  revalidateContent(content.type, content.slug);
+  return { ok: true, message: status === "PUBLISHED" ? "Contenu publié." : "Contenu retiré du site." };
 }
 
 /* ---------- Bandeau « En direct » : épingler / désépingler un contenu ---------- */
@@ -270,12 +289,26 @@ export async function toggleFeaturedAction(_prev: AdminActionState, formData: Fo
 const articleSchema = z.object({
   title: z.string().trim().min(5, "Titre trop court (5 caractères minimum)").max(160, "Titre limité à 160 caractères"),
   excerpt: z.string().trim().max(400, "Chapô limité à 400 caractères"),
-  body: z.string().trim().min(20, "Le corps de l'article est trop court").max(50_000, "Article trop long"),
+  body: z.string().trim().min(30, "Le texte de l'article est trop court (30 caractères minimum)").max(50_000, "Article trop long"),
   country: z.string().trim().max(80),
   city: z.string().trim().max(80),
   keywords: z.string().max(500),
+  featured: z.preprocess((v) => v === "on", z.boolean()),
+  asAuthor: z.preprocess((v) => v === "on", z.boolean()),
   status: z.enum(["DRAFT", "PUBLISHED"]),
 });
+
+/* Image et PDF choisis dans un formulaire. Si le PDF est refusé, l'image déjà déposée est effacée. */
+async function fichiersChoisis(formData: FormData, actuel?: { cover: string | null } & DocumentJoint) {
+  let cover: string | null;
+  try { cover = await imageAdmin(formData, "cover", actuel?.cover ?? null); } catch (e) { return { erreur: imageRefusee(e, "cover") }; }
+  try {
+    return { cover, joint: await documentChoisi(formData, actuel) };
+  } catch (e) {
+    if (cover !== (actuel?.cover ?? null)) await effacer(cover);
+    return { erreur: imageRefusee(e, "document") };
+  }
+}
 
 async function uniqueSlug(base: string, fallback = "article") {
   const root = slugify(base).slice(0, 80) || fallback;
@@ -294,13 +327,12 @@ export async function createArticleAction(_prev: AdminActionState, formData: For
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   const d = parsed.data;
 
-  const profile = await db.profile.findUnique({ where: { userId: user.id }, select: { id: true } });
+  const profile = d.asAuthor ? await db.profile.findUnique({ where: { userId: user.id }, select: { id: true } }) : null;
   const slug = await uniqueSlug(d.title);
 
-  let cover: string | null;
-  try { cover = await imageAdmin(formData, "cover"); } catch (e) { return imageRefusee(e, "cover"); }
-  let joint: DocumentJoint;
-  try { joint = await documentChoisi(formData); } catch (e) { return imageRefusee(e, "document"); }
+  const fichiers = await fichiersChoisis(formData);
+  if (fichiers.erreur) return fichiers.erreur;
+  const { cover, joint } = fichiers;
 
   const created = await db.content.create({
     data: {
@@ -314,6 +346,7 @@ export async function createArticleAction(_prev: AdminActionState, formData: For
       country: normalizeCountry(d.country) || null,
       city: normalizeCity(d.city) || null,
       status: d.status,
+      featured: d.featured,
       publishedAt: d.status === "PUBLISHED" ? new Date() : null,
       ownerProfileId: profile?.id ?? null,
       keywords: { create: keywordsCreate(parseKeywords(d.keywords)) },
@@ -322,7 +355,10 @@ export async function createArticleAction(_prev: AdminActionState, formData: For
   });
 
   await audit(user.id, "content.create", "Content", created.id, { title: d.title, type: "ARTICLE", status: d.status });
-  if (d.status === "PUBLISHED") await indexContent(created.id).catch(() => {});
+  if (d.status === "PUBLISHED") {
+    await indexContent(created.id).catch(() => {});
+    apresMiseEnLigne(created.id);
+  }
 
   revalidatePath("/admin");
   revalidatePath("/admin/redaction");
@@ -437,6 +473,18 @@ async function resolveCoords(d: AdminFields) {
   return g ?? { lat: null, lng: null };
 }
 
+/* Ce qui est enregistré mais ne se verra pas sur le site : on le dit tout de suite. */
+function avertissements(d: AdminFields, v: ReturnType<typeof adminDetailValues>, coords: { lat: number | null }) {
+  const maintenant = new Date();
+  return [
+    d.city && coords.lat === null && "Ville introuvable sur la carte : indiquez la latitude et la longitude pour y apparaître.",
+    v.event && estTermine(v.event, maintenant) && "Attention : cet événement est déjà passé, il n'apparaît pas dans l'agenda. Vérifiez la date.",
+    d.expiresAt && finDuJour(d.expiresAt) < maintenant && "Attention : la date de retrait est déjà passée, les visiteurs ne voient pas cette fiche.",
+    v.deal?.validTo && v.deal.validTo < maintenant && "Attention : ce bon plan n'est plus valable, les visiteurs ne le voient pas.",
+    v.deal?.validFrom && v.deal.validFrom > maintenant && "Ce bon plan apparaîtra sur le site au début de sa validité.",
+  ].filter(Boolean).map((t) => ` ${t}`).join("");
+}
+
 function firstIssueWithField(e: z.ZodError) {
   const issue = e.issues[0];
   return { error: issue?.message ?? "Données invalides.", champ: issue ? String(issue.path[0] ?? "") : undefined };
@@ -475,10 +523,9 @@ export async function createContentAction(_prev: AdminFormState, formData: FormD
   const slug = await uniqueSlug(d.title, "contenu");
   const coords = await resolveCoords(d);
 
-  let cover: string | null;
-  try { cover = await imageAdmin(formData, "cover"); } catch (e) { return imageRefusee(e, "cover"); }
-  let joint: DocumentJoint;
-  try { joint = await documentChoisi(formData); } catch (e) { return imageRefusee(e, "document"); }
+  const fichiers = await fichiersChoisis(formData);
+  if (fichiers.erreur) return fichiers.erreur;
+  const { cover, joint } = fichiers;
 
   const data: Prisma.ContentCreateInput = {
     type: d.type,
@@ -508,13 +555,13 @@ export async function createContentAction(_prev: AdminFormState, formData: FormD
   if (v.help) data.help = { create: v.help };
 
   const created = await db.content.create({ data, select: { id: true, slug: true } });
-  if (d.type === "HELP_REQUEST" && d.status === "PUBLISHED") notifyHelpVolunteers(created.id).catch((e) => console.error("[entraide] alertes", e));
+  if (d.status === "PUBLISHED") apresMiseEnLigne(created.id, { prevenirVolontaires: d.type === "HELP_REQUEST" });
 
   await audit(user.id, "content.create", "Content", created.id, { title: d.title, type: d.type, status: d.status });
   if (d.status === "PUBLISHED") await indexContent(created.id).catch(() => {});
   revalidateContent(d.type, created.slug);
 
-  const geo = d.city && coords.lat === null ? " Géocodage impossible : indiquez les coordonnées à la main pour la carte." : "";
+  const geo = avertissements(d, v, coords);
   return {
     ok: true,
     message: d.status === "PUBLISHED" ? `Contenu publié : ${contentHref(d.type, created.slug)}.${geo}` : `Brouillon enregistré (${created.slug}).${geo}`,
@@ -532,18 +579,25 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
   if (!user) return REFUS;
 
   const id = String(formData.get("id") ?? "");
-  const content = await db.content.findUnique({ where: { id }, select: { id: true, type: true, slug: true, status: true, publishedAt: true, lat: true, lng: true, cover: true, document: true, documentTitle: true, documentSize: true } });
+  const content = await db.content.findUnique({ where: { id }, select: { ...A_SUPPRIMER, publishedAt: true, lat: true, lng: true, city: true, country: true, cover: true, document: true, documentTitle: true, documentSize: true } });
   if (!content) return { error: "Contenu introuvable." };
 
   const parsed = updateContentSchema.superRefine((d, ctx) => refineAdmin(content.type, d, ctx)).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return firstIssueWithField(parsed.error);
   const d = parsed.data;
 
-  const coords = await resolveCoords(d);
-  let cover: string | null;
-  try { cover = await imageAdmin(formData, "cover", content.cover); } catch (e) { return imageRefusee(e, "cover"); }
-  let joint: DocumentJoint;
-  try { joint = await documentChoisi(formData, content); } catch (e) { return imageRefusee(e, "document"); }
+  const ville = normalizeCity(d.city) || null;
+  const pays = normalizeCountry(d.country) || null;
+  /* Ville ou pays changés sans toucher aux coordonnées : l'ancien point sur la carte serait faux. */
+  const deplace = ville !== content.city || pays !== content.country;
+  const memePoint = d.lat !== undefined && d.lng !== undefined && content.lat !== null && content.lng !== null && Math.abs(d.lat - content.lat) < 1e-6 && Math.abs(d.lng - content.lng) < 1e-6;
+  const coords = await resolveCoords(deplace && memePoint ? { ...d, lat: undefined, lng: undefined } : d);
+  /* Retirer la publication d'un membre depuis ce formulaire = la supprimer : mêmes suites que le bouton « Supprimer ». */
+  const suppression = content.status !== "REJECTED" && content.ownerProfile?.user.role === "USER" && (d.status === "REJECTED" || (d.status === "ARCHIVED" && content.status !== "ARCHIVED"));
+  const statut = suppression ? content.status : d.status;
+  const fichiers = await fichiersChoisis(formData, content);
+  if (fichiers.erreur) return fichiers.erreur;
+  const { cover, joint } = fichiers;
 
   const data: Prisma.ContentUpdateInput = {
     title: d.title,
@@ -551,14 +605,15 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
     body: d.body,
     cover,
     ...joint,
-    country: normalizeCountry(d.country) || null,
-    city: normalizeCity(d.city) || null,
+    country: pays,
+    city: ville,
     lat: coords.lat,
     lng: coords.lng,
-    status: d.status,
-    publishedAt: d.status === "PUBLISHED" ? (content.publishedAt ?? new Date()) : content.publishedAt,
+    status: statut,
+    publishedAt: statut === "PUBLISHED" ? (content.publishedAt ?? new Date()) : content.publishedAt,
+    ...(statut === "PUBLISHED" && { moderationNote: null }),
     expiresAt: dernierJour(d.expiresAt),
-    featured: d.featured,
+    featured: d.featured && statut === "PUBLISHED",
     keywords: { deleteMany: {}, create: keywordsCreate(parseKeywords(d.keywords)) },
   };
   const v = adminDetailValues(content.type, d);
@@ -576,15 +631,21 @@ export async function updateContentAdminAction(_prev: AdminFormState, formData: 
   await audit(user.id, "content.update", "Content", content.id, {
     title: d.title,
     type: content.type,
-    status: d.status,
-    ...(d.status !== content.status && { from: content.status }),
+    status: statut,
+    ...(statut !== content.status && { from: content.status }),
   });
+  if (suppression) await supprimerPublication(user.id, { ...content, title: d.title }, null);
+  else if (statut !== "PUBLISHED" && content.status === "PUBLISHED") await db.report.updateMany({ where: { contentId: content.id, status: "open" }, data: { status: "closed" } });
+  else if (statut === "PUBLISHED" && content.status !== "PUBLISHED") {
+    apresMiseEnLigne(content.id, { prevenirVolontaires: content.type === "HELP_REQUEST" && !content.publishedAt });
+    await prevenirRemiseEnLigne({ ...content, title: d.title });
+  }
   await indexContent(content.id).catch(() => {});
   revalidateContent(content.type, content.slug);
   revalidatePath(`/admin/contenus/${content.id}`);
 
-  const geo = d.city && coords.lat === null ? " Géocodage impossible : indiquez les coordonnées à la main pour la carte." : "";
-  return { ok: true, message: `Modifications enregistrées.${geo}` };
+  const geo = avertissements(d, v, coords);
+  return { ok: true, message: suppression ? "Publication supprimée du site. Son auteur est prévenu par e-mail." : `Modifications enregistrées.${geo}` };
 }
 
 /* ---------- Mémoire : nouvelle personnalité (Béninois qui comptent) ---------- */
@@ -677,6 +738,20 @@ export async function updateCelebrityAction(_prev: AdminFormState, formData: For
   return { ok: true, message: "Modifications enregistrées." };
 }
 
+export async function deleteCelebrityAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const user = await requireStaff();
+  if (!user) return REFUS;
+  const id = String(formData.get("id") ?? "");
+  const fiche = await db.celebrity.findUnique({ where: { id }, select: { name: true, photo: true } });
+  if (!fiche) return { error: "Portrait introuvable." };
+  await db.celebrity.delete({ where: { id } });
+  await effacer(fiche.photo);
+  await audit(user.id, "celebrity.delete", "Celebrity", id, { name: fiche.name });
+  revalidatePath("/admin/memoire");
+  revalidatePath("/magazine/beninois-qui-comptent");
+  return { ok: true, message: `Portrait de ${fiche.name} supprimé.` };
+}
+
 /* ---------- Communauté : suspendre / réactiver un compte ---------- */
 
 const userStatusSchema = z.object({
@@ -693,19 +768,19 @@ export async function setUserStatusAction(_prev: AdminActionState, formData: For
   const { id, status } = parsed.data;
 
   if (id === user.id) return { error: "Impossible de modifier votre propre compte." };
-  const target = await db.user.findUnique({ where: { id }, select: { id: true, status: true, role: true, email: true } });
+  const target = await db.user.findUnique({ where: { id }, select: { id: true, status: true, role: true, email: true, profile: { select: { displayName: true } } } });
   if (!target) return { error: "Compte introuvable." };
   if (target.role === "ADMIN" && user.role !== "ADMIN") return { error: "Seul un administrateur peut agir sur un compte administrateur." };
   if (target.status === "DELETED") return { error: "Ce compte a été supprimé." };
   if (target.status === status) return { error: "Le compte est déjà dans cet état." };
 
   await db.user.update({ where: { id }, data: { status } });
-  await audit(user.id, status === "SUSPENDED" ? "user.suspend" : "user.reactivate", "User", id, { from: target.status });
+  await audit(user.id, status === "SUSPENDED" ? "user.suspend" : "user.reactivate", "User", id, { name: target.profile?.displayName ?? target.email, email: target.email, from: target.status });
 
   revalidatePath("/admin");
   revalidatePath("/admin/communaute");
   revalidatePath("/communaute");
-  return { ok: true, message: status === "SUSPENDED" ? "Compte suspendu." : "Compte réactivé." };
+  return { ok: true, message: status === "SUSPENDED" ? "Compte bloqué." : "Compte débloqué." };
 }
 
 /* ---------- Équipe : attribution des rôles (administrateur uniquement) ---------- */
@@ -744,7 +819,7 @@ async function applyRole(
   revalidatePath("/admin");
   revalidatePath("/admin/parametres");
   revalidatePath("/admin/communaute");
-  return { ok: true, message: `Rôle « ${ROLE_LABEL_ACTION[role]} » appliqué. Il prend effet à la prochaine connexion de la personne.` };
+  return { ok: true, message: `Rôle « ${ROLE_LABEL_ACTION[role]} » appliqué. Il prend effet tout de suite.` };
 }
 
 const userRoleSchema = z.object({ id: z.string().min(1), role: roleField });
@@ -858,10 +933,10 @@ export async function composeNewsletterAction(_prev: AdminActionState, formData:
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   const ids = formData.getAll("contentIds").map(String).filter(Boolean).slice(0, 30);
   if (ids.length === 0) return { error: "Cochez au moins un contenu à inclure." };
-  const n = await db.content.count({ where: { id: { in: ids }, status: "PUBLISHED" } });
-  if (n !== ids.length) return { error: "Un des contenus cochés n'est plus publié." };
+  const n = await db.content.count({ where: { id: { in: ids }, ...enLigne() } });
+  if (n !== ids.length) return { error: "Un des contenus cochés n'est plus visible sur le site. Rechargez la page et refaites votre choix." };
   const issue = await db.newsletterIssue.create({ data: { subject: parsed.data.subject, intro: parsed.data.intro ?? null, contentIds: ids, stats: { sent: 0, lastEmail: null, done: false } } });
-  await audit(user.id, "newsletter.compose", "NewsletterIssue", issue.id, { contents: ids.length });
+  await audit(user.id, "newsletter.compose", "NewsletterIssue", issue.id, { title: parsed.data.subject, contents: ids.length });
   revalidatePath("/admin/newsletter");
   return { ok: true, message: `Numéro « ${parsed.data.subject} » enregistré avec ${ids.length} contenu${ids.length > 1 ? "s" : ""}. Lancez l'envoi depuis la liste.` };
 }
@@ -877,17 +952,18 @@ export async function sendNewsletterAction(_prev: AdminActionState, formData: Fo
   if (!process.env.BREVO_API_KEY && !process.env.RESEND_API_KEY) return { error: "Aucun service d'e-mail configuré : rien ne peut partir." };
   const total = await countRecipients();
   if (total === 0) return { error: "Aucun abonné confirmé pour l'instant." };
-  const budget = await numberSetting("quota.mails.jour");
+  const budget = await resteMails();
+  if (budget === 0) return { error: issue.sentAt ? "La limite d'e-mails du jour est atteinte. La suite partira toute seule demain matin." : "La limite d'e-mails du jour est atteinte. Lancez l'envoi demain." };
   if (!issue.sentAt) await db.newsletterIssue.update({ where: { id }, data: { stats: { ...issueStats(issue.stats), total } } });
   const r = await sendNewsletterBatch(id, budget);
-  await audit(user.id, "newsletter.send", "NewsletterIssue", id, { sent: r.sent, done: r.done });
+  await audit(user.id, "newsletter.send", "NewsletterIssue", id, { title: issue.subject, sent: r.sent, done: r.done });
   revalidatePath("/admin/newsletter");
-  if (r.error) return { error: r.error };
+  if (r.error) return { error: r.sent ? `${r.error} ${r.sent} e-mail${r.sent > 1 ? "s sont partis" : " est parti"}, la suite partira toute seule demain matin.` : r.error };
   return {
     ok: true,
     message: r.done
       ? `Envoi terminé : ${r.sent} e-mail${r.sent > 1 ? "s" : ""} partis à l'instant.`
-      : `${r.sent} e-mails envoyés aujourd'hui (limite ${budget}). Le reste partira automatiquement demain matin.`,
+      : `${r.sent} e-mail${r.sent > 1 ? "s envoyés" : " envoyé"} à l'instant, la limite du jour est atteinte. Le reste partira automatiquement demain matin.`,
   };
 }
 
@@ -896,18 +972,25 @@ export async function sendNewsletterAction(_prev: AdminActionState, formData: Fo
 export async function setExpertStatusAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
   const user = await requireStaff();
   if (!user) return REFUS;
-  const parsed = z.object({ id: z.string().min(1), decision: z.enum(["approve", "reject"]) }).safeParse(Object.fromEntries(formData));
+  const parsed = z.object({ id: z.string().min(1), decision: z.enum(["approve", "reject"]), reason: optText(600) }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: firstIssue(parsed.error) };
-  const p = await db.profile.findUnique({ where: { id: parsed.data.id }, select: { id: true, slug: true, displayName: true, expertStatus: true } });
+  const p = await db.profile.findUnique({ where: { id: parsed.data.id }, select: { id: true, slug: true, displayName: true, expertStatus: true, user: { select: { email: true, status: true } } } });
   if (!p || p.expertStatus === "NONE") return { error: "Proposition introuvable." };
   const status = parsed.data.decision === "approve" ? "APPROVED" : "REJECTED";
+  if (p.expertStatus === status) return { error: "C'est déjà fait." };
   await db.profile.update({ where: { id: p.id }, data: { expertStatus: status, expertAt: new Date() } });
-  await audit(user.id, `expert.${parsed.data.decision}`, "Profile", p.id, { displayName: p.displayName });
+  await audit(user.id, `expert.${parsed.data.decision}`, "Profile", p.id, { name: p.displayName, reason: parsed.data.reason ?? null });
+  if (p.user.status === "ACTIVE") {
+    await sendPropositionResult(p.user.email, {
+      displayName: p.displayName, quoi: "expert", reason: parsed.data.reason ?? null, href: `${SITE_URL}/communaute/competences`,
+      decision: status === "APPROVED" ? "validee" : p.expertStatus === "APPROVED" ? "retiree" : "refusee",
+    }).catch((e) => console.error("[experts] e-mail impossible", e));
+  }
   revalidatePath("/admin/competences");
   revalidatePath("/communaute/competences");
   revalidatePath(`/communaute/membres/${p.slug}`);
   revalidatePath("/compte/competences");
-  return { ok: true, message: status === "APPROVED" ? `${p.displayName} apparaît dans la rubrique Compétences.` : `Proposition de ${p.displayName} non retenue.` };
+  return { ok: true, message: status === "APPROVED" ? `${p.displayName} apparaît parmi les experts.` : `${p.displayName} n'apparaît pas parmi les experts et reçoit un e-mail.` };
 }
 
 /* ---------- Accueil & hébergement : publier / refuser / retirer une fiche ---------- */
@@ -915,17 +998,23 @@ export async function setExpertStatusAction(_prev: AdminActionState, formData: F
 export async function setHostingStatusAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
   const user = await requireStaff();
   if (!user) return REFUS;
-  const parsed = z.object({ id: z.string().min(1), decision: z.enum(["publish", "reject", "archive"]) }).safeParse(Object.fromEntries(formData));
+  const parsed = z.object({ id: z.string().min(1), decision: z.enum(["publish", "reject", "archive"]), reason: optText(600) }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: firstIssue(parsed.error) };
-  const f = await db.hostingOffer.findUnique({ where: { id: parsed.data.id }, include: { profile: { select: { slug: true, displayName: true } } } });
+  const f = await db.hostingOffer.findUnique({ where: { id: parsed.data.id }, include: { profile: { select: { slug: true, displayName: true, user: { select: { email: true, status: true } } } } } });
   if (!f) return { error: "Fiche introuvable." };
   const status = { publish: "PUBLISHED", reject: "REJECTED", archive: "ARCHIVED" }[parsed.data.decision] as "PUBLISHED" | "REJECTED" | "ARCHIVED";
   await db.hostingOffer.update({ where: { id: f.id }, data: { status } });
-  await audit(user.id, `hosting.${parsed.data.decision}`, "HostingOffer", f.id, { host: f.profile.displayName, city: f.city });
+  await audit(user.id, `hosting.${parsed.data.decision}`, "HostingOffer", f.id, { name: `${f.profile.displayName}, ${f.city}`, reason: parsed.data.reason ?? null });
+  if (f.status !== status && f.profile.user.status === "ACTIVE") {
+    await sendPropositionResult(f.profile.user.email, {
+      displayName: f.profile.displayName, quoi: "accueil", reason: parsed.data.reason ?? null, href: `${SITE_URL}/pratique/accueil`,
+      decision: ({ PUBLISHED: "validee", REJECTED: "refusee", ARCHIVED: "retiree" } as const)[status],
+    }).catch((e) => console.error("[hébergement] e-mail impossible", e));
+  }
   revalidatePath("/admin/services");
   revalidatePath("/pratique/accueil");
   revalidatePath("/compte/accueil");
-  return { ok: true, message: { PUBLISHED: "Fiche publiée.", REJECTED: "Fiche refusée.", ARCHIVED: "Fiche retirée." }[status] };
+  return { ok: true, message: { PUBLISHED: "Offre publiée.", REJECTED: "Offre refusée.", ARCHIVED: "Offre retirée." }[status] };
 }
 
 /* ---------- 2FA : remise à zéro par un administrateur (téléphone perdu) ---------- */

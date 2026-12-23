@@ -8,7 +8,7 @@ const INPUT = "w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm f
 export function ManualMembershipForm() {
   const [state, action, pending] = useActionState<AdminActionState, FormData>(activateMembershipManualAction, {});
   return (
-    <form action={action} className="space-y-4 px-5 pb-5" key={state.ok ? "ok" : "edit"}>
+    <form action={action} className="space-y-4 px-5 pb-5">
       {state.error && <p role="alert" className="rounded-xl border border-danger bg-danger-light px-3 py-2 text-sm text-danger">{state.error}</p>}
       {state.ok && <p role="status" className="rounded-xl border border-primary bg-primary-faint px-3 py-2 text-sm text-primary-dark">{state.message}</p>}
       <div>

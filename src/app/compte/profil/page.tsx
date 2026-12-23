@@ -50,7 +50,7 @@ export default async function ProfilComptePage() {
           bio: profile.bio ?? "",
           website: profile.website ?? "",
           keywords: profile.keywords.map((k) => k.keyword.name).join(", "),
-          directory: visibility.directory !== false,
+          directory: visibility.directory === true,
           kind: profile.user.accountType,
           companySize: profile.company?.size ?? "",
           companySector: profile.company?.sector ?? "",

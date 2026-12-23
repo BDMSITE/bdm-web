@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { setExpertStatusAction } from "@/lib/actions/admin";
 import { ActionButton } from "@/components/admin/action-button";
+import { MotifDialog } from "@/components/admin/motif-dialog";
 import { EXPERT_MODE_LABEL, expertModes } from "@/lib/competences";
 import { PageHead, StatCard, Card, Badge, TableShell, Th, Td, EmptyState, fmtDate, fmtNumber } from "@/components/admin/ui";
 
@@ -20,7 +21,7 @@ export default async function AdminCompetencesPage() {
   const [pending, approved, rejected, contacts] = await Promise.all([
     db.profile.findMany({ where: { expertStatus: "PENDING" }, orderBy: { expertAt: "asc" }, select }),
     db.profile.findMany({ where: { expertStatus: "APPROVED" }, orderBy: { expertAt: "desc" }, take: 200, select }),
-    db.profile.count({ where: { expertStatus: "REJECTED" } }),
+    db.profile.findMany({ where: { expertStatus: "REJECTED" }, orderBy: { expertAt: "desc" }, take: 100, select }),
     db.message.count({ where: { createdAt: { gte: depuis30j }, to: { expertStatus: "APPROVED" } } }),
   ]);
 
@@ -35,7 +36,7 @@ export default async function AdminCompetencesPage() {
       <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-4">
         <StatCard label="À valider" value={fmtNumber(pending.length)} tone={pending.length ? "warn" : "default"} />
         <StatCard label="Experts publiés" value={fmtNumber(approved.length)} />
-        <StatCard label="Non retenus" value={fmtNumber(rejected)} />
+        <StatCard label="Non retenus" value={fmtNumber(rejected.length)} />
         <StatCard label="Messages reçus (30 jours)" value={fmtNumber(contacts)} hint="par le site" />
       </div>
 
@@ -60,7 +61,7 @@ export default async function AdminCompetencesPage() {
                 </div>
                 <div className="flex flex-wrap items-start gap-2">
                   <ActionButton action={setExpertStatusAction} fields={{ id: p.id, decision: "approve" }} label="Valider" tone="primary" />
-                  <ActionButton action={setExpertStatusAction} fields={{ id: p.id, decision: "reject" }} label="Refuser" tone="danger" confirm={`Refuser la proposition de ${p.displayName} ?`} />
+                  <MotifDialog action={setExpertStatusAction} fields={{ id: p.id, decision: "reject" }} label="Refuser" titre={`Refuser la proposition de ${p.displayName} ?`} aide="Cette personne reçoit un e-mail avec votre message et peut compléter sa proposition." placeholder="Exemple : précisez votre expérience et vos disponibilités." bouton="Refuser" />
                 </div>
               </li>
             ))}
@@ -80,12 +81,28 @@ export default async function AdminCompetencesPage() {
                 <Td className="text-ink-2">{expertModes(p.expertModes).map((m) => EXPERT_MODE_LABEL[m]).join(", ")}</Td>
                 <Td className="text-ink-2">{[p.city, p.country].filter(Boolean).join(", ") || "—"}</Td>
                 <Td className="whitespace-nowrap text-muted">{p.expertAt ? fmtDate(p.expertAt) : "—"}</Td>
-                <Td><ActionButton action={setExpertStatusAction} fields={{ id: p.id, decision: "reject" }} label="Retirer" tone="neutral" confirm={`Retirer ${p.displayName} de la rubrique ?`} /></Td>
+                <Td><MotifDialog action={setExpertStatusAction} fields={{ id: p.id, decision: "reject" }} label="Retirer" titre={`Retirer ${p.displayName} des experts ?`} aide="Cette personne reçoit un e-mail avec votre message. Vous pourrez la remettre dans la liste." bouton="Retirer" /></Td>
               </tr>
             ))}
           </TableShell>
         )}
       </Card>
+
+      {rejected.length > 0 && (
+        <Card className="mt-6" title={`Non retenus (${rejected.length})`}>
+          <TableShell head={<><Th>Membre</Th><Th>Domaine</Th><Th>Présentation</Th><Th>Depuis le</Th><Th>Action</Th></>}>
+            {rejected.map((p) => (
+              <tr key={p.id} className="hover:bg-primary-faint/60">
+                <Td className="font-semibold"><Link href={`/communaute/membres/${p.slug}`} className="hover:underline">{p.displayName}</Link></Td>
+                <Td>{p.expertDomain ?? "—"}</Td>
+                <Td className="max-w-sm text-ink-2"><span className="line-clamp-3">{p.expertPitch ?? "—"}</span></Td>
+                <Td className="whitespace-nowrap text-muted">{p.expertAt ? fmtDate(p.expertAt) : "—"}</Td>
+                <Td><ActionButton action={setExpertStatusAction} fields={{ id: p.id, decision: "approve" }} label="Valider" tone="primary" /></Td>
+              </tr>
+            ))}
+          </TableShell>
+        </Card>
+      )}
     </>
   );
 }

@@ -92,7 +92,7 @@ export default async function CandidaturesPage() {
       )}
 
       <p className="text-xs text-muted">
-        « Transmise » : le recruteur a reçu votre candidature. Votre e-mail n&apos;est jamais communiqué sans votre action.
+        « Transmise » : le recruteur a reçu votre candidature, avec votre nom et le moyen de vous répondre.
       </p>
       <Link href="/emploi" className="inline-block rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
         Voir les offres du moment

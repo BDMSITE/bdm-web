@@ -2,7 +2,8 @@ import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
-import { PageHead, Card, Badge, TableShell, Th, Td, EmptyState, fmtDateTime, fmtNumber, AUDIT_ACTION_LABEL } from "@/components/admin/ui";
+import { pageParam, type Param } from "@/lib/params";
+import { PageHead, Card, Badge, TableShell, Th, Td, EmptyState, fmtDateTime, fmtNumber, AUDIT_ACTION_LABEL, auditDetail } from "@/components/admin/ui";
 
 export const metadata: Metadata = { title: "Historique" };
 
@@ -10,23 +11,19 @@ export const metadata: Metadata = { title: "Historique" };
 
 const PAR_PAGE = 50;
 
-type Props = { searchParams: Promise<{ page?: string }> };
+type Props = { searchParams: Promise<{ page?: Param }> };
 
 export default async function AdminJournalPage({ searchParams }: Props) {
   await exigerEquipe();
-  const { page: pageParam } = await searchParams;
-  const page = Math.max(1, Number.parseInt(pageParam ?? "1", 10) || 1);
-
-  const [total, logs] = await Promise.all([
-    db.auditLog.count(),
-    db.auditLog.findMany({
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * PAR_PAGE,
-      take: PAR_PAGE,
-      include: { user: { select: { name: true, email: true } } },
-    }),
-  ]);
+  const total = await db.auditLog.count();
   const pages = Math.max(1, Math.ceil(total / PAR_PAGE));
+  const page = Math.min(pageParam((await searchParams).page), pages);
+  const logs = await db.auditLog.findMany({
+    orderBy: { createdAt: "desc" },
+    skip: (page - 1) * PAR_PAGE,
+    take: PAR_PAGE,
+    include: { user: { select: { name: true, email: true } } },
+  });
 
   return (
     <>
@@ -40,8 +37,7 @@ export default async function AdminJournalPage({ searchParams }: Props) {
         ) : (
           <TableShell head={<><Th>Quand</Th><Th>Action</Th><Th>Détail</Th><Th>Par</Th></>}>
             {logs.map((l) => {
-              const meta = (l.meta ?? {}) as Record<string, unknown>;
-              const detail = typeof meta.title === "string" ? meta.title : typeof meta.name === "string" ? meta.name : typeof meta.email === "string" ? meta.email : "—";
+              const detail = auditDetail(l.meta) ?? "—";
               return (
                 <tr key={l.id} className="hover:bg-primary-faint/60">
                   <Td className="whitespace-nowrap text-muted">{fmtDateTime(l.createdAt)}</Td>

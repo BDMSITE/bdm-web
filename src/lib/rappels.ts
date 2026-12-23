@@ -4,6 +4,7 @@ import { sendProfileReminder, sendWeeklyDigest, sendMonthlyReport, sendEventRemi
 import { RAPPEL_JOURS, fmtEcheance, tarifs, deviseDuPays } from "./adhesion";
 import { contentHref, CONTENT_LABEL } from "./routes";
 import { SITE_URL } from "./site-url";
+import { DEFAULT_TZ, isTimezone, utcToLocalInput } from "./temps";
 import { unsubscribeLink } from "./newsletter";
 
 /* E-mails périodiques lancés par le cron du matin (dans la limite journalière) :
@@ -11,8 +12,10 @@ import { unsubscribeLink } from "./newsletter";
      dans leur profil (7 derniers jours, même pays) ;
    - lundi : rappel unique aux membres actifs depuis plus de 7 jours dont le profil
      n'a ni ville ni bio (trace dans le journal pour ne jamais relancer deux fois) ;
-   - 1er du mois : rapport de la régie (mois précédent) à l'adresse de contact. */
+   - 1er du mois : rapport mensuel (mois précédent) à l'adresse de contact. */
 
+/* Ordre différent chaque semaine : si la limite du jour est atteinte, ce ne sont pas toujours
+   les mêmes abonnés qui passent à côté. */
 export async function weeklyDigest(budget: number): Promise<number> {
   if (budget <= 0) return 0;
   const depuis = new Date(Date.now() - 7 * 864e5);
@@ -21,7 +24,7 @@ export async function weeklyDigest(budget: number): Promise<number> {
     JOIN "Profile" p ON p."userId" = u.id
     JOIN "Subscriber" s ON s.email = u.email
     WHERE u.status = 'ACTIVE' AND p.country IS NOT NULL AND p.country <> ''
-    ORDER BY u.email ASC LIMIT ${budget}`;
+    ORDER BY md5(u.email || ${depuis.toISOString().slice(0, 10)})`;
   if (abonnes.length === 0) return 0;
   const pays = [...new Set(abonnes.map((a) => a.country))];
   const contenus = await db.content.findMany({
@@ -37,6 +40,7 @@ export async function weeklyDigest(budget: number): Promise<number> {
   }
   let sent = 0;
   for (const a of abonnes) {
+    if (sent >= budget) break;
     const items = parPays.get(a.country) ?? [];
     if (items.length === 0) continue;
     try {
@@ -57,26 +61,22 @@ export async function weeklyDigest(budget: number): Promise<number> {
 export async function profileReminders(budget: number): Promise<number> {
   if (budget <= 0) return 0;
   const avant = new Date(Date.now() - 7 * 864e5);
+  const deja = await db.auditLog.findMany({ where: { action: "reminder.profile", entityId: { not: null } }, distinct: ["entityId"], select: { entityId: true } });
   const candidats = await db.user.findMany({
     where: {
+      id: { notIn: deja.flatMap((d) => d.entityId ?? []) },
       status: "ACTIVE",
       createdAt: { lt: avant },
       profile: { OR: [{ city: null }, { city: "" }, { bio: null }, { bio: "" }] },
     },
-    select: { id: true, email: true, profile: { select: { displayName: true } } },
+    select: { id: true, email: true, profile: { select: { displayName: true, city: true, bio: true } } },
     orderBy: { createdAt: "asc" },
-    take: budget * 2,
+    take: budget,
   });
-  if (candidats.length === 0) return 0;
-  const deja = new Set(
-    (await db.auditLog.findMany({ where: { action: "reminder.profile", entityId: { in: candidats.map((c) => c.id) } }, select: { entityId: true } })).map((a) => a.entityId),
-  );
   let sent = 0;
   for (const c of candidats) {
-    if (sent >= budget) break;
-    if (deja.has(c.id)) continue;
     try {
-      await sendProfileReminder(c.email, c.profile?.displayName ?? "", `${SITE_URL}/compte/profil`);
+      await sendProfileReminder(c.email, c.profile?.displayName ?? "", `${SITE_URL}/compte/profil`, { ville: !c.profile?.city, presentation: !c.profile?.bio });
       await db.auditLog.create({ data: { userId: c.id, action: "reminder.profile", entity: "User", entityId: c.id } });
       sent++;
     } catch (e) {
@@ -95,7 +95,8 @@ export async function monthlyHcbeReport(): Promise<boolean> {
   const mois = debut.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
   const periode = { gte: debut, lt: fin };
   const [inscrits, actifs, pays, publications, messages, candidatures, abonnes, experts, stats] = await Promise.all([
-    db.user.count({ where: { status: "ACTIVE", emailVerified: periode } }),
+    /* Membres de l'ancien fichier : c'est l'activation qui compte, pas la date de l'import. */
+    db.user.count({ where: { status: "ACTIVE", OR: [{ importedFrom: null, createdAt: periode }, { importedFrom: { not: null }, emailVerified: periode }] } }),
     db.user.count({ where: { status: "ACTIVE" } }),
     db.profile.findMany({ where: { user: { status: "ACTIVE" }, country: { not: null } }, distinct: ["country"], select: { country: true } }).then((r) => r.length),
     db.content.count({ where: { status: "PUBLISHED", publishedAt: periode } }),
@@ -114,18 +115,29 @@ export async function monthlyHcbeReport(): Promise<boolean> {
   return true;
 }
 
-/** Rappel aux participants des événements qui ont lieu dans 24 à 48 h (cron quotidien : un seul envoi par événement). */
+/** Rappel aux participants des événements qui ont lieu demain, dans le fuseau du lieu. Un seul envoi par événement (trace dans le journal). */
 export async function eventReminders(budget: number): Promise<number> {
   if (budget <= 0) return 0;
-  const now = Date.now();
-  const events = await db.content.findMany({
-    where: { type: "EVENT", status: "PUBLISHED", event: { startsAt: { gte: new Date(now + 24 * 3600e3), lt: new Date(now + 48 * 3600e3) } } },
+  const now = new Date();
+  const proches = await db.content.findMany({
+    where: { type: "EVENT", ...enLigne(now), event: { startsAt: { gt: now, lt: new Date(now.getTime() + 60 * 3600e3) } }, rsvps: { some: {} } },
     include: { event: true, rsvps: { include: { user: { select: { email: true, status: true, profile: { select: { displayName: true } } } } } } },
   });
+  const demain = (tz: string) => new Date(Date.parse(utcToLocalInput(now, tz).slice(0, 10)) + 864e5).toISOString().slice(0, 10);
+  const aVenir = proches.filter((e) => {
+    const tz = isTimezone(e.event?.timezone) ? e.event.timezone : DEFAULT_TZ;
+    return e.event && utcToLocalInput(e.event.startsAt, tz).slice(0, 10) === demain(tz);
+  });
+  const deja = new Set(
+    (await db.auditLog.findMany({ where: { action: "reminder.event", entityId: { in: aVenir.map((e) => e.id) }, createdAt: { gte: new Date(now.getTime() - 36 * 3600e3) } }, select: { entityId: true } })).map((a) => a.entityId),
+  );
+  const events = aVenir.filter((e) => !deja.has(e.id));
   let sent = 0;
   for (const e of events) {
+    if (sent >= budget) break;
+    await db.auditLog.create({ data: { action: "reminder.event", entity: "Content", entityId: e.id, meta: { title: e.title } } });
     for (const r of e.rsvps) {
-      if (sent >= budget) return sent;
+      if (sent >= budget) break;
       if (r.user.status !== "ACTIVE" || !e.event) continue;
       try {
         await sendEventReminder(r.user.email, {

@@ -20,4 +20,32 @@ export const SLOTS: SlotSpec[] = [
 
 export const SLOT_BY_CODE = Object.fromEntries(SLOTS.map((s) => [s.code, s])) as Record<BannerSlot, SlotSpec>;
 
+/* Rubriques qu'une campagne peut viser, selon l'emplacement. Le panneau d'accueil n'existe que sur
+   l'accueil et le bas de page est le même partout : rien à choisir pour eux. */
+const RUBRIQUES_LISTES = [
+  { code: "emploi", label: "Emploi & stages" },
+  { code: "agenda", label: "Agenda" },
+  { code: "magazine", label: "Magazine" },
+  { code: "adresses", label: "Bonnes adresses" },
+  { code: "bons-plans", label: "Bons plans" },
+  { code: "annonces", label: "Petites annonces" },
+  { code: "pratique/chercher-trouver", label: "Entraide" },
+];
+export const RUBRIQUES_PUB: Record<BannerSlot, { code: string; label: string }[]> = {
+  TOP: RUBRIQUES_LISTES,
+  SIDE: [
+    ...RUBRIQUES_LISTES,
+    { code: "communaute", label: "Communauté & annuaires" },
+    { code: "memoire", label: "Mémoire" },
+    { code: "pratique", label: "Vie pratique" },
+    { code: "retour-au-pays", label: "Retour au pays" },
+    { code: "recherche", label: "Recherche" },
+    { code: "publier", label: "Publier" },
+    { code: "mot", label: "Pages mots-clés" },
+    { code: "en", label: "Pages en anglais" },
+  ],
+  MID: [],
+  BOTTOM: [],
+};
+
 export const clickHref = (id: string) => `/api/pub/clic/${id}`;

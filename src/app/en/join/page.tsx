@@ -33,7 +33,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
             <div className="bg-primary-faint p-6">
               <h3 className="section-title text-xl">Free, <em>really</em></h3>
               <ul className="mt-3 space-y-2 text-sm">
-                {["A profile in the worldwide directory", "Publish your own content", "Email alerts on your keywords", "CV visible to recruiters if you wish", "Partner deals reserved for members"].map((b) => (
+                {["A profile in the worldwide directory", "Publish your own content", "Email alerts on your keywords", "CV visible to recruiters if you wish", "On-site messaging, your email stays private"].map((b) => (
                   <li key={b} className="flex gap-2"><Check aria-hidden className="mt-0.5 h-4.5 w-4.5 shrink-0 text-primary" strokeWidth={3} />{b}</li>
                 ))}
               </ul>

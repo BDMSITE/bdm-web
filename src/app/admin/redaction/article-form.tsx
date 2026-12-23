@@ -60,7 +60,7 @@ export function ArticleForm() {
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="body" className="mb-1 block text-sm font-bold">Texte *</label>
-          <textarea id="body" name="body" rows={12} required minLength={20} className={`${INPUT} leading-relaxed`} />
+          <textarea id="body" name="body" rows={12} required minLength={30} className={`${INPUT} leading-relaxed`} />
           <p className="mt-1 text-xs text-muted">Laissez une ligne vide entre deux paragraphes. Pour du gras : **mot**. Pour une liste : un tiret en début de ligne.</p>
         </div>
         <div className="sm:col-span-2">
@@ -89,6 +89,14 @@ export function ArticleForm() {
             <option value="PUBLISHED">Publier tout de suite</option>
           </select>
         </div>
+        <label className="flex items-center gap-2.5 text-sm">
+          <input type="checkbox" name="asAuthor" defaultChecked className="h-4 w-4 accent-primary" />
+          Signer avec mon profil
+        </label>
+        <label className="flex items-center gap-2.5 text-sm">
+          <input type="checkbox" name="featured" className="h-4 w-4 accent-primary" />
+          Épingler dans le bandeau « En direct »
+        </label>
       </div>
 
       <div className="flex justify-end gap-2">

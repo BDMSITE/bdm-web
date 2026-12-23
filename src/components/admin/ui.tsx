@@ -200,7 +200,9 @@ const CONTENT_STATUS_TONE: Record<ContentStatus, "gray" | "green" | "yellow" | "
   ARCHIVED: "gray",
 };
 
-export function ContentStatusBadge({ status }: { status: ContentStatus }) {
+/** `passe` : en ligne pour l'équipe, mais déjà invisible pour les visiteurs (date de retrait ou événement passé). */
+export function ContentStatusBadge({ status, passe = false }: { status: ContentStatus; passe?: boolean }) {
+  if (passe && status === "PUBLISHED") return <Badge tone="gray">Terminé</Badge>;
   return <Badge tone={CONTENT_STATUS_TONE[status]}>{CONTENT_STATUS_LABEL[status]}</Badge>;
 }
 
@@ -224,7 +226,8 @@ export function UserStatusBadge({ status }: { status: UserStatus }) {
 
 /* Types qu'un membre de l'équipe peut créer depuis le back-office (MEMBER_ARTICLE
    reste réservé au guichet Publier) et statuts choisissables à la modification
-   (SCHEDULED et EXPIRED sont automatiques). */
+   (SCHEDULED et EXPIRED existent en base mais ne servent pas : un contenu dont la date est passée
+   reste PUBLISHED et `enLigne()` le cache aux visiteurs). */
 export const ADMIN_CONTENT_TYPES = ["ARTICLE", "JOB", "INTERNSHIP", "EVENT", "CLASSIFIED", "PLACE", "DEAL", "HELP_REQUEST", "MEMORY_PLACE"] as const;
 export type AdminContentType = (typeof ADMIN_CONTENT_TYPES)[number];
 export const ADMIN_STATUSES = ["DRAFT", "IN_MODERATION", "PUBLISHED", "REJECTED", "ARCHIVED"] as const;
@@ -235,11 +238,11 @@ export const ADMIN_LIST_HREF: Record<ContentType, string> = {
   MEMBER_ARTICLE: "/admin/redaction",
   JOB: "/admin/emploi",
   INTERNSHIP: "/admin/emploi",
-  EVENT: "/admin/services",
-  CLASSIFIED: "/admin/services",
-  PLACE: "/admin/services",
-  DEAL: "/admin/services",
-  HELP_REQUEST: "/admin/services",
+  EVENT: "/admin/services?rubrique=EVENT",
+  CLASSIFIED: "/admin/services?rubrique=CLASSIFIED",
+  PLACE: "/admin/services?rubrique=PLACE",
+  DEAL: "/admin/services?rubrique=DEAL",
+  HELP_REQUEST: "/admin/services?rubrique=HELP_REQUEST",
   MEMORY_PLACE: "/admin/memoire",
 };
 
@@ -339,4 +342,25 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "membership.cancel": "Adhésion HCBE retirée",
   "membership.reminder": "Rappel d'échéance d'adhésion envoyé",
   "export.adhesions": "Export des adhésions",
+  "import.invite": "Invitations envoyées",
+  "recommendation.publish": "Avis publié",
+  "recommendation.reject": "Avis supprimé",
+  "reminder.profile": "Rappel « complétez votre profil »",
+  "reminder.event": "Rappel d'événement envoyé",
+  "celebrity.delete": "Portrait supprimé",
 };
+
+/** Sur qui ou sur quoi porte une action de l'historique. */
+export function auditDetail(raw: unknown): string | null {
+  const m = (raw ?? {}) as Record<string, unknown>;
+  const t = (k: string) => (typeof m[k] === "string" && m[k] ? (m[k] as string) : null);
+  const n = (k: string) => (typeof m[k] === "number" ? (m[k] as number) : null);
+  const quoi = t("title") ?? t("name") ?? t("displayName") ?? t("host") ?? t("email");
+  const de = t("from"), a = t("to");
+  if (de && a) return [quoi, `${ROLE_LABEL[de] ?? de} → ${ROLE_LABEL[a] ?? a}`].filter(Boolean).join(" : ");
+  if (quoi) return quoi;
+  if (n("envoyees") !== null) return `${n("envoyees")} envoyée${n("envoyees")! > 1 ? "s" : ""}${n("erreurs") ? `, ${n("erreurs")} en erreur` : ""}`;
+  return null;
+}
+
+const ROLE_LABEL: Record<string, string> = { USER: "Membre", EDITOR: "Rédaction", MODERATOR: "Modération", REGIE: "Régie", ADMIN: "Administrateur", DRAFT: "Brouillon", IN_MODERATION: "À valider", PUBLISHED: "En diffusion", REJECTED: "Refusée", ARCHIVED: "Archivée" };

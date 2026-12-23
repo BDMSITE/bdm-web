@@ -6,9 +6,11 @@ import { ArrowRight, Check, Plus } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { aFaire } from "@/lib/admin-a-faire";
+import { enLigne as visible } from "@/lib/en-ligne";
+import { pasTermine } from "@/lib/temps";
 import { maintenance } from "@/lib/settings";
 import { CONTENT_LABEL } from "@/lib/routes";
-import { AUDIT_ACTION_LABEL, BTN, Card, EmptyState, fmtDepuis, fmtNumber } from "@/components/admin/ui";
+import { AUDIT_ACTION_LABEL, auditDetail, BTN, Card, EmptyState, fmtDepuis, fmtNumber } from "@/components/admin/ui";
 
 export const metadata: Metadata = { title: "Accueil" };
 
@@ -43,14 +45,15 @@ export default async function AdminAccueil() {
       take: 3,
       select: { id: true, type: true, title: true, createdAt: true, ownerProfile: { select: { displayName: true } } },
     }),
-    db.content.groupBy({ by: ["type"], where: { status: "PUBLISHED" }, _count: { _all: true } }),
+    /* Ce qu'un visiteur voit vraiment : ni date de retrait dépassée, ni événement passé. */
+    db.content.groupBy({ by: ["type"], where: { ...visible(now), OR: [{ type: { not: "EVENT" } }, { event: pasTermine(now) }] }, _count: { _all: true } }),
     db.celebrity.count(),
     db.profile.count({ where: { expertStatus: "APPROVED" } }),
     db.hcbeSection.count(),
     db.consulate.count(),
     db.user.count({ where: { status: "ACTIVE" } }),
     db.user.count({ where: { createdAt: { gte: il7j }, importedFrom: null } }),
-    db.content.count({ where: { status: "PUBLISHED", publishedAt: { gte: il7j } } }),
+    db.content.count({ where: { ...visible(now), publishedAt: { gte: il7j } } }),
     db.subscriber.count(),
     db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 6, include: { user: { select: { name: true, email: true } } } }),
   ]);
@@ -199,8 +202,7 @@ export default async function AdminAccueil() {
         ) : (
           <ul className="divide-y divide-line border-t border-line text-[0.9375rem]">
             {activite.map((a) => {
-              const meta = (a.meta ?? {}) as Record<string, unknown>;
-              const quoi = typeof meta.title === "string" ? meta.title : typeof meta.name === "string" ? meta.name : null;
+              const quoi = auditDetail(a.meta);
               return (
                 <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 px-5 py-3">
                   <span className="min-w-0"><span className="font-semibold">{AUDIT_ACTION_LABEL[a.action] ?? a.action}</span>{quoi && <span className="text-ink-2"> : {quoi}</span>}</span>

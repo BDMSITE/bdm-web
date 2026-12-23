@@ -4,9 +4,11 @@ import type { Metadata } from "next";
 import type { ContentType } from "@prisma/client";
 import { db } from "@/lib/db";
 import { contentHref } from "@/lib/routes";
-import { setContentStatusAction } from "@/lib/actions/admin";
-import { ActionButton } from "@/components/admin/action-button";
-import { PageHead, Card, Choix, TableShell, Th, Td, EmptyState, ContentStatusBadge, EditLink, fmtDate, type AdminContentType } from "@/components/admin/ui";
+import { LIGNE, PAR_PAGE, lireListe, nbPages, type ParamsListe } from "@/lib/admin-liste";
+import { un, type Param } from "@/lib/params";
+import { estTermine } from "@/lib/temps";
+import { ActionsContenu, PagesListe, RechercheListe } from "@/components/admin/liste-outils";
+import { PageHead, Card, Choix, TableShell, Th, Td, EmptyState, ContentStatusBadge, fmtDate, fmtNumber, type AdminContentType } from "@/components/admin/ui";
 import { ServiceContentPanel } from "./form";
 import { AccueilAdminCard } from "./accueil";
 
@@ -23,34 +25,33 @@ const RUBRIQUES: { type: ContentType; titre: string; vide: string }[] = [
   { type: "HELP_REQUEST", titre: "Entraide", vide: "Aucune demande d'entraide pour l'instant." },
 ];
 
-export default async function AdminServicesPage({ searchParams }: { searchParams: Promise<{ rubrique?: string }> }) {
+export default async function AdminServicesPage({ searchParams }: { searchParams: Promise<ParamsListe & { rubrique?: Param }> }) {
   await exigerEquipe();
-  const { rubrique } = await searchParams;
+  const sp = await searchParams;
+  const rubrique = un(sp.rubrique);
+  const now = new Date();
   const accueil = rubrique === "ACCUEIL";
   const r = RUBRIQUES.find((x) => x.type === rubrique) ?? RUBRIQUES[0];
+  const liste = await lireListe(sp);
+  const where = { ...liste.where, type: r.type };
+  const trouves = accueil ? 0 : await db.content.count({ where });
+  const page = Math.min(liste.page, nbPages(trouves));
   const [parType, hebergements, rows] = await Promise.all([
     db.content.groupBy({ by: ["type"], where: { type: { in: RUBRIQUES.map((x) => x.type) } }, _count: { _all: true } }),
     db.hostingOffer.count(),
     accueil ? [] :
       db.content.findMany({
-        where: { type: r.type },
+        where,
         orderBy: { updatedAt: "desc" },
-        take: 100,
+        take: PAR_PAGE,
+        skip: (page - 1) * PAR_PAGE,
         select: {
-          id: true,
-          type: true,
-          title: true,
-          slug: true,
-          status: true,
-          city: true,
-          country: true,
-          publishedAt: true,
-          expiresAt: true,
+          ...LIGNE,
           place: { select: { category: true } },
-          event: { select: { startsAt: true, category: true } },
+          event: { select: { startsAt: true, endsAt: true, category: true } },
           classified: { select: { category: true } },
           deal: { select: { validTo: true } },
-          ownerProfile: { select: { displayName: true } },
+          help: { select: { category: true } },
         },
       }),
   ]);
@@ -70,9 +71,12 @@ export default async function AdminServicesPage({ searchParams }: { searchParams
         ]}
       />
 
+      {!accueil && <RechercheListe base="/admin/services" q={liste.q} etat={liste.etat} fixes={{ rubrique: r.type }} />}
       {accueil ? <AccueilAdminCard /> : (
-            <Card title={r.titre} action={<Link href={contentHref(r.type)} className="whitespace-nowrap text-sm font-bold text-primary hover:underline">Voir sur le site</Link>}>
-              {rows.length === 0 ? (
+            <Card title={`${r.titre} (${fmtNumber(trouves)})`} action={<Link href={contentHref(r.type)} className="whitespace-nowrap text-sm font-bold text-primary hover:underline">Voir sur le site</Link>}>
+              {rows.length === 0 && (liste.q || liste.etat) ? (
+                <EmptyState title="Rien ne correspond à votre recherche." />
+              ) : rows.length === 0 ? (
                 <EmptyState title={r.vide}>Cliquez sur « Ajouter » en haut de la page : la rubrique cessera d&apos;être vide pour les visiteurs.</EmptyState>
               ) : (
                 <TableShell head={<><Th>Titre</Th><Th>{r.type === "EVENT" ? "Date" : r.type === "DEAL" ? "Validité" : "Catégorie"}</Th><Th>Lieu</Th><Th>Auteur</Th><Th>État</Th><Th>Publié</Th><Th>&nbsp;</Th></>}>
@@ -82,36 +86,25 @@ export default async function AdminServicesPage({ searchParams }: { searchParams
                         ? [c.event?.category, c.event ? fmtDate(c.event.startsAt) : null].filter(Boolean).join(" · ")
                         : c.type === "DEAL"
                           ? c.deal?.validTo ? `valable jusqu'au ${fmtDate(c.deal.validTo)}` : "—"
-                          : c.place?.category ?? c.classified?.category ?? "—";
+                          : c.place?.category ?? c.classified?.category ?? c.help?.category ?? "—";
+                    const passe = (!!c.expiresAt && c.expiresAt < now) || (!!c.event && estTermine(c.event, now)) || (!!c.deal?.validTo && c.deal.validTo < now);
                     return (
                       <tr key={c.id} className="hover:bg-primary-faint/60">
                         <Td className="max-w-[300px] truncate font-semibold">{c.title}</Td>
                         <Td className="text-ink-2">{detail || "—"}</Td>
                         <Td className="whitespace-nowrap text-ink-2">{[c.city, c.country].filter(Boolean).join(", ") || "—"}</Td>
                         <Td className="text-ink-2">{c.ownerProfile?.displayName ?? "—"}</Td>
-                        <Td><ContentStatusBadge status={c.status} /></Td>
+                        <Td><ContentStatusBadge status={c.status} passe={passe} /></Td>
                         <Td className="whitespace-nowrap text-muted">{fmtDate(c.publishedAt)}</Td>
                         <Td>
-                          <div className="flex flex-nowrap justify-end gap-2">
-                            <EditLink id={c.id} />
-                            {c.status === "PUBLISHED" && (
-                              <Link href={contentHref(c.type, c.slug)} className="inline-flex min-h-9 items-center whitespace-nowrap rounded-lg border border-line bg-paper px-3 text-[0.8125rem] font-bold text-ink hover:border-primary hover:text-primary-dark">
-                                Voir
-                              </Link>
-                            )}
-                            {c.status !== "PUBLISHED" && c.status !== "IN_MODERATION" && (
-                              <ActionButton action={setContentStatusAction} fields={{ id: c.id, status: "PUBLISHED" }} label="Publier" tone="primary" />
-                            )}
-                            {c.status !== "ARCHIVED" && c.status !== "REJECTED" && c.status !== "IN_MODERATION" && (
-                              <ActionButton action={setContentStatusAction} fields={{ id: c.id, status: "ARCHIVED" }} label="Retirer" confirm={`Retirer « ${c.title} » du site ? Vous pourrez le remettre en ligne.`} />
-                            )}
-                          </div>
+                          <ActionsContenu c={c} />
                         </Td>
                       </tr>
                     );
                   })}
                 </TableShell>
               )}
+              <PagesListe base="/admin/services" page={page} total={trouves} params={{ rubrique: r.type, q: liste.q, etat: liste.etat }} />
             </Card>
       )}
     </>

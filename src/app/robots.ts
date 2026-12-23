@@ -11,7 +11,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   const base = process.env.AUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "https://bdm-web-psi.vercel.app";
   if ((await maintenance()).on) return { rules: [{ userAgent: "*", disallow: "/" }] };
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/compte", "/api", "/connexion", "/inscription", "/recherche"] }],
+    rules: [{ userAgent: "*", allow: ["/", "/api/og"], disallow: ["/admin", "/compte", "/api", "/connexion", "/inscription", "/recherche"] }],
     sitemap: `${base}/sitemap.xml`,
   };
 }

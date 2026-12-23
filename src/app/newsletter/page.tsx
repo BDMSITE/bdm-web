@@ -121,7 +121,7 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
               <ul className="mt-3 space-y-2 text-ink-2">
                 <li>Les offres d&apos;emploi et de stage de la communauté</li>
                 <li>L&apos;agenda des événements, de Cotonou à Montréal</li>
-                <li>Les nouvelles adresses et les bons plans partenaires</li>
+                <li>Les nouvelles adresses et les bons plans</li>
                 <li>Les articles du magazine et les lieux de mémoire</li>
               </ul>
             </div>

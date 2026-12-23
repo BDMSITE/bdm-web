@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { setHostingStatusAction } from "@/lib/actions/admin";
 import { ActionButton } from "@/components/admin/action-button";
+import { MotifDialog } from "@/components/admin/motif-dialog";
 import { HOSTING_KIND_LABEL, HOSTING_AUDIENCE_LABEL, hostingAudience } from "@/lib/competences";
 import { Card, Badge, TableShell, Th, Td, EmptyState, ContentStatusBadge, fmtDate } from "@/components/admin/ui";
 
@@ -10,7 +11,7 @@ import { Card, Badge, TableShell, Th, Td, EmptyState, ContentStatusBadge, fmtDat
 export async function AccueilAdminCard() {
   const fiches = await db.hostingOffer.findMany({
     orderBy: [{ status: "asc" }, { updatedAt: "desc" }],
-    take: 100,
+    take: 300,
     include: { profile: { select: { slug: true, displayName: true } } },
   });
   const aRelire = fiches.filter((f) => f.status === "IN_MODERATION").length;
@@ -31,8 +32,8 @@ export async function AccueilAdminCard() {
               <Td>
                 <div className="flex flex-wrap gap-1.5">
                   {f.status !== "PUBLISHED" && <ActionButton action={setHostingStatusAction} fields={{ id: f.id, decision: "publish" }} label="Publier" tone="primary" />}
-                  {f.status === "IN_MODERATION" && <ActionButton action={setHostingStatusAction} fields={{ id: f.id, decision: "reject" }} label="Refuser" tone="danger" />}
-                  {f.status === "PUBLISHED" && <ActionButton action={setHostingStatusAction} fields={{ id: f.id, decision: "archive" }} label="Retirer" tone="neutral" />}
+                  {f.status === "IN_MODERATION" && <MotifDialog action={setHostingStatusAction} fields={{ id: f.id, decision: "reject" }} label="Refuser" titre={`Refuser l'offre de ${f.profile.displayName} ?`} aide="Cette personne reçoit un e-mail avec votre message et peut corriger son offre." placeholder="Exemple : précisez le nombre de nuits et les conditions." bouton="Refuser" />}
+                  {f.status === "PUBLISHED" && <MotifDialog action={setHostingStatusAction} fields={{ id: f.id, decision: "archive" }} label="Retirer" titre={`Retirer l'offre de ${f.profile.displayName} ?`} aide="Cette personne reçoit un e-mail avec votre message. Vous pourrez remettre l'offre en ligne." bouton="Retirer" />}
                 </div>
               </Td>
             </tr>

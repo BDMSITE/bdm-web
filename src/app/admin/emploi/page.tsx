@@ -1,11 +1,10 @@
 import { exigerEquipe } from "@/lib/equipe";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
-import { contentHref } from "@/lib/routes";
-import { setContentStatusAction } from "@/lib/actions/admin";
-import { ActionButton } from "@/components/admin/action-button";
-import { PageHead, StatCard, Card, TableShell, Th, Td, EmptyState, TypeBadge, ContentStatusBadge, EditLink, fmtDate, fmtNumber } from "@/components/admin/ui";
+import { enLigne as visible } from "@/lib/en-ligne";
+import { LIGNE, PAR_PAGE, lireListe, nbPages, type ParamsListe } from "@/lib/admin-liste";
+import { ActionsContenu, PagesListe, RechercheListe } from "@/components/admin/liste-outils";
+import { PageHead, StatCard, Card, TableShell, Th, Td, EmptyState, TypeBadge, ContentStatusBadge, fmtDate, fmtNumber } from "@/components/admin/ui";
 import { JobOfferPanel } from "./form";
 
 export const metadata: Metadata = { title: "Emploi & stages" };
@@ -14,32 +13,19 @@ export const metadata: Metadata = { title: "Emploi & stages" };
 
 const JOUR = 864e5;
 
-export default async function AdminEmploiPage() {
+export default async function AdminEmploiPage({ searchParams }: { searchParams: Promise<ParamsListe> }) {
   await exigerEquipe();
+  const liste = await lireListe(await searchParams);
   const now = new Date();
   const dans7j = new Date(now.getTime() + 7 * JOUR);
   const TYPES = ["JOB", "INTERNSHIP"] as const;
 
+  const where = { ...liste.where, type: { in: [...TYPES] } };
+  const total = await db.content.count({ where });
+  const page = Math.min(liste.page, nbPages(total));
   const [offres, enLigne, enModeration, expirant] = await Promise.all([
-    db.content.findMany({
-      where: { type: { in: [...TYPES] } },
-      orderBy: { updatedAt: "desc" },
-      take: 100,
-      select: {
-        id: true,
-        type: true,
-        title: true,
-        slug: true,
-        status: true,
-        city: true,
-        country: true,
-        publishedAt: true,
-        expiresAt: true,
-        job: { select: { contractType: true } },
-        ownerProfile: { select: { displayName: true } },
-      },
-    }),
-    db.content.count({ where: { type: { in: [...TYPES] }, status: "PUBLISHED" } }),
+    db.content.findMany({ where, orderBy: { updatedAt: "desc" }, take: PAR_PAGE, skip: (page - 1) * PAR_PAGE, select: { ...LIGNE, job: { select: { contractType: true } } } }),
+    db.content.count({ where: { type: { in: [...TYPES] }, ...visible(now) } }),
     db.content.count({ where: { type: { in: [...TYPES] }, status: "IN_MODERATION" } }),
     db.content.count({ where: { type: { in: [...TYPES] }, status: "PUBLISHED", expiresAt: { gte: now, lte: dans7j } } }),
   ]);
@@ -56,8 +42,11 @@ export default async function AdminEmploiPage() {
         <StatCard label="Se terminent cette semaine" value={fmtNumber(expirant)} />
       </div>
 
-      <Card title={`Offres (${offres.length}${offres.length === 100 ? ", 100 plus récentes" : ""})`}>
-        {offres.length === 0 ? (
+      <RechercheListe base="/admin/emploi" q={liste.q} etat={liste.etat} />
+      <Card title={`${fmtNumber(total)} offre${total > 1 ? "s" : ""}`}>
+        {offres.length === 0 && (liste.q || liste.etat) ? (
+          <EmptyState title="Aucune offre ne correspond à votre recherche." />
+        ) : offres.length === 0 ? (
           <EmptyState title="Aucune offre pour l'instant.">
             Cliquez sur « Nouvelle offre » pour en ajouter une. Celles que déposent les entreprises arrivent aussi ici.
           </EmptyState>
@@ -75,31 +64,20 @@ export default async function AdminEmploiPage() {
                   <Td><TypeBadge type={o.type} /></Td>
                   <Td className="text-ink-2">{o.job?.contractType ?? "—"}</Td>
                   <Td className="text-ink-2">{o.ownerProfile?.displayName ?? "—"}</Td>
-                  <Td><ContentStatusBadge status={o.status} /></Td>
+                  <Td><ContentStatusBadge status={o.status} passe={!!expiree} /></Td>
                   <Td className="whitespace-nowrap text-muted">{fmtDate(o.publishedAt)}</Td>
                   <Td className={`whitespace-nowrap ${expireBientot ? "font-bold text-ink" : expiree ? "text-danger" : "text-muted"}`}>
                     {fmtDate(o.expiresAt)}
                   </Td>
                   <Td>
-                    <div className="flex flex-nowrap justify-end gap-2">
-                      <EditLink id={o.id} />
-                      {o.status === "PUBLISHED" ? (
-                        <Link href={contentHref(o.type, o.slug)} className="inline-flex min-h-9 items-center whitespace-nowrap rounded-lg border border-line bg-paper px-3 text-[0.8125rem] font-bold text-ink hover:border-primary hover:text-primary-dark">
-                          Voir
-                        </Link>
-                      ) : o.status !== "IN_MODERATION" ? (
-                        <ActionButton action={setContentStatusAction} fields={{ id: o.id, status: "PUBLISHED" }} label="Publier" tone="primary" />
-                      ) : null}
-                      {o.status !== "ARCHIVED" && o.status !== "REJECTED" && o.status !== "IN_MODERATION" && (
-                        <ActionButton action={setContentStatusAction} fields={{ id: o.id, status: "ARCHIVED" }} label="Retirer" confirm={`Retirer « ${o.title} » du site ? Vous pourrez la remettre en ligne.`} />
-                      )}
-                    </div>
+                    <ActionsContenu c={o} />
                   </Td>
                 </tr>
               );
             })}
           </TableShell>
         )}
+        <PagesListe base="/admin/emploi" page={page} total={total} params={{ q: liste.q, etat: liste.etat }} />
       </Card>
     </>
   );

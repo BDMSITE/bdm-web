@@ -2,26 +2,26 @@ import { exigerEquipe } from "@/lib/equipe";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
-import { contentHref } from "@/lib/routes";
-import { setContentStatusAction } from "@/lib/actions/admin";
+import { LIGNE, PAR_PAGE, lireListe, nbPages, type ParamsListe } from "@/lib/admin-liste";
+import { ActionsContenu, PagesListe, RechercheListe } from "@/components/admin/liste-outils";
+import { deleteCelebrityAction } from "@/lib/actions/admin";
 import { ActionButton } from "@/components/admin/action-button";
-import { PageHead, Card, TableShell, Th, Td, EmptyState, ContentStatusBadge, EditLink, fmtDate } from "@/components/admin/ui";
+import { PageHead, Card, TableShell, Th, Td, EmptyState, ContentStatusBadge, fmtDate } from "@/components/admin/ui";
 import { MemoryPlacePanel, CelebrityForm } from "./form";
 
 export const metadata: Metadata = { title: "Mémoire & portraits" };
 
 /* Mémoire : lieux de mémoire (MEMORY_PLACE) et fiches « Béninois qui comptent » (Celebrity). */
 
-export default async function AdminMemoirePage() {
+export default async function AdminMemoirePage({ searchParams }: { searchParams: Promise<ParamsListe> }) {
   await exigerEquipe();
+  const liste = await lireListe(await searchParams);
+  const where = { ...liste.where, type: "MEMORY_PLACE" as const };
+  const total = await db.content.count({ where });
+  const page = Math.min(liste.page, nbPages(total));
   const [lieux, celebrites] = await Promise.all([
-    db.content.findMany({
-      where: { type: "MEMORY_PLACE" },
-      orderBy: { updatedAt: "desc" },
-      take: 50,
-      select: { id: true, type: true, title: true, slug: true, status: true, city: true, country: true, publishedAt: true },
-    }),
-    db.celebrity.findMany({ orderBy: { name: "asc" }, take: 100, select: { id: true, name: true, slug: true, domain: true } }),
+    db.content.findMany({ where, orderBy: { updatedAt: "desc" }, take: PAR_PAGE, skip: (page - 1) * PAR_PAGE, select: LIGNE }),
+    db.celebrity.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, slug: true, domain: true } }),
   ]);
 
   return (
@@ -35,8 +35,11 @@ export default async function AdminMemoirePage() {
       </PageHead>
 
       <div className="space-y-6">
-        <Card title={`Lieux de mémoire (${lieux.length})`}>
-          {lieux.length === 0 ? (
+        <Card title={`Lieux de mémoire (${total})`}>
+          {(total > PAR_PAGE || liste.q || liste.etat) && <div className="px-5"><RechercheListe base="/admin/memoire" q={liste.q} etat={liste.etat} /></div>}
+          {lieux.length === 0 && (liste.q || liste.etat) ? (
+            <EmptyState title="Aucun lieu ne correspond à votre recherche." />
+          ) : lieux.length === 0 ? (
             <EmptyState title="Aucun lieu de mémoire enregistré.">
               Cliquez sur « Nouveau lieu de mémoire » pour ajouter le premier.
             </EmptyState>
@@ -49,22 +52,13 @@ export default async function AdminMemoirePage() {
                   <Td><ContentStatusBadge status={l.status} /></Td>
                   <Td className="whitespace-nowrap text-muted">{fmtDate(l.publishedAt)}</Td>
                   <Td>
-                    <div className="flex flex-nowrap justify-end gap-2">
-                      <EditLink id={l.id} />
-                      {l.status === "PUBLISHED" ? (
-                        <Link href={contentHref(l.type, l.slug)} className="inline-flex min-h-9 items-center whitespace-nowrap rounded-lg border border-line bg-paper px-3 text-[0.8125rem] font-bold text-ink hover:border-primary hover:text-primary-dark">Voir</Link>
-                      ) : l.status !== "IN_MODERATION" ? (
-                        <ActionButton action={setContentStatusAction} fields={{ id: l.id, status: "PUBLISHED" }} label="Publier" tone="primary" />
-                      ) : null}
-                      {l.status !== "ARCHIVED" && l.status !== "IN_MODERATION" && (
-                        <ActionButton action={setContentStatusAction} fields={{ id: l.id, status: "ARCHIVED" }} label="Retirer" confirm={`Retirer « ${l.title} » du site ? Vous pourrez le remettre en ligne.`} />
-                      )}
-                    </div>
+                    <ActionsContenu c={l} />
                   </Td>
                 </tr>
               ))}
             </TableShell>
           )}
+          <PagesListe base="/admin/memoire" page={page} total={total} params={{ q: liste.q, etat: liste.etat }} />
         </Card>
 
         <Card title={`Béninois qui comptent (${celebrites.length})`}>
@@ -83,6 +77,7 @@ export default async function AdminMemoirePage() {
                       <Link href={`/admin/memoire/personnalites/${c.id}`} className="inline-flex min-h-9 items-center whitespace-nowrap rounded-lg border border-line bg-paper px-3 text-[0.8125rem] font-bold text-ink hover:border-primary hover:text-primary-dark">
                         Modifier
                       </Link>
+                      <ActionButton action={deleteCelebrityAction} fields={{ id: c.id }} label="Supprimer" tone="danger" confirm={`Supprimer définitivement le portrait de ${c.name} ? Sa photo et sa biographie seront perdues.`} />
                     </div>
                   </Td>
                 </tr>

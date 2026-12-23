@@ -50,7 +50,6 @@ const CONTENT_TYPES = Object.keys(CONTENT_LABEL) as [ContentType, ...ContentType
 const alertSchema = z.object({
   keywords: z.string().trim().min(1, "Indiquez au moins un mot-clé"),
   types: z.array(z.enum(CONTENT_TYPES)).min(1, "Cochez au moins un type de contenu"),
-  frequency: z.enum(["INSTANT", "DAILY"]),
 });
 
 export async function createAlertAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -59,7 +58,6 @@ export async function createAlertAction(_prev: ActionState, formData: FormData):
   const parsed = alertSchema.safeParse({
     keywords: formData.get("keywords"),
     types: formData.getAll("types"),
-    frequency: formData.get("frequency"),
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
@@ -84,7 +82,6 @@ export async function createAlertAction(_prev: ActionState, formData: FormData):
       userId,
       keywordIds: keywords.map((k) => k.id),
       contentTypes: d.types,
-      frequency: d.frequency,
     },
   });
 

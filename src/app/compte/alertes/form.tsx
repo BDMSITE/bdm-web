@@ -39,12 +39,6 @@ export function AlerteForm({ types }: { types: { value: string; label: string }[
       </fieldset>
 
       <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-0 max-w-full">
-          <label htmlFor="frequency" className="mb-1 block text-sm font-bold">Fréquence</label>
-          <select id="frequency" name="frequency" defaultValue="DAILY" className="w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base">
-            <option value="DAILY">Quotidienne (chaque matin, s&apos;il y a du nouveau)</option>
-          </select>
-        </div>
         <button type="submit" disabled={pending} className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
           <Bell aria-hidden className="mr-1.5 inline h-4 w-4" /> {pending ? "Création…" : "Créer l'alerte"}
         </button>

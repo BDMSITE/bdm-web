@@ -15,7 +15,7 @@ export default async function DonneesPage() {
     where: { userId: session!.user.id },
     select: { visibility: true, cvPublished: true },
   });
-  const directory = ((profile?.visibility ?? {}) as { directory?: boolean }).directory !== false;
+  const directory = ((profile?.visibility ?? {}) as { directory?: boolean }).directory === true;
 
   return (
     <div className="space-y-6">

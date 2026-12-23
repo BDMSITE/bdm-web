@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { signIn } from "@/lib/auth";
 import { membreEquipe } from "@/lib/equipe";
 import { db } from "@/lib/db";
+import { compterMails, resteMails } from "@/lib/quota-mails";
 
 /* Invitations des comptes importés : le lien magique d'Auth.js sert de lien
    d'activation (le compte passe ACTIVE au clic). Envoi par lots pour rester
@@ -19,7 +20,9 @@ export async function sendInvitationsAction(_prev: InviteState, formData: FormDa
   const user = await membreEquipe(STAFF);
   if (!user) return { error: "Accès réservé à l'administration." };
 
-  const lot = Math.min(Math.max(Number(formData.get("lot") ?? 50), 1), 250);
+  const reste = await resteMails();
+  if (reste === 0) return { error: "La limite d'e-mails du jour est atteinte. Reprenez demain." };
+  const lot = Math.min(Math.max(Number(formData.get("lot") ?? 50) || 50, 1), 250, reste);
   const limite = new Date(Date.now() - RELANCE_APRES_JOURS * 864e5);
 
   const cibles = await db.user.findMany({
@@ -28,7 +31,7 @@ export async function sendInvitationsAction(_prev: InviteState, formData: FormDa
       importedFrom: { not: null },
       OR: [{ invitedAt: null }, { invitedAt: { lt: limite } }],
     },
-    orderBy: [{ invitedAt: "asc" }, { createdAt: "asc" }],
+    orderBy: [{ invitedAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
     take: lot,
     select: { id: true, email: true },
   });
@@ -46,6 +49,7 @@ export async function sendInvitationsAction(_prev: InviteState, formData: FormDa
     }
   }
 
+  await compterMails(envoyees);
   if (envoyees || erreurs) await db.auditLog.create({ data: { userId: user.id, action: "import.invite", entity: "User", entityId: null, meta: { envoyees, erreurs } } });
   revalidatePath("/admin/imports");
   return { envoyees, erreurs };

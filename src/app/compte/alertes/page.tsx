@@ -12,8 +12,6 @@ export const metadata: Metadata = { title: "Mes alertes" };
 
 /* Alertes par mots-clés du compte connecté (CDC §7.1). */
 
-const FREQUENCY: Record<string, string> = { DAILY: "Quotidienne", INSTANT: "Immédiate" };
-
 const TYPE_OPTIONS = (Object.keys(CONTENT_LABEL) as ContentType[]).map((value) => ({ value, label: CONTENT_LABEL[value] }));
 
 export default async function AlertesPage() {
@@ -34,7 +32,7 @@ export default async function AlertesPage() {
       <div>
         <h1 className="font-display text-2xl font-extrabold">Mes alertes</h1>
         <p className="mt-1 text-sm text-ink-2">
-          Recevez par e-mail les nouveaux contenus qui correspondent à vos mots-clés, en envoi groupé quotidien ou immédiat.
+          Recevez par e-mail les nouveaux contenus qui correspondent à vos mots-clés : un seul message le matin, et rien s&apos;il n&apos;y a rien de nouveau.
         </p>
       </div>
 
@@ -61,9 +59,6 @@ export default async function AlertesPage() {
                 </div>
                 <span className="text-sm text-ink-2">
                   {allTypes ? "Tous les contenus" : types.map((t) => CONTENT_LABEL[t] ?? t).join(", ")}
-                </span>
-                <span className="whitespace-nowrap rounded border border-line px-2 py-0.5 text-xs font-semibold text-ink-2">
-                  {FREQUENCY[a.frequency] ?? a.frequency}
                 </span>
                 <form action={deleteAlertAction} className="ml-auto">
                   <input type="hidden" name="id" value={a.id} />

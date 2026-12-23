@@ -5,7 +5,7 @@ import { jourInput } from "@/lib/temps";
 import { useActionState, useState } from "react";
 import type { Banner } from "@prisma/client";
 import { createBannerAction, updateBannerAction, type RegieState } from "@/lib/actions/regie";
-import { SLOTS } from "@/lib/pub-slots";
+import { RUBRIQUES_PUB, SLOTS } from "@/lib/pub-slots";
 import { ChampFichier } from "@/components/site/champ-fichier";
 
 /* Formulaire de campagne (création / édition). Deux modèles par emplacement :
@@ -63,14 +63,14 @@ export function BannerForm({ banner }: { banner?: Banner }) {
           <div>
             <label htmlFor="imageFile" className={LABEL}>{kind === "CARD" ? "Logo (PNG/SVG fond transparent)" : `Visuel bureau ${spec.desktop.w}×${spec.desktop.h}`}</label>
             <ChampFichier id="imageFile" name="imageFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" maxMo={1.5} formats="PNG, JPG, WebP, GIF ou SVG" />
-            <input name="image" type="text" inputMode="url" defaultValue={banner?.image ?? ""} aria-invalid={invalid("image")} className={`${INPUT} mt-2`} placeholder="…ou adresse de l'image en ligne (https://)" />
+            <input name="image" aria-label="Adresse de l'image en ligne" type="text" inputMode="url" defaultValue={banner?.image ?? ""} aria-invalid={invalid("image")} className={`${INPUT} mt-2`} placeholder="…ou adresse de l'image en ligne (https://)" />
             {banner?.image && <p className="mt-1 truncate text-xs text-muted">Actuel : {banner.image}</p>}
           </div>
           {kind === "IMAGE" ? (
             <div>
               <label htmlFor="imageMobileFile" className={LABEL}>Visuel mobile {spec.mobile.w}×{spec.mobile.h} (facultatif)</label>
               <ChampFichier id="imageMobileFile" name="imageMobileFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" maxMo={1.5} formats="PNG, JPG, WebP, GIF ou SVG" />
-              <input name="imageMobile" type="text" inputMode="url" defaultValue={banner?.imageMobile ?? ""} className={`${INPUT} mt-2`} placeholder="…ou adresse de l'image mobile" />
+              <input name="imageMobile" aria-label="Adresse de l'image mobile en ligne" type="text" inputMode="url" defaultValue={banner?.imageMobile ?? ""} className={`${INPUT} mt-2`} placeholder="…ou adresse de l'image mobile" />
             </div>
           ) : (
             <div className="space-y-3">
@@ -89,7 +89,7 @@ export function BannerForm({ banner }: { banner?: Banner }) {
               <div>
                 <label htmlFor="photoFile" className={LABEL}>Photo d&apos;ambiance (fond, facultative)</label>
                 <ChampFichier id="photoFile" name="photoFile" accept="image/png,image/jpeg,image/webp" maxMo={1.5} formats="JPG, PNG ou WebP" />
-                <input name="photo" type="text" inputMode="url" defaultValue={banner?.photo ?? ""} className={`${INPUT} mt-2`} placeholder="…ou adresse d'une photo en ligne" />
+                <input name="photo" aria-label="Adresse de la photo en ligne" type="text" inputMode="url" defaultValue={banner?.photo ?? ""} className={`${INPUT} mt-2`} placeholder="…ou adresse d'une photo en ligne" />
               </div>
               <div className="flex gap-4">
                 <label className="flex items-center gap-2 text-sm font-bold">Fond <input name="bg" type="color" defaultValue={banner?.bg ?? "#0b3d2e"} className="h-8 w-12 cursor-pointer border border-line" /></label>
@@ -127,12 +127,20 @@ export function BannerForm({ banner }: { banner?: Banner }) {
 
       <details className="border border-line p-4 text-sm">
         <summary className="cursor-pointer font-bold">Ciblage et campagne maison</summary>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="sections" className={LABEL}>Rubriques ciblées</label>
-            <input id="sections" name="sections" defaultValue={banner?.sections.join(", ") ?? ""} className={INPUT} placeholder="emploi, agenda, adresses… (vide = toutes)" />
-          </div>
-        </div>
+        {RUBRIQUES_PUB[slot].length > 0 ? (
+          <fieldset className="mt-3">
+            <legend className="font-bold">Rubriques où l&apos;afficher <span className="font-normal text-muted">(rien de coché = toutes)</span></legend>
+            <div className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-2">
+              {RUBRIQUES_PUB[slot].map((x) => (
+                <label key={x.code} className="flex min-h-8 items-center gap-2">
+                  <input type="checkbox" name="sections" value={x.code} defaultChecked={banner?.sections.includes(x.code)} className="h-4 w-4 accent-primary" /> {x.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : (
+          <p className="mt-3 text-ink-2">Cet emplacement ne se limite pas à une rubrique.</p>
+        )}
         <label className="mt-3 flex items-start gap-2">
           <input type="checkbox" name="house" defaultChecked={banner?.house ?? false} className="mt-0.5 accent-primary" />
           <span><strong>Campagne maison</strong> : diffusée seulement quand aucune campagne vendue n&apos;est active sur l&apos;emplacement (sites du groupe, promotion interne).</span>

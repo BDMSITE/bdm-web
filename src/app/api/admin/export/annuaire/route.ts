@@ -34,7 +34,7 @@ export async function GET() {
       p?.headline ?? "",
       p?.website ?? "",
       p?.keywords.map((k) => k.keyword.name).join(", ") ?? "",
-      vis.directory === false ? "non" : "oui",
+      vis.directory === true ? "oui" : "non",
       p?.expertStatus === "APPROVED" ? "oui" : "",
       u.createdAt,
     ];

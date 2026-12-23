@@ -192,7 +192,7 @@ function Details({ item, codeReserve = false }: { item: ContentFull; codeReserve
       ["Catégorie", item.event.category],
     );
   }
-  if (item.place) rows.push(["Catégorie", item.place.category], ["Adresse", item.place.address], ["Horaires", item.place.hours], ["Téléphone", item.place.phone]);
+  if (item.place) rows.push(["Catégorie", item.place.category], ["Adresse", item.place.address], ["Horaires", item.place.hours], ["Téléphone", item.place.phone], ["Vérification", item.place.verified ? "Informations vérifiées par l'équipe" : null]);
   if (item.classified) rows.push(["Catégorie", item.classified.category], ["Prix", item.classified.price]);
   if (item.deal) rows.push(["Code", item.deal.promoCode ? (codeReserve ? "Réservé aux adhérents du HCBE" : item.deal.promoCode) : null], ["Conditions", item.deal.conditions], ["Valable jusqu'au", item.deal.validTo ? fmtDate(item.deal.validTo) : null]);
   if (item.help) rows.push(["Entraide", HELP_KIND_LABEL[item.help.kind]], ["Catégorie", item.help.category], ["Urgence", item.help.urgent ? "Demande urgente" : null]);

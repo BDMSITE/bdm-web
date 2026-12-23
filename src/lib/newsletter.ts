@@ -1,7 +1,9 @@
 import { enLigne } from "@/lib/en-ligne";
 import { Prisma } from "@prisma/client";
 import { db } from "./db";
-import { sendNewsletter } from "./mail";
+import { adresseRefusee, sendNewsletter } from "./mail";
+import { compterMails } from "./quota-mails";
+import { rateLimit } from "./ratelimit";
 import { signToken, verifyToken } from "./signed-token";
 import { contentHref, CONTENT_LABEL } from "./routes";
 import { SITE_URL } from "./site-url";
@@ -62,7 +64,11 @@ export async function issuePayload(issueId: string) {
   return { issue, intro, items };
 }
 
-/** Envoie jusqu'à `limit` e-mails d'un numéro et avance le curseur. */
+/* Après ce nombre de refus d'affilée, ce n'est plus l'adresse mais le message ou le service qui est en cause. */
+const REFUS_MAX = 5;
+
+/** Envoie jusqu'à `limit` e-mails d'un numéro et avance le curseur. Une adresse refusée est sautée ;
+    une panne ou un quota épuisé arrête l'envoi, qui reprendra au même endroit. */
 export async function sendNewsletterBatch(issueId: string, limit: number): Promise<{ sent: number; done: boolean; error?: string }> {
   if (limit <= 0) return { sent: 0, done: false };
   const payload = await issuePayload(issueId);
@@ -71,28 +77,56 @@ export async function sendNewsletterBatch(issueId: string, limit: number): Promi
   const stats = issueStats(issue.stats);
   if (stats.done) return { sent: 0, done: true };
 
+  /* Un seul envoi à la fois : un double clic, ou le cron pendant un envoi manuel, écrirait deux fois. */
+  const verrou = `newsletter:${issueId}`;
+  if (!(await rateLimit(verrou, 1, 300))) return { sent: 0, done: false, error: "Un envoi de ce numéro est déjà en cours. Réessayez dans cinq minutes." };
+
+  const debut = { sentAt: issue.sentAt ?? new Date(), startedAt: stats.startedAt ?? new Date().toISOString() };
+  const noter = (done: boolean) =>
+    db.newsletterIssue.update({
+      where: { id: issueId },
+      data: {
+        sentAt: debut.sentAt,
+        stats: { sent: stats.sent, lastEmail: stats.lastEmail, done, startedAt: debut.startedAt, finishedAt: done ? new Date().toISOString() : undefined, total: stats.total },
+      },
+    });
+
   const emails = await recipients(stats.lastEmail, limit);
-  let sent = 0;
+  let sent = 0, refus = 0, comptes = 0;
+  let avantRefus = stats.lastEmail;
+  let error: string | undefined;
   for (const email of emails) {
     try {
       await sendNewsletter(email, { subject: issue.subject, intro, items }, unsubscribeLink(email));
       sent++;
-      stats.lastEmail = email;
       stats.sent++;
+      refus = 0;
+      stats.lastEmail = avantRefus = email;
     } catch (e) {
-      console.error("[newsletter] envoi impossible", email, e);
-      break;
+      console.error("[newsletter] envoi impossible", e);
+      if (!adresseRefusee(e)) {
+        error = "Le service d'e-mails ne répond pas ou sa limite du jour est atteinte.";
+        break;
+      }
+      stats.lastEmail = email;
+      if (++refus >= REFUS_MAX) {
+        stats.lastEmail = avantRefus;
+        error = "Le service d'e-mails refuse cette lettre.";
+        break;
+      }
+    }
+    /* Curseur enregistré au fil de l'eau : une coupure ne renvoie pas la lettre aux mêmes personnes. */
+    if (sent - comptes >= 10) {
+      await noter(false);
+      await compterMails(sent - comptes);
+      comptes = sent;
     }
   }
-  const done = emails.length < limit && sent === emails.length;
-  await db.newsletterIssue.update({
-    where: { id: issueId },
-    data: {
-      sentAt: issue.sentAt ?? new Date(),
-      stats: { sent: stats.sent, lastEmail: stats.lastEmail, done, startedAt: stats.startedAt ?? new Date().toISOString(), finishedAt: done ? new Date().toISOString() : undefined, total: stats.total },
-    },
-  });
-  return { sent, done };
+  const done = !error && emails.length < limit;
+  await noter(done);
+  await compterMails(sent - comptes);
+  await db.rateLimit.deleteMany({ where: { key: verrou } });
+  return { sent, done, error };
 }
 
 /** Numéros dont l'envoi est entamé mais pas terminé (repris par le cron). */

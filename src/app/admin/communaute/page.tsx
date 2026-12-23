@@ -8,6 +8,7 @@ import { setUserStatusAction, setProVerifiedAction } from "@/lib/actions/admin";
 import { flag } from "@/lib/settings";
 import { ActionButton } from "@/components/admin/action-button";
 import { PageHead, StatCard, Card, Badge, TableShell, Th, Td, EmptyState, UserStatusBadge, fmtDate, fmtNumber } from "@/components/admin/ui";
+import { pageParam, simples, type Param } from "@/lib/params";
 import { idsComptes } from "@/lib/sans-accent";
 
 export const metadata: Metadata = { title: "Membres" };
@@ -33,13 +34,13 @@ const TYPE_LABEL_SINGULIER: Record<AccountType, string> = {
   ARTIST: "Artiste",
 };
 
-export default async function AdminCommunautePage({ searchParams }: { searchParams: Promise<{ q?: string; type?: string; statut?: string; page?: string }> }) {
+export default async function AdminCommunautePage({ searchParams }: { searchParams: Promise<Partial<Record<"q" | "type" | "statut" | "page", Param>>> }) {
   await exigerEquipe();
-  const sp = await searchParams;
+  const sp = simples(await searchParams);
   const q = (sp.q ?? "").trim().slice(0, 80);
   const type = (["MEMBER", "COMPANY", "ASSOCIATION", "ARTIST"] as const).find((t) => t === sp.type);
   const statut = STATUTS.find((s) => s === sp.statut);
-  const page = Math.max(1, Number(sp.page ?? 1) || 1);
+  const page = pageParam(sp.page);
   const where = {
     status: statut === "PRO_A_VALIDER" ? ("ACTIVE" as const) : (statut ?? { not: "DELETED" as const }),
     ...(statut === "PRO_A_VALIDER" && { accountType: { not: "MEMBER" as const }, profile: { proVerifiedAt: null } }),

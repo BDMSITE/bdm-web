@@ -11,11 +11,12 @@ export const metadata: Metadata = { title: "Invitations" };
 
 export default async function AdminImportsPage() {
   await exigerEquipe();
-  const [total, actives, invites, aInviter, derniers] = await Promise.all([
+  const [total, actives, invites, aInviter, aRelancer, derniers] = await Promise.all([
     db.user.count({ where: { importedFrom: { not: null } } }),
     db.user.count({ where: { importedFrom: { not: null }, status: "ACTIVE" } }),
     db.user.count({ where: { importedFrom: { not: null }, status: "PENDING_EMAIL", invitedAt: { not: null } } }),
     db.user.count({ where: { importedFrom: { not: null }, status: "PENDING_EMAIL", invitedAt: null } }),
+    db.user.count({ where: { importedFrom: { not: null }, status: "PENDING_EMAIL", invitedAt: { lt: new Date(new Date().getTime() - 7 * 864e5) } } }),
     db.user.findMany({
       where: { importedFrom: { not: null } },
       orderBy: [{ status: "asc" }, { createdAt: "desc" }],
@@ -31,18 +32,18 @@ export default async function AdminImportsPage() {
         title="Invitations"
         desc="Les personnes de l'ancien fichier du HCBE. Chacune reçoit un e-mail ; en cliquant, elle active son compte."
       >
-        <InviteForm aInviter={aInviter} />
+        <InviteForm aInviter={aInviter} aRelancer={aRelancer} />
       </PageHead>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Dans le fichier" value={String(total)} />
         <StatCard label="Ont activé leur compte" value={String(actives)} hint={total ? `${Math.round((actives / total) * 100)} % du fichier` : undefined} />
-        <StatCard label="Invités, sans réponse" value={String(invites)} hint="relancés tout seuls après 7 jours" />
+        <StatCard label="Invités, sans réponse" value={String(invites)} hint={aRelancer ? `dont ${aRelancer} à relancer (plus de 7 jours)` : "à relancer après 7 jours"} />
         <StatCard label="À inviter" value={String(aInviter)} tone={aInviter ? "warn" : "default"} />
       </div>
 
       <div className="mt-6">
-        <Card title="Personnes du fichier">
+        <Card title={total > derniers.length ? `Personnes du fichier (${derniers.length} sur ${total})` : "Personnes du fichier"}>
           {derniers.length === 0 ? (
             <EmptyState title="Aucun fichier chargé.">Pour ajouter une liste de membres (Excel), demandez à votre développeur.</EmptyState>
           ) : (

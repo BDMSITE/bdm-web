@@ -25,7 +25,8 @@ async function loadFont(): Promise<ArrayBuffer> {
 }
 
 export function publicSansBold(): Promise<ArrayBuffer> {
-  fontPromise ??= loadFont();
+  /* Un échec n'est pas gardé en mémoire : l'image suivante réessaie. */
+  fontPromise ??= loadFont().catch((e) => { fontPromise = undefined; throw e; });
   return fontPromise;
 }
 

@@ -73,6 +73,7 @@ export default async function EditPublicationPage({ params }: { params: Promise<
           documentSize: content.documentSize,
           contractType: content.job?.contractType ?? "",
           startsAt: content.event ? utcToLocalInput(content.event.startsAt, content.event.timezone) : "",
+          endsAt: content.event?.endsAt ? utcToLocalInput(content.event.endsAt, content.event.timezone) : "",
           timezone: content.event?.timezone ?? "",
           venue: content.event?.venue ?? "",
           isOnline: content.event?.isOnline ?? false,

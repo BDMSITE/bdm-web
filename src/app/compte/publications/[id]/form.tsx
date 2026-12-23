@@ -28,6 +28,7 @@ export type PublicationFormValues = {
   documentSize: number | null;
   contractType: string;
   startsAt: string;
+  endsAt: string;
   timezone: string;
   venue: string;
   isOnline: boolean;
@@ -125,6 +126,11 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
           <div>
             <label htmlFor="startsAt" className="mb-1 block text-sm font-bold">Date et heure (heure du lieu) *</label>
             <input id="startsAt" name="startsAt" type="datetime-local" defaultValue={values.startsAt} aria-invalid={invalid("startsAt")} className={INPUT} />
+          </div>
+          <div>
+            <label htmlFor="endsAt" className="mb-1 block text-sm font-bold">Fin <span className="font-normal text-muted">(facultatif)</span></label>
+            <input id="endsAt" name="endsAt" type="datetime-local" defaultValue={values.endsAt} aria-invalid={invalid("endsAt")} className={INPUT} />
+            <p className="mt-1 text-xs text-muted">Horaire inconnu ? Mettez 00:00 au début et 23:59 à la fin : seul le jour s&apos;affichera.</p>
           </div>
           <div>
             <label htmlFor="timezone" className="mb-1 block text-sm font-bold">Fuseau horaire du lieu</label>

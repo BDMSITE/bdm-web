@@ -229,7 +229,7 @@ export function ContentForm(props: Props) {
           <div>
             <label htmlFor="timezone" className={LABEL}>Fuseau horaire du lieu</label>
             <TimezoneSelect value={values.timezone} className={INPUT} />
-            <p className="mt-1 text-xs text-muted">Les heures ci-dessus sont celles du lieu ; le site affiche aussi l&apos;heure de Cotonou.</p>
+            <p className="mt-1 text-xs text-muted">Les heures ci-dessus sont celles du lieu ; le site affiche aussi l&apos;heure de Cotonou. Horaire inconnu ? Mettez 00:00 au début et 23:59 à la fin : seul le jour s&apos;affichera.</p>
           </div>
           <div>
             <label htmlFor="category" className={LABEL}>Catégorie</label>

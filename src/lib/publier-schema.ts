@@ -22,6 +22,7 @@ export const publishFields = z.object({
   keywords: z.string().max(500),
   contractType: z.preprocess(vide, z.string().max(40).optional()),
   startsAt: z.preprocess(vide, z.string().optional()),
+  endsAt: z.preprocess(vide, z.string().optional()),
   timezone: z.preprocess(vide, z.string().max(64).optional()),
   venue: z.preprocess(vide, z.string().max(200).optional()),
   isOnline: z.string().optional(),
@@ -48,6 +49,11 @@ export function refinePublish(type: ContentType, d: PublishFields, ctx: z.Refine
   if (type === "EVENT") {
     const date = d.startsAt ? zonedToUtc(d.startsAt, eventTz(d.timezone)) : null;
     if (!date || Number.isNaN(date.getTime())) ctx.addIssue({ code: "custom", path: ["startsAt"], message: "Date et heure de l'événement obligatoires" });
+    if (d.endsAt) {
+      const fin = zonedToUtc(d.endsAt, eventTz(d.timezone));
+      if (Number.isNaN(fin.getTime())) ctx.addIssue({ code: "custom", path: ["endsAt"], message: "Date de fin invalide" });
+      else if (date && fin < date) ctx.addIssue({ code: "custom", path: ["endsAt"], message: "La fin doit suivre le début" });
+    }
     if (d.timezone && !isTimezone(d.timezone)) ctx.addIssue({ code: "custom", path: ["timezone"], message: "Fuseau horaire inconnu" });
     if (d.isOnline !== "on" && !d.venue) ctx.addIssue({ code: "custom", path: ["venue"], message: "Indiquez le lieu, ou cochez « en ligne »" });
   }
@@ -82,7 +88,7 @@ export function detailValues(type: ContentType, d: PublishFields) {
   if (type === "JOB" || type === "INTERNSHIP") return { job: { contractType: d.contractType! } };
   if (type === "EVENT") {
     const tz = eventTz(d.timezone);
-    return { event: { startsAt: zonedToUtc(d.startsAt!, tz), timezone: tz, isOnline: d.isOnline === "on", venue: d.isOnline === "on" ? null : (d.venue ?? null), category: d.category ?? null } };
+    return { event: { startsAt: zonedToUtc(d.startsAt!, tz), endsAt: d.endsAt ? zonedToUtc(d.endsAt, tz) : null, timezone: tz, isOnline: d.isOnline === "on", venue: d.isOnline === "on" ? null : (d.venue ?? null), category: d.category ?? null } };
   }
   if (type === "PLACE") return { place: { category: d.category!, address: d.address ?? null } };
   if (type === "CLASSIFIED") return { classified: { category: d.category!, price: d.price ?? null } };

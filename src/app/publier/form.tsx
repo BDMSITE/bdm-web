@@ -126,6 +126,11 @@ export function PublierForm({ typeInitial }: { typeInitial?: string }) {
               <input id="startsAt" name="startsAt" type="datetime-local" aria-invalid={invalid("startsAt")} className={INPUT} />
             </div>
             <div>
+              <label htmlFor="endsAt" className="mb-1 block text-sm font-bold">Fin <span className="font-normal text-muted">(facultatif)</span></label>
+              <input id="endsAt" name="endsAt" type="datetime-local" aria-invalid={invalid("endsAt")} className={INPUT} />
+              <p className="mt-1 text-xs text-muted">Horaire inconnu ? Mettez 00:00 au début et 23:59 à la fin : seul le jour s&apos;affichera.</p>
+            </div>
+            <div>
               <label htmlFor="timezone" className="mb-1 block text-sm font-bold">Fuseau horaire du lieu</label>
               <TimezoneSelect className={INPUT} />
               <p className="mt-1 text-xs text-muted">Préréglé sur votre fuseau. Le site affiche aussi l&apos;heure de Cotonou.</p>

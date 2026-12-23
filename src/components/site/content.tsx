@@ -11,7 +11,7 @@ import { RsvpButton } from "@/components/site/rsvp-button";
 import { SITE_URL } from "@/lib/site-url";
 import { typo } from "@/lib/typo";
 import { decouperLiens } from "@/lib/liens";
-import { fmtEventDate, fmtCotonou, googleCalendarUrl } from "@/lib/temps";
+import { fmtEventDate, fmtEventPeriode, fmtCotonou, googleCalendarUrl } from "@/lib/temps";
 import { FavoriteButton } from "@/components/site/favorite-button";
 import { HELP_KIND_LABEL, HELP_KIND_SHORT } from "@/lib/entraide";
 import { RecommendationsBlock, type RecoItem } from "@/components/site/recommendations";
@@ -24,7 +24,7 @@ export type Viewer = { id: string; cvUrl: string | null; favori: boolean; going?
    Pas d'image = pas de bloc image (aucun faux « photo »). */
 
 export const fmtDate = (d: Date | null | undefined, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) =>
-  d ? d.toLocaleDateString("fr-FR", opts) : "";
+  d ? d.toLocaleDateString("fr-FR", { timeZone: "Africa/Porto-Novo", ...opts }) : "";
 
 export function EmptyState({ title, text, href, cta }: { title: string; text: string; href?: string; cta?: string }) {
   return (
@@ -43,7 +43,7 @@ export function EmptyState({ title, text, href, cta }: { title: string; text: st
 export function contentMeta(item: ContentFull): string[] {
   const lieu = [item.city, item.country].filter(Boolean).join(" · ");
   const m: string[] = [];
-  if (item.event) m.push(fmtEventDate(item.event.startsAt, item.event.timezone, "short"));
+  if (item.event) m.push(fmtEventPeriode(item.event.startsAt, item.event.endsAt, item.event.timezone));
   if (item.job) m.push(item.job.contractType);
   if (item.place) m.push(item.place.category);
   if (item.classified) m.push(item.classified.category + (item.classified.price ? ` · ${item.classified.price}` : ""));
@@ -258,7 +258,7 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
           <Link href={viewer ? "/compte/adhesion" : "/connexion?callbackUrl=/compte/adhesion"} className="font-bold text-primary hover:underline">{viewer ? "Adhérer (20 €/an)" : "Se connecter puis adhérer"}</Link>
         </p>
       )}
-      {item.event && item.event.startsAt > new Date() && (
+      {item.event && (item.event.endsAt ?? item.event.startsAt) > new Date() && (
         <div className="mt-4 bg-paper-2 p-6">
           <RsvpButton contentId={item.id} retour={contentHref(item.type, item.slug)} going={Boolean(viewer?.going)} count={rsvpCount} connected={Boolean(viewer)} />
           {participants.length > 0 && (

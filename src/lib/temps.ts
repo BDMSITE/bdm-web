@@ -79,15 +79,40 @@ export function utcToLocalInput(date: Date | null | undefined, tz: string): stri
 const LONG: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" };
 const SHORT: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" };
 
+/* 00:00 (début) et 23:59 (fin) veulent dire « heure non précisée » : seul le jour s'affiche. */
+function sansHeure(date: Date, tz: string) {
+  const heure = utcToLocalInput(date, tz).slice(11);
+  return heure === "00:00" || heure === "23:59";
+}
+
 /** Date d'événement dans son fuseau, avec le nom du lieu horaire. */
 export function fmtEventDate(date: Date, tz: string, style: "long" | "short" = "long") {
   const safe = isTimezone(tz) ? tz : DEFAULT_TZ;
+  if (sansHeure(date, safe)) {
+    return date.toLocaleDateString("fr-FR", { ...(style === "long" ? LONG : SHORT), hour: undefined, minute: undefined, timeZone: safe });
+  }
   return `${date.toLocaleDateString("fr-FR", { ...(style === "long" ? LONG : SHORT), timeZone: safe })} (${tzLabel(safe).replace(/ \((.+)\)$/, ", $1")})`;
+}
+
+/** Date courte des listes : « sam. 2 janv. → sam. 9 janv. » quand l'événement dure plusieurs jours. */
+export function fmtEventPeriode(debut: Date, fin: Date | null | undefined, tz: string) {
+  const safe = isTimezone(tz) ? tz : DEFAULT_TZ;
+  const jour = (d: Date) => utcToLocalInput(d, safe).slice(0, 10);
+  if (!fin || fin <= debut || jour(fin) === jour(debut)) return fmtEventDate(debut, safe, "short");
+  /* Une soirée qui finit après minuit reste une soirée. */
+  if (fin.getTime() - debut.getTime() < 12 * 3600e3) return fmtEventDate(debut, safe, "short");
+  const court = (d: Date) => d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: safe });
+  return `${court(debut)} → ${court(fin)}`;
+}
+
+/** Filtre des événements à venir ou en cours : un festival de huit jours reste affiché jusqu'à sa fin. */
+export function pasTermine(now = new Date()) {
+  return { OR: [{ startsAt: { gte: new Date(now.getTime() - 864e5) } }, { endsAt: { gte: now } }] };
 }
 
 /** Complément « · 18:00 à Cotonou » quand l'événement n'est pas au Bénin. */
 export function fmtCotonou(date: Date, tz: string) {
-  if (!isTimezone(tz) || tz === DEFAULT_TZ) return "";
+  if (!isTimezone(tz) || tz === DEFAULT_TZ || sansHeure(date, tz)) return "";
   const heure = date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: DEFAULT_TZ });
   const memeJour = utcToLocalInput(date, tz).slice(0, 10) === utcToLocalInput(date, DEFAULT_TZ).slice(0, 10);
   return memeJour ? `${heure} à Cotonou` : `${date.toLocaleDateString("fr-FR", { ...SHORT, timeZone: DEFAULT_TZ })} à Cotonou`;

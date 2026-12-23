@@ -1,3 +1,4 @@
+import { pasTermine } from "@/lib/temps";
 import type { ContentType, Prisma, AccountType, HelpKind } from "@prisma/client";
 import { contentHref } from "@/lib/routes";
 import { flag } from "@/lib/settings";
@@ -55,7 +56,7 @@ export async function contentWhere(p: ListParams): Promise<Prisma.ContentWhereIn
     ...(category && { AND: [{ OR: [{ place: { category } }, { classified: { category } }, { event: { category } }, { help: { category } }] }] }),
     ...(contractType && { job: { contractType } }),
     ...(p.helpKind && { help: { kind: p.helpKind } }),
-    ...(p.upcoming && { event: { startsAt: { gte: new Date(Date.now() - 864e5) } } }),
+    ...(p.upcoming && { event: pasTermine() }),
     ...(p.featured && { featured: true }),
   };
 }
@@ -195,7 +196,7 @@ export async function mapData(): Promise<MapData> {
     cityBalls({ keywords: { some: { keyword: { slug: "afrodescendants" } } } }, (city) => `/communaute/membres?q=${encodeURIComponent(city)}`),
     cityBalls({ user: { status: "ACTIVE", accountType: "ASSOCIATION" } }, (city) => `/communaute/associations?q=${encodeURIComponent(city)}`),
     db.content.findMany({ where: { status: "PUBLISHED", type: { in: ["PLACE", "MEMORY_PLACE"] }, lat: { not: null }, lng: { not: null } }, select: { title: true, slug: true, type: true, lat: true, lng: true }, take: 500 }),
-    db.content.findMany({ where: { status: "PUBLISHED", type: "EVENT", lat: { not: null }, lng: { not: null }, event: { startsAt: { gte: now } } }, select: { title: true, slug: true, type: true, lat: true, lng: true }, take: 300 }),
+    db.content.findMany({ where: { status: "PUBLISHED", type: "EVENT", lat: { not: null }, lng: { not: null }, event: pasTermine(now) }, select: { title: true, slug: true, type: true, lat: true, lng: true }, take: 300 }),
   ]);
   const pin = (c: { title: string; slug: string; type: ContentType; lat: number | null; lng: number | null }): MapPoint => ({ name: c.title, n: 1, lat: c.lat!, lng: c.lng!, href: contentHref(c.type, c.slug) });
   return { membres, afrodescendants, associations, adresses: adresses.map(pin), evenements: evenements.map(pin) };

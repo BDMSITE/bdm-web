@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { buildIcs } from "@/lib/temps";
+import { buildIcs, pasTermine } from "@/lib/temps";
 import { SITE_URL } from "@/lib/site-url";
 import { maintenance } from "@/lib/settings";
 
@@ -8,11 +8,10 @@ import { maintenance } from "@/lib/settings";
 export const revalidate = 900;
 
 export async function GET() {
-  const depuis = new Date(Date.now() - 864e5);
   /* Site fermé aux visiteurs : calendrier vide, comme le flux et le sitemap. */
   const ferme = (await maintenance()).on;
   const items = await db.content.findMany({
-    where: { type: "EVENT", status: "PUBLISHED", event: { startsAt: { gte: depuis } } },
+    where: { type: "EVENT", status: "PUBLISHED", event: pasTermine() },
     include: { event: true },
     orderBy: { event: { startsAt: "asc" } },
     take: ferme ? 0 : 300,

@@ -15,9 +15,9 @@ export async function toggleRsvpAction(_prev: RsvpState, formData: FormData): Pr
   const session = await auth();
   const contentId = String(formData.get("contentId") ?? "");
   if (!session?.user) redirect(`/connexion?callbackUrl=${encodeURIComponent(String(formData.get("retour") ?? "/agenda"))}`);
-  const event = await db.content.findFirst({ where: { id: contentId, type: "EVENT", status: "PUBLISHED" }, select: { id: true, slug: true, event: { select: { startsAt: true } } } });
+  const event = await db.content.findFirst({ where: { id: contentId, type: "EVENT", status: "PUBLISHED" }, select: { id: true, slug: true, event: { select: { startsAt: true, endsAt: true } } } });
   if (!event) return { error: "Événement introuvable." };
-  if (event.event && event.event.startsAt < new Date()) return { error: "Cet événement est passé." };
+  if (event.event && (event.event.endsAt ?? event.event.startsAt) < new Date()) return { error: "Cet événement est passé." };
   const key = { contentId_userId: { contentId: event.id, userId: session.user.id } };
   const existing = await db.eventRsvp.findUnique({ where: key });
   if (existing) await db.eventRsvp.delete({ where: key });

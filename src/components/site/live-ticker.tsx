@@ -1,3 +1,4 @@
+import { pasTermine } from "@/lib/temps";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { CONTENT_LABEL, contentHref } from "@/lib/routes";
@@ -11,7 +12,8 @@ export const TICKER_SIZE = 8;
 /* Liste exacte du bandeau (réutilisée par la page admin En direct). */
 export async function tickerItems() {
   return db.content.findMany({
-    where: { status: "PUBLISHED" },
+    /* Ni offre expirée ni événement terminé dans le bandeau. */
+    where: { status: "PUBLISHED", OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }], AND: [{ OR: [{ event: { is: null } }, { event: pasTermine() }] }] },
     orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
     take: TICKER_SIZE,
     select: { id: true, type: true, title: true, slug: true, city: true, featured: true, publishedAt: true },

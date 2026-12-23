@@ -260,12 +260,12 @@ export function TypeBadge({ type }: { type: ContentType }) {
 }
 
 export function fmtDate(d: Date | null | undefined) {
-  return d ? d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—";
+  return d ? d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Porto-Novo" }) : "—";
 }
 
 export function fmtDateTime(d: Date | null | undefined) {
   return d
-    ? d.toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+    ? d.toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Porto-Novo" })
     : "—";
 }
 

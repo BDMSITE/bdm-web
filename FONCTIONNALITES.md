@@ -70,7 +70,7 @@ Règles communes à toutes les rubriques (F-038 à F-041), puis une ligne par ru
 | F-041 | Cycle de vie des contenus : brouillon, en modération, programmé, publié, refusé, expiré, archivé | — | S | ✅ |
 | F-042 | Emploi & stages : offres de la rédaction et des recruteurs, filtres, fiche, candidature en ligne ou lien externe, quota d'offres gratuites par recruteur (3, réglable) | /emploi · /emploi/[slug] | V | ✅ |
 | F-043 | Espace recruteur : règles de publication, quota, accès au guichet | /emploi/recruteurs | V | ✅ |
-| F-044 | Agenda : événements avec fuseau horaire du lieu (« 19:00 (Montréal) · 01:00 à Cotonou »), « Ajouter à mon agenda » (.ics, Google), calendrier abonnable | /agenda · /agenda/[slug] · /agenda/ical | V | ✅ |
+| F-044 | Agenda : événements avec fuseau horaire du lieu (« 19:00 (Montréal) · 01:00 à Cotonou »), « Ajouter à mon agenda » (.ics, Google), calendrier abonnable ; un événement de plusieurs jours reste affiché jusqu'à sa fin, date de fin saisissable aussi par les membres | /agenda · /agenda/[slug] · /agenda/ical | V | ✅ |
 | F-045 | « J'y vais » sur les événements : compteur de participants, liste visible par l'organisateur et l'équipe, rappel automatique par e-mail la veille | /agenda/[slug] | M | ✅ |
 | F-046 | Petites annonces (vente, logement, services…) | /annonces | V | ✅ |
 | F-047 | Les bonnes adresses : lieux et commerces de la diaspora, avec recommandations des membres | /adresses | V | ✅ |

@@ -25,12 +25,12 @@ export async function toggleFavoriteAction(contentId: string): Promise<FavoriteR
   const existing = await db.favorite.findUnique({ where: key, select: { contentId: true } });
   let favorite: boolean;
   if (existing) {
-    await db.favorite.delete({ where: key });
+    await db.favorite.deleteMany({ where: { userId: session.user.id, contentId: id } });
     favorite = false;
   } else {
     const content = await db.content.findUnique({ where: { id }, select: { id: true } });
     if (!content) return { favorite: false, error: "Contenu introuvable." };
-    await db.favorite.create({ data: { userId: session.user.id, contentId: id } });
+    await db.favorite.upsert({ where: key, update: {}, create: { userId: session.user.id, contentId: id } });
     favorite = true;
   }
 

@@ -13,6 +13,7 @@ import { auth } from "@/lib/auth";
 import { adhesionProposee, isAdherent } from "@/lib/adhesion";
 import { db } from "@/lib/db";
 import { isHelpKind } from "@/lib/entraide";
+import { PROFIL_LIEN } from "@/lib/profil-public";
 
 /* Fabrique des pages de rubrique : bandeau, filtres (GET), liste réelle,
    état vide honnête, colonne latérale. Et la fiche détail générique. */
@@ -153,17 +154,18 @@ export async function contentMetadata(slug: string, fallback: string): Promise<M
 export async function ContentDetailPage({ slug, types }: { slug: string; types: ContentType[] }) {
   const item = await getContent(slug);
   if (!item || !types.includes(item.type)) notFound();
-  after(() => db.content.update({ where: { id: item.id }, data: { views: { increment: 1 } } }).catch(() => {}));
+  /* En SQL direct : une visite ne doit pas changer la date de modification. */
+  after(() => db.$executeRaw`UPDATE "Content" SET views = views + 1 WHERE id = ${item.id}`.catch(() => {}));
   const [related, session] = await Promise.all([relatedContents(item), auth()]);
   const rsvpCount = item.type === "EVENT" ? await db.eventRsvp.count({ where: { contentId: item.id } }) : 0;
   /* L'organisateur (auteur) et l'équipe voient qui vient. */
   const estOrganisateur = session?.user && (item.ownerProfile?.user.id === session.user.id || ["EDITOR", "MODERATOR", "ADMIN"].includes(session.user.role ?? ""));
   const participants = item.type === "EVENT" && estOrganisateur
-    ? (await db.eventRsvp.findMany({ where: { contentId: item.id }, include: { user: { select: { profile: { select: { slug: true, displayName: true } } } } }, orderBy: { createdAt: "asc" } })).flatMap((r) => (r.user.profile ? [r.user.profile] : []))
+    ? (await db.eventRsvp.findMany({ where: { contentId: item.id }, include: { user: { select: { profile: { select: PROFIL_LIEN } } } }, orderBy: { createdAt: "asc" } })).flatMap((r) => (r.user.profile ? [r.user.profile] : []))
     : [];
   /* Bonnes adresses : recommandations publiées + celle du visiteur connecté. */
   const recommendations = item.type === "PLACE"
-    ? await db.recommendation.findMany({ where: { contentId: item.id, status: "PUBLISHED" }, orderBy: { createdAt: "desc" }, take: 50, select: { id: true, text: true, createdAt: true, author: { select: { profile: { select: { slug: true, displayName: true, photo: true } } } } } })
+    ? await db.recommendation.findMany({ where: { contentId: item.id, status: "PUBLISHED" }, orderBy: { createdAt: "desc" }, take: 50, select: { id: true, text: true, createdAt: true, author: { select: { profile: { select: { ...PROFIL_LIEN, photo: true } } } } } })
     : [];
   const myReco = item.type === "PLACE" && session?.user
     ? await db.recommendation.findUnique({ where: { authorId_contentId: { authorId: session.user.id, contentId: item.id } }, select: { id: true, text: true, status: true } })

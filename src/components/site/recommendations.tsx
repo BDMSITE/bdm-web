@@ -1,11 +1,12 @@
-import Link from "next/link";
 import { Avatar } from "@/components/site/avatar";
-import { profileHref } from "@/lib/routes";
+import { LienProfil } from "@/components/site/lien-profil";
+import type { ProfilLien } from "@/lib/profil-public";
+import { fmtDate } from "@/lib/dates";
 import { RecommendForm, type MyReco } from "@/components/site/recommend";
 
 /* Bloc « Recommandations » d'une fiche membre ou d'une bonne adresse : liste publiée + formulaire. */
 
-export type RecoItem = { id: string; text: string; createdAt: Date; author: { profile: { slug: string; displayName: string; photo: string | null } | null } };
+export type RecoItem = { id: string; text: string; createdAt: Date; author: { profile: (ProfilLien & { photo: string | null }) | null } };
 
 export function RecommendationsBlock({ items, profileId, contentId, retour, mine, viewerConnected, canRecommend, cible }: { items: RecoItem[]; profileId?: string; contentId?: string; retour: string; mine: MyReco; viewerConnected: boolean; canRecommend: boolean; cible: string }) {
   const n = items.length;
@@ -24,8 +25,8 @@ export function RecommendationsBlock({ items, profileId, contentId, retour, mine
               <div className="min-w-0">
                 <p className="text-sm italic leading-relaxed text-ink">« {r.text} »</p>
                 <p className="mt-1 text-xs text-muted">
-                  {r.author.profile ? <Link href={profileHref(r.author.profile.slug)} className="font-bold text-primary hover:underline">{r.author.profile.displayName}</Link> : "Membre"}
-                  {" · "}{r.createdAt.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}
+                  {r.author.profile ? <LienProfil p={r.author.profile} /> : "Membre"}
+                  {" · "}{fmtDate(r.createdAt, { month: "long", year: "numeric" })}
                 </p>
               </div>
             </li>

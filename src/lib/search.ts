@@ -2,6 +2,7 @@ import { Meilisearch } from "meilisearch";
 import type { ContentType, Prisma } from "@prisma/client";
 import { db } from "./db";
 import { idsContenus, idsProfils } from "./sans-accent";
+import { publicProfileWhere } from "./content";
 import { enLigne } from "./en-ligne";
 
 /* Recherche : Meilisearch quand MEILI_HOST est défini (tolérance aux fautes,
@@ -81,8 +82,7 @@ export async function search(query: string, type?: ContentType | "PROFILE"): Pro
     id: { in: contenus },
   };
   const profileMatch: Prisma.ProfileWhereInput = {
-    user: { status: "ACTIVE" },
-    visibility: { path: ["directory"], equals: true },
+    ...(await publicProfileWhere()),
     id: { in: profils },
   };
 
@@ -119,8 +119,8 @@ export async function configureIndexes() {
 
 export async function indexContent(id: string) {
   if (!contentIndex) return;
-  const c = await db.content.findUnique({ where: { id }, include: CONTENT_INCLUDE });
-  if (!c || c.status !== "PUBLISHED") {
+  const c = await db.content.findFirst({ where: { id, ...enLigne() }, include: CONTENT_INCLUDE });
+  if (!c) {
     await contentIndex.deleteDocument(id).catch(() => {});
     return;
   }
@@ -129,8 +129,8 @@ export async function indexContent(id: string) {
 
 export async function indexProfile(id: string) {
   if (!profileIndex) return;
-  const p = await db.profile.findUnique({ where: { id }, include: PROFILE_INCLUDE });
-  if (!p || p.user.status !== "ACTIVE") {
+  const p = await db.profile.findFirst({ where: { ...(await publicProfileWhere()), id }, include: PROFILE_INCLUDE });
+  if (!p) {
     await profileIndex.deleteDocument(id).catch(() => {});
     return;
   }
@@ -141,7 +141,7 @@ export async function reindexAll() {
   if (!contentIndex || !profileIndex) return { contents: 0, profiles: 0 };
   await configureIndexes();
   const contents = await db.content.findMany({ where: enLigne(), include: CONTENT_INCLUDE });
-  const profiles = await db.profile.findMany({ where: { user: { status: "ACTIVE" } }, include: PROFILE_INCLUDE });
+  const profiles = await db.profile.findMany({ where: await publicProfileWhere(), include: PROFILE_INCLUDE });
   await contentIndex.deleteAllDocuments();
   await profileIndex.deleteAllDocuments();
   const t1 = await contentIndex.addDocuments(contents.map(toContentDoc));

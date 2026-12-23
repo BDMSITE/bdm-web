@@ -48,10 +48,10 @@ export async function recommendAction(_prev: RecoState, formData: FormData): Pro
     target = { contentHref: contentHref(c.type, c.slug) };
   }
 
-  const libres = await flag("communaute.recommandations_libres");
-  const status = libres ? "PUBLISHED" : "IN_MODERATION";
   const where = d.profileId ? { authorId_profileId: { authorId: session.user.id, profileId: d.profileId } } : { authorId_contentId: { authorId: session.user.id, contentId: d.contentId! } };
   const existing = await db.recommendation.findUnique({ where, select: { id: true, status: true } });
+  /* Un avis refusé par l'équipe ne revient en ligne qu'avec son accord. */
+  const status = (await flag("communaute.recommandations_libres")) && existing?.status !== "REJECTED" ? "PUBLISHED" : "IN_MODERATION";
   const reco = existing
     ? await db.recommendation.update({ where: { id: existing.id }, data: { text: d.text, status } })
     : await db.recommendation.create({ data: { authorId: session.user.id, profileId: d.profileId ?? null, contentId: d.contentId ?? null, text: d.text, status } });

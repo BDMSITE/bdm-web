@@ -5,7 +5,9 @@ import { db } from "@/lib/db";
 import { EmptyState, fmtDate } from "@/components/site/content";
 import { RelayForm } from "@/components/site/relay-form";
 import { StatusForm } from "./status-form";
-import { contentHref, profileHref } from "@/lib/routes";
+import { contentHref } from "@/lib/routes";
+import { PROFIL_LIEN } from "@/lib/profil-public";
+import { LienProfil } from "@/components/site/lien-profil";
 
 export const metadata: Metadata = { title: "Candidatures reçues" };
 
@@ -18,7 +20,7 @@ export default async function CandidaturesRecuesPage() {
     orderBy: { createdAt: "desc" },
     include: {
       content: { select: { title: true, type: true, slug: true } },
-      user: { select: { profile: { select: { id: true, displayName: true, slug: true, city: true, country: true, headline: true } } } },
+      user: { select: { profile: { select: { id: true, ...PROFIL_LIEN, city: true, country: true, headline: true } } } },
     },
   });
 
@@ -39,7 +41,7 @@ export default async function CandidaturesRecuesPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-bold">
-                      {p ? <Link href={profileHref(p.slug)} className="hover:text-primary">{p.displayName}</Link> : "Membre"}
+                      {p ? <LienProfil p={p} className="hover:text-primary" /> : "Membre"}
                       {p?.headline && <span className="font-normal text-ink-2"> — {p.headline}</span>}
                     </p>
                     <p className="card-location mt-0.5">{[p?.city, p?.country].filter(Boolean).join(" · ")}</p>

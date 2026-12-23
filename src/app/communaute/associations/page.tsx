@@ -28,7 +28,7 @@ export default async function AssociationsPage({ searchParams }: Props) {
   const [{ items, total }, countries] = await Promise.all([
     listProfiles({ accountType: "ASSOCIATION", q, country: pays, take: 30, skip: (page - 1) * 30 }),
     db.profile.findMany({
-      where: publicProfileWhere({ user: { status: "ACTIVE", accountType: "ASSOCIATION" }, country: { not: null } }),
+      where: await publicProfileWhere({ user: { status: "ACTIVE", accountType: "ASSOCIATION" }, country: { not: null } }),
       distinct: ["country"],
       select: { country: true },
       orderBy: { country: "asc" },

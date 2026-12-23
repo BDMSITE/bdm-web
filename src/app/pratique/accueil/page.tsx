@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { SiteHeader, SiteFooter, AdSlot, PageBanner } from "@/components/site/chrome";
 import { EmptyState } from "@/components/site/content";
 import { db } from "@/lib/db";
+import { PROFIL_LIEN, estPublic } from "@/lib/profil-public";
 import { HOSTING_KIND_LABEL, HOSTING_AUDIENCE_LABEL, hostingAudience } from "@/lib/competences";
 
 export const metadata: Metadata = { title: "Accueil & hébergement" };
@@ -15,7 +16,7 @@ export default async function AccueilHebergementPage() {
     where: { status: "PUBLISHED", profile: { user: { status: "ACTIVE" } } },
     orderBy: { updatedAt: "desc" },
     take: 60,
-    include: { profile: { select: { slug: true, displayName: true } } },
+    include: { profile: { select: PROFIL_LIEN } },
   });
   const pays = [...new Set(fiches.map((f) => f.country))].sort();
   return (
@@ -69,7 +70,7 @@ export default async function AccueilHebergementPage() {
                       <p className="card-location mt-1">Chez {f.profile.displayName}{f.duration ? ` · ${f.duration}` : ""}</p>
                       <p className="mt-2 text-xs font-semibold text-ink-2">{hostingAudience(f.audience).map((a) => HOSTING_AUDIENCE_LABEL[a]).join(" · ")}</p>
                       <p className="mt-2 line-clamp-4 text-sm text-ink-2">{f.conditions}</p>
-                      <Link href={`/communaute/membres/${f.profile.slug}#ecrire`} className="mt-4 inline-block self-start rounded border-2 border-primary px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-white">
+                      <Link href={estPublic(f.profile) ? `/communaute/membres/${f.profile.slug}#ecrire` : `/compte/messages?a=${f.profile.slug}`} className="mt-4 inline-block self-start rounded border-2 border-primary px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-white">
                         Écrire à l&apos;hôte
                       </Link>
                     </li>

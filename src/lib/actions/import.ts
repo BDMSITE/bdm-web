@@ -2,7 +2,8 @@
 
 import { AuthError } from "next-auth";
 import { revalidatePath } from "next/cache";
-import { auth, signIn } from "@/lib/auth";
+import { signIn } from "@/lib/auth";
+import { membreEquipe } from "@/lib/equipe";
 import { db } from "@/lib/db";
 
 /* Invitations des comptes importés : le lien magique d'Auth.js sert de lien
@@ -15,8 +16,8 @@ const RELANCE_APRES_JOURS = 7;
 export type InviteState = { envoyees?: number; erreurs?: number; error?: string };
 
 export async function sendInvitationsAction(_prev: InviteState, formData: FormData): Promise<InviteState> {
-  const session = await auth();
-  if (!session?.user || !STAFF.has(session.user.role ?? "")) return { error: "Accès réservé à l'administration." };
+  const user = await membreEquipe(STAFF);
+  if (!user) return { error: "Accès réservé à l'administration." };
 
   const lot = Math.min(Math.max(Number(formData.get("lot") ?? 50), 1), 250);
   const limite = new Date(Date.now() - RELANCE_APRES_JOURS * 864e5);
@@ -45,6 +46,7 @@ export async function sendInvitationsAction(_prev: InviteState, formData: FormDa
     }
   }
 
+  if (envoyees || erreurs) await db.auditLog.create({ data: { userId: user.id, action: "import.invite", entity: "User", entityId: null, meta: { envoyees, erreurs } } });
   revalidatePath("/admin/imports");
   return { envoyees, erreurs };
 }

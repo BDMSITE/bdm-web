@@ -8,6 +8,7 @@ import { LieuFields } from "@/components/site/lieu-fields";
 import { HELP_CATEGORIES } from "@/lib/entraide";
 import { ChampFichier } from "@/components/site/champ-fichier";
 import { ChampDocument } from "@/components/site/champ-document";
+import { ChampsEnPlus } from "@/components/site/champs-publication";
 
 /* Formulaire du guichet « Publier » : type, champs communs, champs selon le type.
    Le contenu est en ligne dès l'envoi ; l'équipe peut le supprimer ensuite. */
@@ -80,7 +81,7 @@ export function PublierForm({ typeInitial }: { typeInitial?: string }) {
 
         <div>
           <label htmlFor="excerpt" className="mb-1 block text-sm font-bold">Chapô <span className="font-normal text-muted">(résumé en une ou deux phrases)</span></label>
-          <input id="excerpt" name="excerpt" maxLength={300} aria-invalid={invalid("excerpt")} className={INPUT} />
+          <input id="excerpt" name="excerpt" maxLength={400} aria-invalid={invalid("excerpt")} className={INPUT} />
         </div>
 
         <div>
@@ -98,7 +99,7 @@ export function PublierForm({ typeInitial }: { typeInitial?: string }) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <LieuFields required countryInvalid={invalid("country")} cityInvalid={invalid("city")} cityHint="La ville place votre contenu sur la carte et dans les alertes locales." inputClass={INPUT} />
+          <LieuFields required countryInvalid={invalid("country")} cityInvalid={invalid("city")} cityHint="La ville apparaît sur votre publication et sert aux recherches et aux alertes." inputClass={INPUT} />
         </div>
 
         <div>
@@ -115,7 +116,7 @@ export function PublierForm({ typeInitial }: { typeInitial?: string }) {
                 <option key={c}>{c}</option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-muted">Les candidatures arrivent par le formulaire du site, votre adresse e-mail reste cachée.</p>
+            <p className="mt-1 text-xs text-muted">Les candidatures arrivent dans votre espace, votre adresse e-mail reste cachée.</p>
           </div>
         )}
 
@@ -211,6 +212,8 @@ export function PublierForm({ typeInitial }: { typeInitial?: string }) {
             <p className="text-xs text-muted">À la publication d&apos;un besoin, les membres volontaires de votre ville sont prévenus par e-mail. Les réponses arrivent par le formulaire relais : votre adresse reste cachée.</p>
           </div>
         )}
+
+        <ChampsEnPlus key={type} type={type} invalid={invalid} inputClass={INPUT} />
 
         <div className="flex flex-wrap items-center gap-4 border-t border-line pt-5">
           <button

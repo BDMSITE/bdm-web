@@ -4,13 +4,16 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import type { ContentFull } from "@/lib/content";
 import { DocumentPdf } from "@/components/site/document-pdf";
-import { CONTENT_LABEL, contentHref, keywordHref, profileHref } from "@/lib/routes";
+import { CONTENT_LABEL, contentHref, keywordHref } from "@/lib/routes";
 import { RelayForm, ApplyForm } from "@/components/site/relay-form";
 import { ReportButton } from "@/components/site/report-button";
+import { LienProfil } from "@/components/site/lien-profil";
+import type { ProfilLien } from "@/lib/profil-public";
 import { ShareButtons } from "@/components/site/share-buttons";
 import { RsvpButton } from "@/components/site/rsvp-button";
 import { SITE_URL } from "@/lib/site-url";
 import { typo } from "@/lib/typo";
+import { fmtDate } from "@/lib/dates";
 import { decouperLiens } from "@/lib/liens";
 import { fmtEventDate, fmtEventPeriode, fmtCotonou, googleCalendarUrl } from "@/lib/temps";
 import { FavoriteButton } from "@/components/site/favorite-button";
@@ -24,8 +27,7 @@ export type Viewer = { id: string; cvUrl: string | null; favori: boolean; going?
 /* Briques d'affichage des contenus réels : carte, liste, fiche, état vide.
    Pas d'image = pas de bloc image (aucun faux « photo »). */
 
-export const fmtDate = (d: Date | null | undefined, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) =>
-  d ? d.toLocaleDateString("fr-FR", { timeZone: "Africa/Porto-Novo", ...opts }) : "";
+export { fmtDate };
 
 export function EmptyState({ title, text, href, cta }: { title: string; text: string; href?: string; cta?: string }) {
   return (
@@ -212,13 +214,15 @@ function Details({ item, codeReserve = false }: { item: ContentFull; codeReserve
   );
 }
 
-export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, participants = [], recommendations = [], myReco = null, codeReserve = false }: { item: ContentFull; related: ContentFull[]; viewer?: Viewer; rsvpCount?: number; participants?: { slug: string; displayName: string }[]; recommendations?: RecoItem[]; myReco?: MyReco; codeReserve?: boolean }) {
+export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, participants = [], recommendations = [], myReco = null, codeReserve = false }: { item: ContentFull; related: ContentFull[]; viewer?: Viewer; rsvpCount?: number; participants?: ProfilLien[]; recommendations?: RecoItem[]; myReco?: MyReco; codeReserve?: boolean }) {
   const owner = item.ownerProfile;
   const isJob = item.type === "JOB" || item.type === "INTERNSHIP";
+  const termine = Boolean(item.event && estTermine(item.event));
+  const parLien = isJob && item.job?.applyMode === "link" && Boolean(item.job.applyTarget);
   const isGuide = (item.type === "ARTICLE" || item.type === "MEMBER_ARTICLE") && item.keywords.some((k) => k.keyword.slug === "demarches");
   const cta =
     item.type === "JOB" || item.type === "INTERNSHIP" ? "Postuler" :
-    item.type === "EVENT" ? "Contacter l'organisateur" :
+    item.type === "EVENT" ? (termine ? null : "Contacter l'organisateur") :
     item.type === "HELP_REQUEST" ? (item.help?.kind === "OFFER" ? "Demander cette aide" : "Proposer mon aide") :
     item.type === "CLASSIFIED" ? "Répondre à l'annonce" :
     item.type === "PLACE" ? "Signaler une erreur" : null;
@@ -235,7 +239,7 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
         <p className="card-location">
           {item.help?.urgent && <strong className="mr-2 text-danger">Urgent</strong>}
           {CONTENT_LABEL[item.type]}
-          {owner && <> par <Link href={profileHref(owner.slug)} className="font-bold text-primary underline underline-offset-4">{owner.displayName}</Link></>}
+          {owner && <> par <LienProfil p={owner} className="font-bold text-primary underline underline-offset-4" /></>}
           {item.publishedAt && <>, publié le {fmtDate(item.publishedAt)}</>}
           {(item.city || item.country) && <>, {[item.city, item.country].filter(Boolean).join(", ")}</>}
         </p>
@@ -259,18 +263,19 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
           <Link href={viewer ? "/compte/adhesion" : "/connexion?callbackUrl=/compte/adhesion"} className="font-bold text-primary hover:underline">{viewer ? "Adhérer (20 €/an)" : "Se connecter puis adhérer"}</Link>
         </p>
       )}
-      {item.event && !estTermine(item.event) && (
+      {termine && <p role="note" className="mt-4 bg-accent-light p-4 font-bold">Cet événement est terminé.</p>}
+      {item.event && !termine && (
         <div className="mt-4 bg-paper-2 p-6">
           <RsvpButton contentId={item.id} retour={contentHref(item.type, item.slug)} going={Boolean(viewer?.going)} count={rsvpCount} connected={Boolean(viewer)} />
           {participants.length > 0 && (
             <p className="mt-3 text-xs text-ink-2">
               <span className="font-bold">Participants annoncés (visible par l&apos;organisateur) :</span>{" "}
-              {participants.map((p, i) => <span key={p.slug}>{i > 0 && ", "}<Link href={profileHref(p.slug)} className="text-primary hover:underline">{p.displayName}</Link></span>)}
+              {participants.map((p, i) => <span key={p.slug}>{i > 0 && ", "}<LienProfil p={p} className="text-primary hover:underline" /></span>)}
             </p>
           )}
         </div>
       )}
-      {item.event && (
+      {item.event && !termine && (
         <div className="mt-4 flex flex-wrap gap-3">
           <a href={`/agenda/${item.slug}/ical`} className="inline-flex min-h-11 items-center rounded border-2 border-primary px-4 font-bold text-primary hover:bg-primary hover:text-white">Ajouter à mon agenda (.ics)</a>
           <a
@@ -293,10 +298,10 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
         <div className="mt-10 bg-primary-faint p-6 sm:p-8">
           <h2 className="font-display text-2xl font-extrabold">{cta}</h2>
           {/* Candidature chez le recruteur : ouverte à tous, rien ne passe par le site. */}
-          {!owner && isJob && item.job?.applyMode === "link" && item.job.applyTarget ? (
+          {parLien ? (
             <>
               <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-2">La candidature se fait sur le site du recruteur.</p>
-              <a href={item.job.applyTarget} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Postuler sur le site du recruteur</a>
+              <a href={item.job!.applyTarget!} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Postuler sur le site du recruteur</a>
             </>
           ) : !viewer ? (
             <>
@@ -305,8 +310,10 @@ export function ContentDetail({ item, related, viewer = null, rsvpCount = 0, par
                 Se connecter pour continuer
               </Link>
             </>
+          ) : !owner && isJob ? (
+            <div className="mt-3"><ApplyForm contentId={item.id} cvUrl={viewer.cvUrl} parEmail /></div>
           ) : !owner ? (
-            <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-2">Ce contenu a été publié par la rédaction : utilisez le <Link href={`/contact?sujet=${encodeURIComponent(isJob ? "Recruteur" : "Question générale")}`} className="font-bold text-primary hover:underline">formulaire de contact</Link> en indiquant « {item.title} ».</p>
+            <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-2">Ce contenu a été publié par la rédaction : utilisez le <Link href={`/contact?sujet=${encodeURIComponent("Question générale")}`} className="font-bold text-primary hover:underline">formulaire de contact</Link> en indiquant « {item.title} ».</p>
           ) : isJob ? (
             <div className="mt-3"><ApplyForm contentId={item.id} cvUrl={viewer.cvUrl} /></div>
           ) : (

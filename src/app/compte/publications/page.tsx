@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { CONTENT_LABEL, contentHref } from "@/lib/routes";
 import { EmptyState, fmtDate } from "@/components/site/content";
-import { StatusBadge } from "./status";
+import { StatusBadge, etatReel } from "./status";
 import { WithdrawButton, RepublishButton } from "./[id]/form";
 
 export const metadata: Metadata = { title: "Mes publications" };
@@ -20,7 +20,7 @@ export default async function PublicationsPage({ searchParams }: { searchParams:
   const contents = await db.content.findMany({
     where: { ownerProfile: { userId: session.user.id } },
     orderBy: { updatedAt: "desc" },
-    select: { id: true, title: true, slug: true, type: true, status: true, publishedAt: true, createdAt: true, expiresAt: true, moderationNote: true },
+    select: { id: true, title: true, slug: true, type: true, status: true, publishedAt: true, createdAt: true, expiresAt: true, moderationNote: true, event: { select: { startsAt: true, endsAt: true } } },
   });
 
   return (
@@ -74,17 +74,17 @@ export default async function PublicationsPage({ searchParams }: { searchParams:
                       {fmtDate(c.publishedAt ?? c.createdAt, { day: "numeric", month: "short", year: "numeric" })}
                     </td>
                     <td className="px-4 py-3">
-                      <StatusBadge status={c.status} />
+                      <StatusBadge status={c.status} fini={etatReel(c)} />
                       {c.status === "REJECTED" && c.moderationNote && (
                         <span className="block w-full text-xs text-danger">Motif : {c.moderationNote}</span>
                       )}
-                      {c.status === "PUBLISHED" && c.expiresAt && (
+                      {c.status === "PUBLISHED" && c.expiresAt && etatReel(c) !== "expire" && (
                         <span className="ml-2 whitespace-nowrap text-xs text-muted">jusqu&apos;au {fmtDate(c.expiresAt, { day: "numeric", month: "short" })}</span>
                       )}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-right">
                       <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-                        {c.status === "PUBLISHED" && (
+                        {c.status === "PUBLISHED" && etatReel(c) !== "expire" && (
                           <Link href={contentHref(c.type, c.slug)} className="text-[0.95rem] font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
                             Voir la fiche
                           </Link>

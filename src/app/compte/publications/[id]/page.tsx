@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { utcToLocalInput } from "@/lib/temps";
+import { utcToLocalInput, jourInput } from "@/lib/temps";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { CONTENT_LABEL, contentHref } from "@/lib/routes";
 import { fmtDate } from "@/components/site/content";
-import { StatusBadge } from "../status";
+import { StatusBadge, etatReel } from "../status";
 import { PublicationForm, WithdrawButton, RepublishButton, ResolveHelpButton } from "./form";
 
 export const metadata: Metadata = { title: "Modifier une publication" };
@@ -24,6 +24,7 @@ export default async function EditPublicationPage({ params }: { params: Promise<
     include: { job: true, event: true, place: true, classified: true, help: true, keywords: { include: { keyword: true } } },
   });
   if (!content) notFound();
+  const fini = etatReel(content);
 
   return (
     <div className="space-y-6">
@@ -36,12 +37,12 @@ export default async function EditPublicationPage({ params }: { params: Promise<
           <p className="text-sm font-semibold text-muted">{CONTENT_LABEL[content.type]}</p>
           <h1 className="font-display mt-1 text-2xl font-extrabold">{content.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-2">
-            <StatusBadge status={content.status} />
+            <StatusBadge status={content.status} fini={fini} />
             {content.publishedAt && <span>Publié le {fmtDate(content.publishedAt)}</span>}
             <span>Modifié le {fmtDate(content.updatedAt)}</span>
           </p>
         </div>
-        {content.status === "PUBLISHED" && (
+        {content.status === "PUBLISHED" && fini !== "expire" && (
           <Link href={contentHref(content.type, content.slug)} className="whitespace-nowrap rounded border-2 border-primary px-5 py-2.5 text-[0.95rem] font-bold text-primary hover:bg-primary hover:text-white">
             Voir la fiche
           </Link>
@@ -54,6 +55,12 @@ export default async function EditPublicationPage({ params }: { params: Promise<
           {content.moderationNote && <p className="mt-1 whitespace-pre-line"><strong>Motif :</strong> {content.moderationNote}</p>}
           <p className="mt-1 text-sm text-ink-2">Corrigez-la ci-dessous et enregistrez : l&apos;équipe la relit avant de la remettre en ligne.</p>
         </section>
+      )}
+
+      {fini === "expire" && (
+        <p className="rounded border border-line bg-accent-light p-4">
+          La date de fin est passée : cette publication n&apos;est plus visible sur le site. Choisissez une nouvelle date ci-dessous, ou videz le champ, pour la remettre en ligne.
+        </p>
       )}
 
       <PublicationForm
@@ -83,6 +90,12 @@ export default async function EditPublicationPage({ params }: { params: Promise<
           helpKind: content.help?.kind ?? "",
           helpCategory: content.help?.category ?? "",
           urgent: content.help?.urgent ?? false,
+          salary: content.job?.salary ?? "",
+          applyUrl: content.job?.applyMode === "link" ? (content.job.applyTarget ?? "") : "",
+          ticketUrl: content.event?.ticketUrl ?? "",
+          phone: content.place?.phone ?? "",
+          hours: content.place?.hours ?? "",
+          expiresAt: jourInput(content.expiresAt),
         }}
       />
 

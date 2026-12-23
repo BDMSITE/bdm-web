@@ -30,7 +30,7 @@ function Barre({ label, n, max, href }: { label: string; n: number; max: number;
 }
 
 export default async function ChiffresPage() {
-  const where = publicProfileWhere();
+  const where = await publicProfileWhere();
   const depuis12 = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 11, 1));
   const [membres, parPays, parSecteur, inscrits, contenus, villes, experts, accueil] = await Promise.all([
     db.profile.count({ where }),

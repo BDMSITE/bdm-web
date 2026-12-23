@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { membreEquipe } from "@/lib/equipe";
 import { db } from "@/lib/db";
 import { toCsv, csvResponse } from "@/lib/csv";
 import { SLOTS } from "@/lib/pub-slots";
@@ -9,8 +9,7 @@ import { SLOTS } from "@/lib/pub-slots";
 const STAFF = new Set(["EDITOR", "MODERATOR", "REGIE", "ADMIN"]);
 
 export async function GET(req: Request) {
-  const session = await auth();
-  if (!session?.user || !STAFF.has(session.user.role ?? "")) return new Response("Réservé à l'équipe.", { status: 403 });
+  if (!(await membreEquipe(STAFF))) return new Response("Réservé à l'équipe.", { status: 403 });
   const jours = Math.min(366, Math.max(7, Number(new URL(req.url).searchParams.get("jours") ?? 90) || 90));
   const depuis = new Date(Date.now() - jours * 864e5);
   const stats = await db.bannerStat.findMany({

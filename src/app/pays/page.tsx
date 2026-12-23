@@ -17,7 +17,7 @@ export const revalidate = 900;
 
 export default async function PaysIndexPage() {
   const [membres, contenus] = await Promise.all([
-    db.profile.groupBy({ by: ["country"], where: { ...publicProfileWhere(), country: { not: null } }, _count: { _all: true } }),
+    db.profile.groupBy({ by: ["country"], where: { ...(await publicProfileWhere()), country: { not: null } }, _count: { _all: true } }),
     db.content.groupBy({ by: ["country"], where: { ...enLigne(), country: { not: null } }, _count: { _all: true } }),
   ]);
   const pays = new Map<string, { membres: number; contenus: number }>();

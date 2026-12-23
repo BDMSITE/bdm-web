@@ -24,7 +24,7 @@ export const revalidate = 900;
 
 async function resolveCountry(slug: string) {
   const [profils, contenus] = await Promise.all([
-    db.profile.findMany({ where: { ...publicProfileWhere(), country: { not: null } }, distinct: ["country"], select: { country: true } }),
+    db.profile.findMany({ where: { ...(await publicProfileWhere()), country: { not: null } }, distinct: ["country"], select: { country: true } }),
     db.content.findMany({ where: { ...enLigne(), country: { not: null } }, distinct: ["country"], select: { country: true } }),
   ]);
   const noms = [...new Set([...profils, ...contenus].map((r) => r.country).filter((c): c is string => Boolean(c)))];
@@ -51,7 +51,7 @@ export default async function PaysPage({ params }: Props) {
     listContents({ types: ["PLACE"], country: pays, take: 4 }),
     listContents({ types: ["DEAL"], country: pays, take: 3 }),
     listContents({ types: ["CLASSIFIED", "HELP_REQUEST"], country: pays, take: 3 }),
-    db.profile.groupBy({ by: ["city"], where: { ...publicProfileWhere(), country: pays, city: { not: null } }, _count: { _all: true }, orderBy: { _count: { city: "desc" } }, take: 8 }),
+    db.profile.groupBy({ by: ["city"], where: { ...(await publicProfileWhere()), country: pays, city: { not: null } }, _count: { _all: true }, orderBy: { _count: { city: "desc" } }, take: 8 }),
     consulatesFor(pays),
     db.hcbeSection.findMany({ where: { country: pays }, orderBy: { name: "asc" }, include: { contactProfile: { select: { slug: true, displayName: true } } } }),
   ]);

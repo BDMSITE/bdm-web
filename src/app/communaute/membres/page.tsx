@@ -7,6 +7,7 @@ import { Avatar } from "@/components/site/avatar";
 import { db } from "@/lib/db";
 import { profileHref } from "@/lib/routes";
 import { adhesionProposee, adherentsParmi } from "@/lib/adhesion";
+import { publicProfileWhere } from "@/lib/content";
 import { idsProfils } from "@/lib/sans-accent";
 
 export const metadata: Metadata = { title: "Annuaire des membres" };
@@ -26,9 +27,9 @@ export default async function MembresPage({ searchParams }: Props) {
   const secteur = sp.secteur?.trim() ?? "";
   const lettre = sp.lettre?.toUpperCase().slice(0, 1) ?? "";
 
+  const visibles = await publicProfileWhere();
   const where: Prisma.ProfileWhereInput = {
-    user: { status: "ACTIVE" },
-    visibility: { path: ["directory"], equals: true },
+    ...visibles,
     ...(q && { id: { in: await idsProfils(q) } }),
     ...(pays && { country: pays }),
     ...(secteur && { keywords: { some: { keyword: { slug: secteur, family: "SECTOR" } } } }),
@@ -45,7 +46,7 @@ export default async function MembresPage({ searchParams }: Props) {
       include: { user: { select: { accountType: true } }, keywords: { include: { keyword: true } }, _count: { select: { recommendations: { where: { status: "PUBLISHED" } } } } },
     }),
     db.profile.count({ where }),
-    db.profile.findMany({ where: { user: { status: "ACTIVE" }, country: { not: null } }, distinct: ["country"], select: { country: true }, orderBy: { country: "asc" } }),
+    db.profile.findMany({ where: { ...visibles, country: { not: null } }, distinct: ["country"], select: { country: true }, orderBy: { country: "asc" } }),
     db.keyword.findMany({ where: { family: "SECTOR" }, orderBy: { name: "asc" } }),
   ]);
 

@@ -18,12 +18,12 @@ const schema = z.object({
 });
 
 export async function demandeExpertAction(formData: FormData) {
-  const ip = await clientIp();
-  if (!(await rateLimit(`expert-demande:${ip}`, 3, 3600))) redirect("/communaute/competences?erreur=trop#demande");
-  if (!(await verifyTurnstile(String(formData.get("cf-turnstile-response") ?? ""), ip))) redirect("/communaute/competences?erreur=robot#demande");
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) redirect(`/communaute/competences?erreur=${parsed.error.issues[0].message}#demande`);
   const d = parsed.data;
+  const ip = await clientIp();
+  if (!(await rateLimit(`expert-demande:${ip}`, 20, 3600))) redirect("/communaute/competences?erreur=trop#demande");
+  if (!(await verifyTurnstile(String(formData.get("cf-turnstile-response") ?? ""), ip))) redirect("/communaute/competences?erreur=robot#demande");
   try {
     await sendExpertRequest({ nom: d.nom, organisation: d.organisation, email: d.email.toLowerCase(), domaine: d.domaine, besoin: d.besoin });
   } catch (e) {

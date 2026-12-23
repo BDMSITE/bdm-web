@@ -24,8 +24,8 @@ const TYPES: { type: AccountType; label: string; href: string; desc: string }[] 
 
 export default async function CommunityPage() {
   const [counts, pays] = await Promise.all([
-    Promise.all(TYPES.map(async (t) => ({ ...t, n: await db.profile.count({ where: publicProfileWhere({ user: { status: "ACTIVE", accountType: t.type } }) }) }))),
-    db.profile.findMany({ where: { ...publicProfileWhere(), country: { not: null } }, distinct: ["country"], select: { country: true } }),
+    Promise.all(TYPES.map(async (t) => ({ ...t, n: await db.profile.count({ where: await publicProfileWhere({ user: { status: "ACTIVE", accountType: t.type } }) }) }))),
+    db.profile.findMany({ where: { ...(await publicProfileWhere()), country: { not: null } }, distinct: ["country"], select: { country: true } }),
   ]);
 
   return (

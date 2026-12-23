@@ -27,7 +27,7 @@ export default async function AnciensPage({ searchParams }: Props) {
   const ecole = sp.ecole?.trim().slice(0, 120) ?? "";
   const promo = sp.promo && /^\d{4}$/.test(sp.promo) ? Number(sp.promo) : null;
   const q = sp.q?.trim().slice(0, 80) ?? "";
-  const visible = publicProfileWhere();
+  const visible = await publicProfileWhere();
 
   if (!ecole) {
     /* Liste des écoles : regroupées par slug, avec le nombre de membres et le nom le plus fréquent. */

@@ -13,7 +13,7 @@ import { rateLimit } from "@/lib/ratelimit";
 import { SECTION } from "@/lib/routes";
 import { apresMiseEnLigne, quotaOffresAtteint } from "@/lib/mise-en-ligne";
 import { slugify } from "@/lib/slug";
-import { PUBLISH_TYPES, publishFields, refinePublish, parseKeywords, keywordsCreate, detailValues } from "@/lib/publier-schema";
+import { PUBLISH_TYPES, publishFields, refinePublish, parseKeywords, keywordsCreate, detailValues, dateRetrait, datePassee } from "@/lib/publier-schema";
 
 /* Guichet « Publier » : un membre connecté dépose un contenu, en ligne aussitôt et rattaché
    à son profil. L'équipe peut le supprimer ensuite (Admin → Modération).
@@ -47,9 +47,10 @@ export async function publishAction(_prev: PublishState, formData: FormData): Pr
     return { error: issue.message, champ: String(issue.path[0] ?? "") };
   }
   const d = parsed.data;
+  const passee = datePassee(d.type, d);
+  if (passee) return passee;
 
   const profile = await db.profile.findUnique({ where: { userId: session.user.id }, select: { id: true, user: { select: { status: true } } } });
-  // La session met jusqu'à 5 minutes à voir un blocage : l'état du compte est relu ici.
   if (profile && profile.user.status !== "ACTIVE") return { error: "Votre compte est bloqué : vous ne pouvez plus publier. Écrivez au HCBE par le formulaire de contact." };
   if (!profile) return { error: "Votre profil est introuvable : complétez-le dans votre espace avant de publier." };
 
@@ -87,12 +88,13 @@ export async function publishAction(_prev: PublishState, formData: FormData): Pr
     city: normalizeCity(d.city),
     status: "PUBLISHED",
     publishedAt: new Date(),
+    expiresAt: dateRetrait(d.type, d),
     ownerProfile: { connect: { id: profile.id } },
     keywords: { create: keywordsCreate(parseKeywords(d.keywords)) },
   };
 
   const v = detailValues(d.type, d);
-  if (v.job) details.job = { create: { ...v.job, applyMode: "form" } };
+  if (v.job) details.job = { create: { ...v.job, ...(d.applyUrl ? { applyMode: "link", applyTarget: d.applyUrl } : { applyMode: "form" }) } };
   if (v.event) details.event = { create: v.event };
   if (v.place) details.place = { create: v.place };
   if (v.classified) details.classified = { create: v.classified };

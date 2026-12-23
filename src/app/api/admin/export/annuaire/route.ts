@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { membreEquipe } from "@/lib/equipe";
 import { db } from "@/lib/db";
 import { toCsv, csvResponse } from "@/lib/csv";
 
@@ -8,8 +8,8 @@ import { toCsv, csvResponse } from "@/lib/csv";
 const TYPE: Record<string, string> = { MEMBER: "Membre", COMPANY: "Entreprise", ASSOCIATION: "Association", ARTIST: "Artiste" };
 
 export async function GET() {
-  const session = await auth();
-  if (session?.user?.role !== "ADMIN") return new Response("Réservé aux administrateurs.", { status: 403 });
+  const user = await membreEquipe(new Set(["ADMIN"]));
+  if (!user) return new Response("Réservé aux administrateurs.", { status: 403 });
 
   const users = await db.user.findMany({
     where: { status: "ACTIVE" },
@@ -40,6 +40,6 @@ export async function GET() {
     ];
   });
   const csv = toCsv(["Nom affiché", "Type", "E-mail", "Téléphone", "Ville", "Pays", "Fonction", "Site web", "Mots-clés", "Visible dans l'annuaire", "Expert validé", "Inscrit le"], rows);
-  await db.auditLog.create({ data: { userId: session.user.id, action: "export.annuaire", entity: "User", entityId: null, meta: { lignes: rows.length } } });
+  await db.auditLog.create({ data: { userId: user.id, action: "export.annuaire", entity: "User", entityId: null, meta: { lignes: rows.length } } });
   return csvResponse(`annuaire-beninois-du-monde-${new Date().toISOString().slice(0, 10)}.csv`, csv);
 }

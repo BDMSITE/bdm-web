@@ -9,7 +9,9 @@ import { ContentCard, contentMeta } from "@/components/site/content";
 import { auth } from "@/lib/auth";
 import { listContents, mapData, siteCounts } from "@/lib/content";
 import { db } from "@/lib/db";
-import { contentHref, profileHref } from "@/lib/routes";
+import { contentHref } from "@/lib/routes";
+import { PROFIL_LIEN } from "@/lib/profil-public";
+import { LienProfil } from "@/components/site/lien-profil";
 import { typo } from "@/lib/typo";
 
 /* Accueil (CDC §7.2). Ordre : la fresque, puis ce qui est vivant (mémoire, entraide,
@@ -30,7 +32,7 @@ export default async function Home() {
     listContents({ types: ["PLACE"], take: 3 }),
     listContents({ types: ["DEAL"], take: 3 }),
     listContents({ types: ["EVENT"], upcoming: true, take: 3 }),
-    db.profile.findMany({ where: { expertStatus: "APPROVED", user: { status: "ACTIVE" } }, orderBy: { expertAt: "desc" }, take: 3, select: { id: true, slug: true, displayName: true, headline: true, city: true, country: true, expertDomain: true } }),
+    db.profile.findMany({ where: { expertStatus: "APPROVED", user: { status: "ACTIVE" } }, orderBy: { expertAt: "desc" }, take: 3, select: { id: true, ...PROFIL_LIEN, headline: true, city: true, country: true, expertDomain: true } }),
     siteCounts(),
     mapData(),
   ]);
@@ -218,7 +220,7 @@ export default async function Home() {
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {experts.map((p) => (
                     <article key={p.id} className="bg-paper-2 p-5">
-                      <p className="font-bold leading-tight"><Link href={profileHref(p.slug)} className="hover:text-primary">{p.displayName}</Link></p>
+                      <p className="font-bold leading-tight"><LienProfil p={p} className="hover:text-primary" /></p>
                       <p className="text-sm text-ink-2">{p.expertDomain}{p.headline ? ` · ${p.headline}` : ""}</p>
                       <p className="card-location mt-1">{[p.city, p.country].filter(Boolean).join(" · ")}</p>
                     </article>

@@ -13,7 +13,8 @@ import { normalizeCountry, normalizeCity } from "@/lib/pays";
 import { indexContent } from "@/lib/search";
 import { aFaireRelire, apresMiseEnLigne, quotaOffresAtteint } from "@/lib/mise-en-ligne";
 import { SECTION, contentHref } from "@/lib/routes";
-import { publishFields, refinePublish, parseKeywords, keywordsCreate, detailValues } from "@/lib/publier-schema";
+import { estTermine } from "@/lib/temps";
+import { publishFields, refinePublish, parseKeywords, keywordsCreate, detailValues, dateRetrait, datePassee, DATE_RETRAIT } from "@/lib/publier-schema";
 
 /* Espace membre — mes publications : modifier, retirer, republier.
    Chaque action exige une session et ne touche qu'aux contenus dont le
@@ -26,7 +27,6 @@ const idSchema = z.object({ id: z.string().trim().min(1).max(64) });
 async function requireUserId() {
   const session = await auth();
   if (!session?.user) redirect("/connexion?callbackUrl=/compte/publications");
-  // La session met jusqu'à 5 minutes à voir un blocage : l'état du compte est relu ici.
   const compte = await db.user.findUnique({ where: { id: session.user.id }, select: { status: true } });
   if (compte?.status !== "ACTIVE") redirect("/connexion");
   return session.user.id;
@@ -36,7 +36,7 @@ async function requireUserId() {
 async function ownedContent(id: string, userId: string) {
   return db.content.findFirst({
     where: { id, ownerProfile: { userId } },
-    select: { id: true, type: true, slug: true, status: true, publishedAt: true, cover: true, document: true, documentTitle: true, documentSize: true, city: true, country: true, ownerProfileId: true },
+    select: { id: true, type: true, slug: true, status: true, publishedAt: true, cover: true, document: true, documentTitle: true, documentSize: true, city: true, country: true, ownerProfileId: true, expiresAt: true, event: { select: { startsAt: true, endsAt: true } }, job: { select: { applyMode: true } } },
   });
 }
 
@@ -68,6 +68,14 @@ export async function updateContentAction(_prev: PublicationState, formData: For
     return { error: issue.message, champ: String(issue.path[0] ?? "") };
   }
   const d = parsed.data;
+  const passee = datePassee(content.type, d, { evenement: false });
+  if (passee) return passee;
+  const expiree = Boolean(content.expiresAt && content.expiresAt < new Date());
+  /* Repousser la date d'une offre expirée la remet en ligne : le quota s'applique. */
+  if (expiree && content.status === "PUBLISHED" && (content.type === "JOB" || content.type === "INTERNSHIP") && content.ownerProfileId) {
+    const quota = await quotaOffresAtteint(userId, content.ownerProfileId);
+    if (quota) return { error: quota, champ: "expiresAt" };
+  }
 
   // Un contenu supprimé par l'équipe attend son accord après correction ; sinon le statut ne bouge pas.
   const aRelire = content.status === "REJECTED";
@@ -100,11 +108,16 @@ export async function updateContentAction(_prev: PublicationState, formData: For
     city,
     ...(demenage && { lat: null, lng: null }),
     ...(aRelire && { status: "IN_MODERATION" }),
+    ...(DATE_RETRAIT.has(content.type) && { expiresAt: dateRetrait(content.type, d) }),
     keywords: { deleteMany: {}, create: keywordsCreate(parseKeywords(d.keywords)) },
   };
 
   const v = detailValues(content.type, d);
-  if (v.job) data.job = { upsert: { create: { ...v.job, applyMode: "form" }, update: v.job } };
+  if (v.job) {
+    /* Champ vidé : retour au formulaire du site. Un autre mode, choisi par l'équipe, reste en place. */
+    const mode = d.applyUrl ? { applyMode: "link", applyTarget: d.applyUrl } : content.job?.applyMode === "link" ? { applyMode: "form", applyTarget: null } : {};
+    data.job = { upsert: { create: { applyMode: "form", ...v.job, ...mode }, update: { ...v.job, ...mode } } };
+  }
   if (v.event) data.event = { upsert: { create: v.event, update: v.event } };
   if (v.place) data.place = { upsert: { create: v.place, update: v.place } };
   if (v.classified) data.classified = { upsert: { create: v.classified, update: v.classified } };
@@ -149,6 +162,8 @@ export async function republishContentAction(_prev: PublicationState, formData: 
   if (!content) return { error: "Contenu introuvable." };
   if (content.status !== "ARCHIVED") return { error: "Seul un contenu retiré peut être republié." };
 
+  if (content.expiresAt && content.expiresAt < new Date()) return { error: "La date de fin est passée : ouvrez « Modifier », choisissez une nouvelle date, puis republiez." };
+  if (content.event && estTermine(content.event)) return { error: "Cet événement est passé : ouvrez « Modifier », changez sa date, puis republiez." };
   if (await aFaireRelire(content.id)) {
     await db.content.update({ where: { id: content.id }, data: { status: "IN_MODERATION" } });
     await afterChange(content);
@@ -158,7 +173,7 @@ export async function republishContentAction(_prev: PublicationState, formData: 
     const quota = await quotaOffresAtteint(userId, content.ownerProfileId);
     if (quota) return { error: quota };
   }
-  await db.content.update({ where: { id: content.id }, data: { status: "PUBLISHED", publishedAt: content.publishedAt ?? new Date() } });
+  await db.content.update({ where: { id: content.id }, data: { status: "PUBLISHED", publishedAt: content.publishedAt ?? new Date(), ...(content.type === "HELP_REQUEST" && { help: { update: { resolvedAt: null } } }) } });
   await afterChange(content);
   apresMiseEnLigne(content.id);
   return { ok: true, message: "Votre contenu est de nouveau en ligne." };

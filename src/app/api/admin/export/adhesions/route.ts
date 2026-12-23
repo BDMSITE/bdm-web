@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { membreEquipe } from "@/lib/equipe";
 import { db } from "@/lib/db";
 import { toCsv, csvResponse } from "@/lib/csv";
 import { PLAN_LABEL } from "@/lib/adhesion";
@@ -8,14 +8,14 @@ import { PLAN_LABEL } from "@/lib/adhesion";
 const STATUT: Record<string, string> = { ACTIVE: "En cours", PENDING: "En attente", EXPIRED: "Échue", CANCELLED: "Annulée" };
 
 export async function GET() {
-  const session = await auth();
-  if (session?.user?.role !== "ADMIN") return new Response("Réservé aux administrateurs.", { status: 403 });
+  const user = await membreEquipe(new Set(["ADMIN"]));
+  if (!user) return new Response("Réservé aux administrateurs.", { status: 403 });
   const rows = await db.membership.findMany({
     where: { status: { in: ["ACTIVE", "EXPIRED", "CANCELLED"] } },
     orderBy: [{ status: "asc" }, { endsAt: "desc" }],
     select: { plan: true, status: true, startsAt: true, endsAt: true, amount: true, currency: true, displayAmount: true, paymentRef: true, paymentMode: true, provider: true, live: true, createdById: true, note: true, createdAt: true, user: { select: { email: true, profile: { select: { displayName: true, country: true, city: true } } } } },
   });
-  await db.auditLog.create({ data: { userId: session.user.id, action: "export.adhesions", entity: "Membership", entityId: null, meta: { lignes: rows.length } } });
+  await db.auditLog.create({ data: { userId: user.id, action: "export.adhesions", entity: "Membership", entityId: null, meta: { lignes: rows.length } } });
   const csv = toCsv(
     ["Nom", "E-mail", "Pays", "Ville", "Formule", "Statut", "Début", "Fin", "Montant encaissé", "Devise", "Prix affiché", "Prestataire", "Référence", "Moyen", "Mode", "Activation", "Note", "Créée le"],
     rows.map((m) => [

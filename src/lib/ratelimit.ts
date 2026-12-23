@@ -9,17 +9,15 @@ export async function clientIp() {
   return (h.get("x-forwarded-for") ?? h.get("x-real-ip") ?? "inconnue").split(",")[0].trim();
 }
 
+/** Une seule requête : des envois simultanés ne passent plus sous la limite. */
 export async function rateLimit(key: string, max: number, windowSec: number): Promise<boolean> {
-  const now = new Date();
-  const since = new Date(now.getTime() - windowSec * 1000);
-  const row = await db.rateLimit.findUnique({ where: { key } });
-  if (!row || row.windowStart < since) {
-    await db.rateLimit.upsert({ where: { key }, update: { windowStart: now, count: 1 }, create: { key, windowStart: now, count: 1 } });
-    return true;
-  }
-  if (row.count >= max) return false;
-  await db.rateLimit.update({ where: { key }, data: { count: { increment: 1 } } });
-  return true;
+  const [row] = await db.$queryRaw<{ count: number }[]>`
+    INSERT INTO "RateLimit" (key, "windowStart", count) VALUES (${key}, now() AT TIME ZONE 'UTC', 1)
+    ON CONFLICT (key) DO UPDATE SET
+      count = CASE WHEN "RateLimit"."windowStart" < (now() AT TIME ZONE 'UTC') - make_interval(secs => ${windowSec}::int) THEN 1 ELSE LEAST("RateLimit".count, ${max}::int) + 1 END,
+      "windowStart" = CASE WHEN "RateLimit"."windowStart" < (now() AT TIME ZONE 'UTC') - make_interval(secs => ${windowSec}::int) THEN now() AT TIME ZONE 'UTC' ELSE "RateLimit"."windowStart" END
+    RETURNING count`;
+  return (row?.count ?? 1) <= max;
 }
 
 export async function purgeRateLimits() {

@@ -28,20 +28,26 @@ export async function inviteFriendsAction(_prev: InviteFriendsState, formData: F
   if (emails.length > 5) return { error: "5 adresses maximum à la fois." };
   const invalides = emails.filter((e) => !z.email().safeParse(e).success);
   if (invalides.length) return { error: `Adresse invalide : ${invalides[0]}` };
-  if (!(await rateLimit(`invite:${session.user.id}`, 20, 86400))) return { error: "Vous avez déjà envoyé 20 invitations aujourd'hui : réessayez demain." };
-
   const me = await db.profile.findUnique({ where: { userId: session.user.id }, select: { displayName: true, slug: true } });
   const dejaInscrits = new Set((await db.user.findMany({ where: { email: { in: emails } }, select: { email: true } })).map((u) => u.email));
-  let envoyes = 0;
+  let envoyes = 0, echecs = 0, limite = false;
   for (const email of emails) {
     if (dejaInscrits.has(email)) continue;
+    if (!(await rateLimit(`invite:${session.user.id}`, 20, 86400))) { limite = true; break; }
     try {
       await sendFriendInvite(email, { from: me?.displayName ?? "Un membre", message: parsed.data.message ?? "", url: `${SITE_URL}/inscription`, profileUrl: me ? `${SITE_URL}/communaute/membres/${me.slug}` : SITE_URL });
       envoyes++;
     } catch (e) {
-      console.error("[inviter] envoi impossible", email, e);
+      echecs++;
+      console.error("[inviter] envoi impossible", e);
     }
   }
-  const deja = emails.length - envoyes;
-  return { ok: true, message: `${envoyes} invitation${envoyes > 1 ? "s" : ""} envoyée${envoyes > 1 ? "s" : ""}${deja ? ` · ${deja} adresse${deja > 1 ? "s" : ""} déjà inscrite${deja > 1 ? "s" : ""} ou non envoyée${deja > 1 ? "s" : ""}` : ""}.` };
+  const s = (n: number) => (n > 1 ? "s" : "");
+  const suite = [
+    dejaInscrits.size && `${dejaInscrits.size} adresse${s(dejaInscrits.size)} déjà inscrite${s(dejaInscrits.size)}`,
+    echecs && `${echecs} envoi${s(echecs)} en échec, réessayez plus tard`,
+    limite && "la limite de 20 invitations par jour est atteinte, continuez demain",
+  ].filter(Boolean).join(", ");
+  if (!envoyes) return { error: `Aucune invitation envoyée : ${suite}.` };
+  return { ok: true, message: `${envoyes} invitation${s(envoyes)} envoyée${s(envoyes)}${suite ? ` ; ${suite}` : ""}.` };
 }

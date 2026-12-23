@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Publier sur Béninois du Monde" };
 const ETAPES = [
   { t: "Je me connecte", d: "Compte gratuit : membre, entreprise, association ou artiste." },
   { t: "Je remplis le formulaire", d: "Type de contenu, titre, texte, lieu et mots-clés." },
-  { t: "Je publie", d: "Votre contenu est en ligne aussitôt, dans sa rubrique et sur la carte." },
+  { t: "Je publie", d: "Votre contenu est en ligne aussitôt, dans sa rubrique et dans la recherche." },
   { t: "Je garde la main", d: "Modifiez ou retirez votre publication quand vous voulez." },
 ];
 
@@ -59,7 +59,7 @@ export default async function PublierPage({ searchParams }: { searchParams: Prom
                     <Link href={`/connexion?callbackUrl=${encodeURIComponent(typeInitial ? `/publier?type=${typeInitial}` : "/publier")}`} className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">
                       Se connecter
                     </Link>
-                    <Link href="/inscription" className="whitespace-nowrap rounded border-2 border-primary px-5 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white">
+                    <Link href={`/inscription?callbackUrl=${encodeURIComponent(typeInitial ? `/publier?type=${typeInitial}` : "/publier")}`} className="whitespace-nowrap rounded border-2 border-primary px-5 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white">
                       Créer un compte
                     </Link>
                   </div>

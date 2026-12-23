@@ -17,7 +17,7 @@ export const CONTENT_INCLUDE = {
   deal: true,
   help: true,
   keywords: { include: { keyword: true } },
-  ownerProfile: { select: { displayName: true, slug: true, user: { select: { id: true, accountType: true } } } },
+  ownerProfile: { select: { displayName: true, slug: true, visibility: true, user: { select: { id: true, accountType: true, status: true } } } },
 } satisfies Prisma.ContentInclude;
 
 export type ContentFull = Prisma.ContentGetPayload<{ include: typeof CONTENT_INCLUDE }>;
@@ -142,16 +142,20 @@ export const PROFILE_INCLUDE = {
 
 export type ProfileFull = Prisma.ProfileGetPayload<{ include: typeof PROFILE_INCLUDE }>;
 
-export function publicProfileWhere(extra: Prisma.ProfileWhereInput = {}): Prisma.ProfileWhereInput {
-  return { user: { status: "ACTIVE" }, visibility: { path: ["directory"], equals: true }, ...extra };
+/** Fiche consultable : compte actif, annuaire accepté. */
+export const FICHE_VISIBLE = { user: { status: "ACTIVE" }, visibility: { path: ["directory"], equals: true } } satisfies Prisma.ProfileWhereInput;
+
+/** Membres comptés et listés partout (annuaires, recherche, carte, chiffres, plan du site). Quand le
+    réglage « Vérifier les entreprises… » est actif, une fiche pro attend l'accord de l'équipe. */
+export async function publicProfileWhere(extra: Prisma.ProfileWhereInput = {}): Promise<Prisma.ProfileWhereInput> {
+  const verifiee = (await flag("communaute.validation_pro")) ? [{ OR: [{ user: { accountType: "MEMBER" as const } }, { proVerifiedAt: { not: null } }] }] : [];
+  return { ...FICHE_VISIBLE, ...extra, AND: verifiee };
 }
 
 export async function listProfiles(p: { accountType?: AccountType; q?: string; country?: string; keyword?: string; take?: number; skip?: number }) {
   const q = clean(p.q);
-  const validationPro = p.accountType && p.accountType !== "MEMBER" ? await flag("communaute.validation_pro") : false;
-  const where = publicProfileWhere({
+  const where = await publicProfileWhere({
     ...(p.accountType && { user: { status: "ACTIVE", accountType: p.accountType } }),
-    ...(validationPro && { proVerifiedAt: { not: null } }),
     ...(q && { id: { in: await idsProfils(q) } }),
     ...(clean(p.country) && { country: clean(p.country) }),
     ...(clean(p.keyword) && { keywords: { some: { keyword: { slug: clean(p.keyword) } } } }),
@@ -165,7 +169,7 @@ export async function listProfiles(p: { accountType?: AccountType; q?: string; c
 
 /* Chiffres réels du site (jamais de nombre inventé) */
 export async function siteCounts() {
-  const where = publicProfileWhere();
+  const where = await publicProfileWhere();
   const [members, countries, contents] = await Promise.all([
     db.profile.count({ where }),
     db.profile.findMany({ where: { ...where, country: { not: null } }, distinct: ["country"], select: { country: true } }),
@@ -185,7 +189,7 @@ export type MapData = { membres: MapPoint[]; afrodescendants: MapPoint[]; associ
 async function cityBalls(where: Prisma.ProfileWhereInput, href: (city: string, country: string | null) => string): Promise<MapPoint[]> {
   const rows = await db.profile.groupBy({
     by: ["city", "country", "lat", "lng"],
-    where: { ...publicProfileWhere(where), lat: { not: null }, lng: { not: null } },
+    where: { ...(await publicProfileWhere(where)), lat: { not: null }, lng: { not: null } },
     _count: { _all: true },
   });
   return rows.map((r) => ({ name: r.city ?? r.country ?? "", n: r._count._all, lat: r.lat!, lng: r.lng!, href: href(r.city ?? "", r.country) })).filter((r) => r.name);
@@ -202,14 +206,4 @@ export async function mapData(): Promise<MapData> {
   ]);
   const pin = (c: { title: string; slug: string; type: ContentType; lat: number | null; lng: number | null }): MapPoint => ({ name: c.title, n: 1, lat: c.lat!, lng: c.lng!, href: contentHref(c.type, c.slug) });
   return { membres, afrodescendants, associations, adresses: adresses.map(pin), evenements: evenements.map(pin) };
-}
-
-/* Villes des membres actifs géolocalisés, pour la carte */
-export async function memberCities() {
-  const rows = await db.profile.groupBy({
-    by: ["city", "country", "lat", "lng"],
-    where: { ...publicProfileWhere(), lat: { not: null }, lng: { not: null } },
-    _count: { _all: true },
-  });
-  return rows.map((r) => ({ name: r.city ?? r.country ?? "", n: r._count._all, lat: r.lat!, lng: r.lng! })).filter((r) => r.name);
 }

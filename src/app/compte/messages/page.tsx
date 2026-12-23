@@ -5,7 +5,9 @@ import { db } from "@/lib/db";
 import { EmptyState, fmtDate } from "@/components/site/content";
 import { RelayForm } from "@/components/site/relay-form";
 import { BlockButton } from "./block-button";
-import { contentHref, profileHref } from "@/lib/routes";
+import { contentHref } from "@/lib/routes";
+import { PROFIL_LIEN } from "@/lib/profil-public";
+import { LienProfil } from "@/components/site/lien-profil";
 
 export const metadata: Metadata = { title: "Mes messages" };
 
@@ -13,7 +15,7 @@ export const metadata: Metadata = { title: "Mes messages" };
    l'utilisateur est expéditeur ou destinataire. Les adresses e-mail ne
    circulent jamais. */
 
-type Props = { searchParams: Promise<{ fil?: string }> };
+type Props = { searchParams: Promise<{ fil?: string; a?: string }> };
 
 export default async function MessagesPage({ searchParams }: Props) {
   const [session, sp] = await Promise.all([auth(), searchParams]);
@@ -24,8 +26,8 @@ export default async function MessagesPage({ searchParams }: Props) {
     orderBy: { createdAt: "desc" },
     take: 300,
     include: {
-      from: { select: { id: true, profile: { select: { displayName: true, slug: true } } } },
-      to: { select: { userId: true, displayName: true, slug: true } },
+      from: { select: { id: true, profile: { select: PROFIL_LIEN } } },
+      to: { select: { userId: true, ...PROFIL_LIEN } },
       content: { select: { title: true, type: true, slug: true } },
       replies: { orderBy: { createdAt: "asc" }, include: { from: { select: { id: true, profile: { select: { displayName: true } } } } } },
     },
@@ -47,8 +49,17 @@ export default async function MessagesPage({ searchParams }: Props) {
 
   const autre = (r: (typeof roots)[number]) =>
     r.fromUserId === me
-      ? { name: r.to.displayName, slug: r.to.slug, userId: r.to.userId }
-      : { name: r.from.profile?.displayName ?? "Membre", slug: r.from.profile?.slug ?? null, userId: r.from.id };
+      ? { name: r.to.displayName, profil: r.to, userId: r.to.userId }
+      : { name: r.from.profile?.displayName ?? "Membre", profil: r.from.profile, userId: r.from.id };
+
+  /* Écrire à un expert ou à un hôte qui n'apparaît pas dans l'annuaire : sa fiche n'est pas en ligne,
+     le message part d'ici. */
+  const destinataire = typeof sp.a === "string"
+    ? await db.profile.findFirst({
+        where: { slug: sp.a, userId: { not: me }, user: { status: "ACTIVE" }, OR: [{ expertStatus: "APPROVED" }, { hosting: { status: "PUBLISHED" } }] },
+        select: { id: true, displayName: true },
+      })
+    : null;
 
   return (
     <div className="space-y-6">
@@ -59,6 +70,13 @@ export default async function MessagesPage({ searchParams }: Props) {
           {nonLus > 0 && <> <strong className="text-primary">{nonLus} non lu{nonLus > 1 ? "s" : ""}</strong>.</>}
         </p>
       </div>
+
+      {destinataire && (
+        <section className="bg-primary-faint p-6">
+          <h2 className="mb-3 font-display text-lg font-bold">Écrire à {destinataire.displayName}</h2>
+          <RelayForm toProfileId={destinataire.id} label="Envoyer le message" />
+        </section>
+      )}
 
       {roots.length === 0 ? (
         <EmptyState title="Aucun message" text="Écrivez à un membre depuis sa fiche, ou répondez à une offre ou une annonce : la conversation apparaîtra ici." href="/communaute/membres" cta="Voir l'annuaire" />
@@ -84,7 +102,7 @@ export default async function MessagesPage({ searchParams }: Props) {
             <section className="border border-line">
               <div className="border-b border-line bg-paper-2 px-4 py-3 text-sm">
                 <p className="font-bold">
-                  {autre(current).slug ? <Link href={profileHref(autre(current).slug!)} className="hover:text-primary">{autre(current).name}</Link> : autre(current).name}
+                  {autre(current).profil ? <LienProfil p={autre(current).profil!} className="hover:text-primary" /> : autre(current).name}
                 </p>
                 {current.content && (
                   <p className="text-xs text-muted">

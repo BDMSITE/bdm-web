@@ -9,6 +9,7 @@ import { updateContentAction, withdrawContentAction, republishContentAction, res
 import { HELP_CATEGORIES, HELP_KIND_LABEL } from "@/lib/entraide";
 import { ChampFichier } from "@/components/site/champ-fichier";
 import { ChampDocument } from "@/components/site/champ-document";
+import { ChampsEnPlus, type ValeursEnPlus } from "@/components/site/champs-publication";
 
 /* Édition d'une publication du membre : mêmes champs que le guichet Publier,
    pré-remplis. Le type ne change pas. Un contenu en ligne le reste ; un contenu
@@ -16,7 +17,7 @@ import { ChampDocument } from "@/components/site/champ-document";
 
 const INPUT = "w-full rounded border border-line bg-paper px-3.5 py-2.5 text-base focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
 
-export type PublicationFormValues = {
+export type PublicationFormValues = ValeursEnPlus & {
   title: string;
   excerpt: string;
   body: string;
@@ -82,7 +83,7 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
 
       <div>
         <label htmlFor="excerpt" className="mb-1 block text-sm font-bold">Chapô <span className="font-normal text-muted">(résumé en une ou deux phrases)</span></label>
-        <input id="excerpt" name="excerpt" maxLength={300} defaultValue={values.excerpt} aria-invalid={invalid("excerpt")} className={INPUT} />
+        <input id="excerpt" name="excerpt" maxLength={400} defaultValue={values.excerpt} aria-invalid={invalid("excerpt")} className={INPUT} />
       </div>
 
       <div>
@@ -204,6 +205,8 @@ export function PublicationForm({ id, type, status, values }: { id: string; type
           </label>
         </div>
       )}
+
+      <ChampsEnPlus type={type} values={values} invalid={invalid} inputClass={INPUT} />
 
       <div className="flex flex-wrap items-center gap-4 border-t border-line pt-5">
         <button

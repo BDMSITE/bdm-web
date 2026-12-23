@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site-url";
 import { db } from "@/lib/db";
 import { enLigne } from "@/lib/en-ligne";
+import { publicProfileWhere } from "@/lib/content";
 import { contentHref } from "@/lib/routes";
 import { slugify } from "@/lib/slug";
 import { maintenance } from "@/lib/settings";
@@ -17,10 +18,11 @@ const FIXES = ["/", "/magazine", "/magazine/beninois-qui-comptent", "/retour-au-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_URL;
   if ((await maintenance()).on) return [];
+  const membres = await publicProfileWhere();
   const [contents, profiles, pays] = await Promise.all([
     db.content.findMany({ where: enLigne(), select: { type: true, slug: true, updatedAt: true } }).catch(() => []),
-    db.profile.findMany({ where: { user: { status: "ACTIVE" }, visibility: { path: ["directory"], equals: true } }, select: { slug: true, updatedAt: true } }).catch(() => []),
-    db.profile.findMany({ where: { user: { status: "ACTIVE" }, visibility: { path: ["directory"], equals: true }, country: { not: null } }, distinct: ["country"], select: { country: true } }).catch(() => []),
+    db.profile.findMany({ where: membres, select: { slug: true, updatedAt: true } }).catch(() => []),
+    db.profile.findMany({ where: { ...membres, country: { not: null } }, distinct: ["country"], select: { country: true } }).catch(() => []),
   ]);
   return [
     ...FIXES.map((p) => ({ url: `${base}${p}`, changeFrequency: "daily" as const, priority: p === "/" ? 1 : 0.7 })),

@@ -23,7 +23,7 @@ export default async function CommunautePage() {
   const [tuiles, publies] = await Promise.all([
     Promise.all(
       TYPES.map(async (t) => {
-        const where = publicProfileWhere({ user: { status: "ACTIVE", accountType: t.type } });
+        const where = await publicProfileWhere({ user: { status: "ACTIVE", accountType: t.type } });
         const [n, derniers] = await Promise.all([
           db.profile.count({ where }),
           db.profile.findMany({ where, orderBy: { createdAt: "desc" }, take: 3, select: { id: true, slug: true, displayName: true, city: true, country: true } }),

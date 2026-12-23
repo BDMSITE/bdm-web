@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { SiteHeader, SiteFooter, AdSlot, PageBanner, SectionTitle } from "@/components/site/chrome";
 import { EmptyState } from "@/components/site/content";
 import { db } from "@/lib/db";
+import { PROFIL_LIEN, estPublic } from "@/lib/profil-public";
+import { LienProfil } from "@/components/site/lien-profil";
 import { EXPERT_MODE_LABEL, expertModes } from "@/lib/competences";
 import { DemandeExpertForm } from "./demande-form";
 import { Stethoscope, Scale, Cpu, GraduationCap } from "lucide-react";
@@ -39,7 +41,7 @@ export default async function CompetencesPage({ searchParams }: { searchParams: 
     where: { expertStatus: "APPROVED", user: { status: "ACTIVE" } },
     orderBy: { expertAt: "desc" },
     take: 60,
-    select: { id: true, slug: true, displayName: true, city: true, country: true, headline: true, expertDomain: true, expertModes: true, expertPitch: true },
+    select: { id: true, ...PROFIL_LIEN, city: true, country: true, headline: true, expertDomain: true, expertModes: true, expertPitch: true },
   });
   const parDomaine = new Map<string, number>();
   for (const e of experts) parDomaine.set(e.expertDomain ?? "Autre", (parDomaine.get(e.expertDomain ?? "Autre") ?? 0) + 1);
@@ -110,12 +112,12 @@ export default async function CompetencesPage({ searchParams }: { searchParams: 
                       <li key={e.id} className="flex flex-col bg-paper-2 p-6">
                         <p className="text-sm font-semibold text-primary">{e.expertDomain}</p>
                         <h3 className="mt-1 font-display text-xl font-extrabold leading-tight">
-                          <Link href={`/communaute/membres/${e.slug}`} className="hover:underline">{e.displayName}</Link>
+                          <LienProfil p={e} className="hover:underline" />
                         </h3>
                         <p className="card-location mt-1">{[e.city, e.country].filter(Boolean).join(", ") || "Lieu non renseigné"}{e.headline ? ` — ${e.headline}` : ""}</p>
                         <p className="mt-2 text-xs font-semibold text-ink-2">{expertModes(e.expertModes).map((m) => EXPERT_MODE_LABEL[m]).join(" · ")}</p>
                         <p className="mt-2 line-clamp-4 text-sm text-ink-2">{e.expertPitch}</p>
-                        <Link href={`/communaute/membres/${e.slug}#ecrire`} className="mt-4 inline-block self-start rounded border-2 border-primary px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-white">
+                        <Link href={estPublic(e) ? `/communaute/membres/${e.slug}#ecrire` : `/compte/messages?a=${e.slug}`} className="mt-4 inline-block self-start rounded border-2 border-primary px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-white">
                           Contacter
                         </Link>
                       </li>

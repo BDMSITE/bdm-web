@@ -42,7 +42,7 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
-- **Audit complet du code et du site (F-170, 23/12/2026) — sur `feat/publication-directe`, PAS ENCORE EN LIGNE.** Tout le code relu,
+- **Audit complet du code et du site (F-170, 23/12/2026) — EN LIGNE le 23/12** (commit 92f61a0). Tout le code relu,
   tous les parcours rejoués sur une copie locale (visiteur, membre, équipe, téléphone, e-mails automatiques avec date simulée).
   (1) **contenus expirés** masqués partout (listes, fiches, recherche, carte, flux, e-mails) ; « Visible jusqu'au » = fin de journée à
   Cotonou ; (2) **sécurité** : connexion, 2FA, quotas atomiques, CV, exports CSV neutralisés, liens de profil ; (3) **administration** :
@@ -50,8 +50,9 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   portrait, campagnes programmées ou terminées, relance des invités, quota d'e-mails partagé ; (4) **public** : adresses abîmées,
   recherche paginée, carte par rubrique (`/?carte=<thème>#carte`), données structurées, couvertures affichées entières, publicité comptée
   seulement quand elle est à l'écran ; (5) **confidentialité, version 2 du 23/12** : durées jamais appliquées retirées, prestataires
-  réels cités, à faire valider par le HCBE. ⚠️ Après mise en ligne : ramener la date de retrait des 3 offres au jour de clôture
-  (3, 10 et 17 janvier 2027) et revoir la fin des campagnes de publicité.
+  réels cités, à faire valider par le HCBE. Dates de retrait des 3 offres
+  ramenées au jour de clôture (3, 10 et 17 janvier 2027) ; aucune campagne de publicité n'a de date de fin. Images posées sur les
+  15 fiches du 23/12. Reste : PDF de la fiche CIVIKA (LinkedIn exige un compte).
 - **Nouvel accueil et nouvel en-tête (F-164, 22/12/2026) — EN LIGNE le 22/12**, branche `feat/refonte-accueil` : `src/app/page.tsx`,
   `SiteHeader accueil`, `MainNav` et `MobileMenu` (`header-extras.tsx`), `MapBand fixe`, `SiteFooter fresque={false}`.
   Image `public/images/fresque-accueil.jpg` = recadrage de la fresque du pied de page. L'accueil ne diffuse plus que

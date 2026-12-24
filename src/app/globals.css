@@ -174,6 +174,10 @@ html:has(.menu-mobile[open], .affiche-accueil[open]) { overflow: hidden; }
   .menu-mobile[open], .fresque-accueil, .affiche-accueil[open] { animation: none; }
 }
 
+/* Photo recadrée : on garde le haut de l'image, là où sont les visages. Une photo en hauteur
+   coupée au milieu perdrait la tête ; une photo en largeur n'est presque pas concernée. */
+.photo-cadree { object-fit: cover; object-position: 50% 14%; }
+
 /* Mot du logo qui change de langue (fondu discret). */
 .bdm-logo-word {
   animation: bdm-word-in 0.5s ease;

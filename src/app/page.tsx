@@ -128,7 +128,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                     <li key={l.id} className="max-sm:nth-[n+5]:hidden">
                       <Link href={contentHref(l.type, l.slug)} className="group block">
                         <span className="relative block aspect-[4/3] overflow-hidden bg-ink/10">
-                          <Image src={l.cover!} alt="" fill unoptimized sizes="(min-width: 640px) 16rem, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+                          <Image src={l.cover!} alt="" fill unoptimized sizes="(min-width: 640px) 16rem, 50vw" className="photo-cadree transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
                         </span>
                         <span className="mt-2.5 block text-balance font-display text-lg font-extrabold leading-snug decoration-2 underline-offset-4 group-hover:underline">{typo(l.title)}</span>
                         {l.city && <span className="mt-0.5 block text-[0.95rem] font-semibold">{l.city}</span>}
@@ -201,8 +201,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               <div className={`mt-8 grid gap-8 ${suivants.length > 0 ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14" : ""}`}>
                 <article>
                   {premier.cover && (
-                    <Link href={contentHref(premier.type, premier.slug)} tabIndex={-1} aria-hidden className="relative mb-5 block aspect-[16/9] overflow-hidden bg-line">
-                      <Image src={premier.cover} alt="" fill unoptimized sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
+                    <Link href={contentHref(premier.type, premier.slug)} tabIndex={-1} aria-hidden className="relative mb-5 block aspect-[3/2] overflow-hidden bg-line">
+                      <Image src={premier.cover} alt="" fill unoptimized sizes="(min-width: 1024px) 58vw, 100vw" className="photo-cadree" />
                     </Link>
                   )}
                   <h3 className="text-balance font-display text-2xl font-extrabold leading-tight sm:text-4xl">

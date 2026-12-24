@@ -62,7 +62,7 @@ export function ContentCard({ item, compact = false, label = true }: { item: Con
     <article className="group relative flex flex-col bg-paper-2 transition-colors hover:bg-primary-faint">
       {!compact && item.cover && (
         <div className="relative aspect-[16/10] overflow-hidden bg-line">
-          <Image src={item.cover} alt="" fill unoptimized sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
+          <Image src={item.cover} alt="" fill unoptimized sizes="(min-width: 1024px) 33vw, 100vw" className="photo-cadree" />
         </div>
       )}
       <div className="p-5">
@@ -107,7 +107,7 @@ function ContentRow({ item, label, serre }: { item: ContentFull; label: boolean;
       </div>
       {item.cover ? (
         <div className={`relative aspect-[4/3] shrink-0 overflow-hidden bg-line ${serre ? "w-24" : "w-28 sm:w-44"}`}>
-          <Image src={item.cover} alt="" fill unoptimized sizes="176px" className="object-cover" />
+          <Image src={item.cover} alt="" fill unoptimized sizes="176px" className="photo-cadree" />
         </div>
       ) : (
         <ArrowRight aria-hidden className="mt-1.5 hidden h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1 motion-reduce:transition-none sm:block" />

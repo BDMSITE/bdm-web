@@ -86,7 +86,7 @@ export default async function RootsPage() {
                     <article key={p.id} className="bg-paper-2">
                       {p.cover && (
                         <div className="relative aspect-[4/3] overflow-hidden bg-line">
-                          <Image src={p.cover} alt="" fill unoptimized sizes="(min-width: 640px) 16rem, 100vw" className="object-cover" />
+                          <Image src={p.cover} alt="" fill unoptimized sizes="(min-width: 640px) 16rem, 100vw" className="photo-cadree" />
                         </div>
                       )}
                       <div className="p-5">

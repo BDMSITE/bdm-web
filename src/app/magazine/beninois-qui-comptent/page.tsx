@@ -75,7 +75,7 @@ export default async function CelebritesPage({ searchParams }: Props) {
                   <article key={p.id} className="border border-line hover:border-primary">
                     {p.photo ? (
                       <div className="relative aspect-square bg-paper-2">
-                        <Image src={p.photo} alt={p.name} fill unoptimized sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                        <Image src={p.photo} alt={p.name} fill unoptimized sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" className="photo-cadree" />
                       </div>
                     ) : (
                       <div aria-hidden="true" className="flex h-24 items-center justify-center bg-primary-faint font-display text-4xl font-black text-primary">{p.name[0]}</div>

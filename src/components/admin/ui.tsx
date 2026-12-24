@@ -314,6 +314,8 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "user.role": "Rôle modifié",
   "keyword.create": "Mot-clé ajouté",
   "keyword.rename": "Mot-clé renommé",
+  "affiche.update": "Affiche d'accueil modifiée",
+  "affiche.remove": "Affiche d'accueil retirée",
   "maintenance.on": "Site fermé aux visiteurs (maintenance)",
   "pro.approve": "Fiche pro validée",
   "pro.revoke": "Fiche pro retirée",

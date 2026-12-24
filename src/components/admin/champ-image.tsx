@@ -10,19 +10,21 @@ import { ChampFichier } from "@/components/site/champ-fichier";
 
 const INPUT = "w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none aria-[invalid=true]:border-danger";
 
-export function ChampImage({ name, label, actuelle, invalide, aide }: { name: string; label: string; actuelle?: string; invalide?: boolean; aide?: string }) {
+export function ChampImage({ name, label, actuelle, invalide, aide, obligatoire }: { name: string; label: string; actuelle?: string; invalide?: boolean; aide?: string; /** Pas de « facultatif » ni de case « Retirer ». */ obligatoire?: boolean }) {
   const uid = useId();
   const [adresse, setAdresse] = useState(false);
   return (
     <div>
-      <label htmlFor={uid} className="mb-1 block text-sm font-bold">{label} <span className="font-normal text-muted">(facultatif)</span></label>
+      <label htmlFor={uid} className="mb-1 block text-sm font-bold">{label} {obligatoire ? "*" : <span className="font-normal text-muted">(facultatif)</span>}</label>
       {actuelle && (
         <div className="mb-3 flex flex-wrap items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={actuelle} alt="Image actuelle" className="h-24 w-auto max-w-full rounded-lg border border-line object-cover" />
-          <label className="flex min-h-10 items-center gap-2 text-sm text-ink-2">
-            <input type="checkbox" name={`${name}Retirer`} className="h-4 w-4 accent-primary" /> Retirer cette image
-          </label>
+          {!obligatoire && (
+            <label className="flex min-h-10 items-center gap-2 text-sm text-ink-2">
+              <input type="checkbox" name={`${name}Retirer`} className="h-4 w-4 accent-primary" /> Retirer cette image
+            </label>
+          )}
         </div>
       )}
       <ChampFichier id={uid} name={`${name}Fichier`} accept="image/jpeg,image/png,image/webp" maxMo={3} formats="JPG, PNG ou WebP" aria-invalid={invalide} />

@@ -23,6 +23,7 @@ import { geocode } from "@/lib/geocode";
 import { contentHref, profileHref, SECTION } from "@/lib/routes";
 import { publishFields, refinePublish, parseKeywords, keywordsCreate, detailValues } from "@/lib/publier-schema";
 import { ADMIN_CONTENT_TYPES, ADMIN_STATUSES } from "@/components/admin/ui";
+import { affiche, etatAffiche, AFFICHE_KEY } from "@/lib/affiche";
 import { SOCIAL_NETWORKS, NUMBER_SETTINGS, FLAG_SETTINGS, MAINTENANCE_KEY, MAINTENANCE_MESSAGE_KEY } from "@/lib/settings";
 import { countRecipients, issueStats, sendNewsletterBatch } from "@/lib/newsletter";
 
@@ -1173,6 +1174,50 @@ export async function setMaintenanceAction(_prev: AdminActionState, formData: Fo
   await audit(user.id, on ? "maintenance.on" : "maintenance.off", "SiteSetting", MAINTENANCE_KEY, { message });
   revalidatePath("/", "layout");
   return { ok: true, message: on ? "Site fermé aux visiteurs : ils voient la page d'attente. Vous continuez à voir le site." : "Site rouvert à tous." };
+}
+
+/* ---------- Affiche d'accueil ---------- */
+
+const jour = (quoi: string) => z.string().regex(/^\d{4}-\d{2}-\d{2}$/, `Indiquez le ${quoi}`).refine((j) => !Number.isNaN(debutDuJour(j).getTime()), `Indiquez le ${quoi}`);
+const afficheSchema = z
+  .object({
+    texte: z.string().trim().min(5, "Recopiez le texte écrit sur l'affiche").max(600, "Texte limité à 600 caractères"),
+    debut: jour("premier jour"),
+    fin: jour("dernier jour"),
+  })
+  .refine((d) => d.fin >= d.debut, "Le dernier jour doit venir après le premier");
+
+export async function saveAfficheAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const user = await requireStaff();
+  if (!user) return REFUS;
+  const parsed = afficheSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+
+  const avant = await affiche();
+  let image: string | null;
+  try { image = await imageAdmin(formData, "image", avant?.image ?? null); } catch (e) { return { error: imageRefusee(e, "image").error }; }
+  if (!image) return { error: "Choisissez l'image de l'affiche." };
+
+  const value = JSON.stringify({ image, ...parsed.data });
+  await db.siteSetting.upsert({ where: { key: AFFICHE_KEY }, update: { value }, create: { key: AFFICHE_KEY, value } });
+  if (avant && avant.image !== image) await effacer(avant.image);
+  await audit(user.id, "affiche.update", "SiteSetting", AFFICHE_KEY, { debut: parsed.data.debut, fin: parsed.data.fin });
+  revalidatePath("/");
+  revalidatePath("/admin/affiche");
+  const etat = etatAffiche(parsed.data);
+  return { ok: true, message: etat === "en-ligne" ? "Affiche en ligne : chaque visiteur la verra en arrivant sur l'accueil." : etat === "a-venir" ? "Affiche enregistrée : elle apparaîtra toute seule le premier jour." : "Affiche enregistrée, mais son dernier jour est déjà passé : les visiteurs ne la voient pas." };
+}
+
+export async function removeAfficheAction(): Promise<AdminActionState> {
+  const user = await requireStaff();
+  if (!user) return REFUS;
+  const avant = await affiche();
+  await db.siteSetting.deleteMany({ where: { key: AFFICHE_KEY } });
+  await effacer(avant?.image);
+  await audit(user.id, "affiche.remove", "SiteSetting", AFFICHE_KEY);
+  revalidatePath("/");
+  revalidatePath("/admin/affiche");
+  return { ok: true, message: "Affiche retirée." };
 }
 
 /* ---------- Interrupteurs oui / non : ADMIN seul ---------- */

@@ -161,13 +161,17 @@ body {
 }
 .menu-mobile[open] { animation: menu-entre 260ms cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes menu-entre { from { transform: translateX(32px); opacity: 0.4; } to { transform: none; opacity: 1; } }
-html:has(.menu-mobile[open]) { overflow: hidden; }
+html:has(.menu-mobile[open], .affiche-accueil[open]) { overflow: hidden; }
+
+/* Affiche d'accueil : arrive en douceur. */
+.affiche-accueil[open] { animation: affiche-entre 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes affiche-entre { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* Accueil : la fresque se pose lentement à l'arrivée (seule animation de la page). */
 .fresque-accueil { animation: fresque-pose 1.8s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes fresque-pose { from { transform: scale(1.08); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .menu-mobile[open], .fresque-accueil { animation: none; }
+  .menu-mobile[open], .fresque-accueil, .affiche-accueil[open] { animation: none; }
 }
 
 /* Mot du logo qui change de langue (fondu discret). */

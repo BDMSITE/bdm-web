@@ -40,8 +40,9 @@ export const ESPACES: Espace[] = [
     ],
   },
   {
-    id: "diffuser", label: "Diffuser", desc: "Lettre d'information, publicités", icon: Send,
+    id: "diffuser", label: "Diffuser", desc: "Affiche, lettre, publicités", icon: Send,
     pages: [
+      { label: "Affiche d'accueil", href: "/admin/affiche" },
       { label: "Lettre d'information", href: "/admin/newsletter" },
       { label: "Publicités", href: "/admin/regie" },
     ],
@@ -101,6 +102,7 @@ export const TACHES: Tache[] = [
   { label: "Voir les adhésions", ou: "Membres", href: "/admin/adhesions", mots: "cotisation paiement adherent" },
   { label: "Ajouter une section locale", ou: "Le HCBE", href: "/admin/sections", mots: "bureau pays region responsable" },
   { label: "Ajouter une ambassade ou un consulat", ou: "Le HCBE", href: "/admin/consulats", mots: "representation adresse telephone" },
+  { label: "Souhaiter une fête ou faire une grande annonce sur l'accueil", ou: "Diffuser", href: "/admin/affiche", mots: "affiche voeux noel nouvel an fete image popup fenetre flyer" },
   { label: "Écrire et envoyer la lettre d'information", ou: "Diffuser", href: "/admin/newsletter", mots: "newsletter mail email abonnes" },
   { label: "Gérer les publicités et partenaires", ou: "Diffuser", href: "/admin/regie", mots: "regie campagne banniere annonceur" },
   { label: "Fermer ou rouvrir le site", ou: "Réglages", href: "/admin/parametres", mots: "maintenance pause message visiteurs" },

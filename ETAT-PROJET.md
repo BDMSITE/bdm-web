@@ -46,8 +46,8 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
   Champs `Content.coverCredit` et `Content.coverSource` (migration `20261223030000_credit_photo`). Saisie dans l'admin et
   l'espace membre (`champ-credit.tsx`), affichage sous l'image de la fiche. `/memoire`, l'accueil et `/en/roots` montrent les photos.
   Les 23 fiches ont leur photo créditée (Wikimedia Commons : CC BY, CC BY-SA ou CC0). Les 11 fiches sans ville en ont reçu une
-  (Ouidah ×7, Cotonou, Porto-Novo, Grand-Popo, Possotomè pour le lac Ahémé). 22 lieux sont sur la carte : Koussoukoingou
-  (Tata Somba) n'y est pas trouvé, il faut saisir sa latitude et sa longitude dans l'admin.
+  (Ouidah ×7, Cotonou, Porto-Novo, Grand-Popo, Possotomè pour le lac Ahémé). Les 23 lieux sont sur la carte : le Tata Somba
+  (24/12) a sa position saisie dans l'admin, au centre du village (10.18067, 1.20283 ; « Koussoucoingou » sur OpenStreetMap).
 - **Carte cadrée sur la rubrique (23/12/2026) — EN LIGNE (commit e0e850f).** Arrivée par
   « Voir sur la carte » (`?carte=…`) : la carte s'ouvre sur les points de la rubrique (`cadre`, `map-band.tsx`) et non sur le monde.
 - **Tous les membres sur la carte (F-171, 23/12/2026) — EN LIGNE le 23/12** (commit bce1931). La position n'était

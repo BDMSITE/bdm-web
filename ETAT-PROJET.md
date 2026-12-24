@@ -42,9 +42,9 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
-- **Affiche d'accueil (F-173, 25/12/2026) — code prêt, mise en ligne à valider.** `src/lib/affiche.ts` (gardée dans `SiteSetting`,
+- **Affiche d'accueil (F-173, 25/12/2026) — EN LIGNE (commit 80eb5ac).** `src/lib/affiche.ts` (gardée dans `SiteSetting`,
   clé `affiche.accueil`, aucune migration), fenêtre `affiche-accueil.tsx` ouverte une fois par visiteur sur `/` (jamais avec
-  `?carte=`), page `/admin/affiche`. Première affiche : vœux de Noël du HCBE, à déposer dans l'admin après la mise en ligne.
+  `?carte=`), page `/admin/affiche`. Première affiche : vœux de Noël du HCBE, du 25 au 27/12/2026.
 - **Photos des lieux de mémoire et crédit photo (F-172, 23/12/2026) — EN LIGNE (commit 8ea7855, migration appliquée sur Neon).**
   Champs `Content.coverCredit` et `Content.coverSource` (migration `20261223030000_credit_photo`). Saisie dans l'admin et
   l'espace membre (`champ-credit.tsx`), affichage sous l'image de la fiche. `/memoire`, l'accueil et `/en/roots` montrent les photos.

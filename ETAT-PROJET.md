@@ -43,7 +43,7 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 
 ## Ce qui est FAIT
 - **Signature « Site créé par Tip Top Media » au pied de page — EN LIGNE le 25/12/2026.** Logo et lien
-  vers tip-top-media.com, sur toutes les pages. Les mentions légales citent toujours JOJO.DEV's (choix de Josué, 25/12/2026).
+  vers tip-top-media.com, sur toutes les pages. Mentions légales : Tip Top Media remplace JOJO.DEV's (25/12/2026).
 - **Accueil plus clair — EN LIGNE le 25/12/2026.** Voyage renommé « Préparez votre voyage au pays », étapes
   numérotées avec un verbe (« Réserver le vol »…) ; partenaires en damier (« Avec eux, le pays est plus proche », logo +
   activité, tirée du texte alternatif de la campagne) ; pied de page en cinq colonnes, une seule rangée dès 1024 px.

@@ -350,7 +350,8 @@ html:has(.menu-mobile[open], .affiche-accueil[open]) { overflow: hidden; }
 .voyage { --duree: 7.5s; --bord: 1.25rem; --sortie: cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; touch-action: pan-y; }
 .voyage-photos { position: relative; height: 14.5rem; }
 .voyage-cadre, .voyage-trait { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%); }
-.voyage-cadre { top: -1px; }
+/* Le fond vert se voit le temps que la photo arrive : sans lui, le trait jaune remplirait toute la place. */
+.voyage-cadre { top: -1px; background: var(--green-800); }
 .voyage-trait { translate: 0 7px; }
 .voyage-photo { position: absolute; inset: 0; z-index: 0; visibility: hidden; }
 .voyage-photo img { object-fit: cover; }

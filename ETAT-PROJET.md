@@ -42,10 +42,10 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
-- **Accueil plus clair (25/12/2026) — PRÊT, PAS EN LIGNE.** Voyage renommé « Préparez votre voyage au pays », étapes
+- **Accueil plus clair — EN LIGNE le 25/12/2026.** Voyage renommé « Préparez votre voyage au pays », étapes
   numérotées avec un verbe (« Réserver le vol »…) ; partenaires en damier (« Avec eux, le pays est plus proche », logo +
   activité, tirée du texte alternatif de la campagne) ; pied de page en cinq colonnes, une seule rangée dès 1024 px.
-  **Après le déploiement : `pnpm pub:maison` sur Neon** (renomme les six étapes si elles ont encore leur premier nom).
+  Les six étapes ont été renommées sur Neon par `pnpm pub:maison`.
 - **« Le pays vous attend » : voyage animé sur l'accueil (F-178) — EN LIGNE le 25/12/2026.** Un zémidjan roule seul
   d'étape en étape (Le billet, Cotonou, Abomey, Grand-Popo, Au micro, Le film), chaque étape présente un partenaire
   (`components/site/voyage-accueil.tsx`). Une étape = une campagne de la régie, emplacement « Étape du voyage » (nom, ordre,

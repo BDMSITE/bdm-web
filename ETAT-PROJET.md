@@ -42,6 +42,11 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
+- **Nouveau haut de l'accueil, « Qu'est-ce qui vous manque du pays ? » (F-175, 25/12/2026) — PRÊT, PAS EN LIGNE** (aucune migration).
+  Cinq photos cliquables remplacent la fresque : la table, la fête, les lieux, les gens, rentrer (`src/lib/volets.ts`,
+  `volets-accueil.tsx`, styles `.volet` dans `globals.css`). Photos libres et créditées (Wikimedia Commons) dans
+  `public/images/accueil/`. L'équipe change chaque photo dans Admin → Diffuser → Photos de l'accueil (`SiteSetting`,
+  clé `accueil.photos`). Souhaité : une vraie photo de Béninois de la diaspora pour « Les gens ».
 - **Compte préparé par l'équipe, titre officiel, suppression d'un compte (F-174, 25/12/2026) — EN LIGNE (commit 8fec872).**
   Migration `20261225010000_titre_officiel` (`Profile.officialTitle`) appliquée sur Neon.
   Admin → Membres → « Créer un compte » puis « Envoyer le lien de validation » ; la personne relit et publie sa fiche dans

@@ -321,6 +321,7 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "keyword.rename": "Mot-clé renommé",
   "affiche.update": "Affiche d'accueil modifiée",
   "affiche.remove": "Affiche d'accueil retirée",
+  "volet.update": "Photo de l'accueil changée",
   "maintenance.on": "Site fermé aux visiteurs (maintenance)",
   "pro.approve": "Fiche pro validée",
   "pro.revoke": "Fiche pro retirée",

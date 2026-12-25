@@ -7,6 +7,8 @@ import { PartnersBand } from "@/components/site/partners-band";
 import { LiveTicker } from "@/components/site/live-ticker";
 import { MapBand } from "@/components/site/map-band";
 import { ContentCard, contentMeta } from "@/components/site/content";
+import { VoletsAccueil } from "@/components/site/volets-accueil";
+import { volets } from "@/lib/volets";
 import { AfficheAccueil } from "@/components/site/affiche-accueil";
 import { affiche, etatAffiche } from "@/lib/affiche";
 import { auth } from "@/lib/auth";
@@ -20,7 +22,7 @@ import { typo } from "@/lib/typo";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-/* Accueil (CDC §7.2). Ordre : la fresque, puis ce qui est vivant (mémoire, entraide,
+/* Accueil (CDC §7.2). Ordre : ce qui manque du pays, puis ce qui est vivant (mémoire, entraide,
    magazine), puis les rubriques qui ont du contenu, la carte, et un seul bloc pour
    toutes les rubriques encore vides. Tout est lu en base, aucun chiffre inventé. */
 
@@ -44,6 +46,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
     mapData(),
     affiche(),
   ]);
+
+  /* La fête annonce le prochain événement, les lieux leur nombre : le reste est dans lib/volets.ts. */
+  const prochain = agenda.items[0];
+  const nbLieux = counts.byType.MEMORY_PLACE ?? 0;
+  const photos = await volets({
+    ...(prochain ? { fete: `Prochain rendez-vous : ${typo(prochain.title)}${prochain.city ? ` (${prochain.city})` : ""}.` } : {}),
+    ...(nbLieux > 1 ? { lieux: `Ganvié, Ouidah, Abomey : ${nbLieux} lieux à revoir, ou à montrer aux enfants.` } : {}),
+  });
 
   /* Un article n'apparaît qu'une fois : la une, puis les autres. */
   const premier = une.items[0] ?? articles.items[0];
@@ -72,34 +82,37 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
       {voeux && !theme && etatAffiche(voeux) === "en-ligne" && <AfficheAccueil key={voeux.image} image={voeux.image} texte={voeux.texte} />}
 
       <main>
-        {/* La fresque en grand, la phrase et les deux boutons. */}
-        <section className="relative overflow-hidden bg-primary-darker lg:grid lg:min-h-[36rem] lg:grid-cols-[32rem_minmax(0,1fr)] xl:grid-cols-[calc(max(2.5rem,(100vw-72rem)/2+1rem)+28rem)_minmax(0,1fr)]">
-          <div className="relative h-[15rem] overflow-hidden sm:h-[22rem] lg:order-2 lg:h-auto">
-            <Image
-              src="/images/fresque-accueil.jpg"
-              alt="Fresque murale : des femmes et des hommes de la diaspora, de dos, se tiennent par les épaules sous un ciel étoilé"
-              fill
-              priority
-              sizes="(min-width: 1024px) 1500px, (min-width: 640px) 960px, 660px"
-              className="fresque-accueil object-cover object-[52%_30%]"
-            />
-          </div>
-          <div className="wax-bg relative bg-primary-darker px-5 py-9 text-white sm:px-10 sm:py-12 lg:flex lg:flex-col lg:justify-center lg:py-14 xl:pl-[max(2.5rem,calc((100vw-72rem)/2+1rem))]">
-            <h1 className="text-balance font-display text-[2.15rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl xl:text-[3.4rem]">
-              Le réseau des Béninois, où qu’ils{" "}
-              <span className="font-script text-[1.25em] font-bold leading-[0.8] tracking-normal text-accent">vivent</span>
-            </h1>
-            <p className="mt-5 max-w-md text-pretty text-lg leading-relaxed text-white/90">
-              Trouvez des compatriotes près de chez vous, demandez ou donnez un coup de main, et gardez le lien avec le pays.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              {session?.user ? (
-                <Link href="/publier" className={`${BOUTON} bg-accent text-ink hover:bg-accent-dark`}>Publier</Link>
-              ) : (
-                <Link href="/inscription" className={`${BOUTON} bg-accent text-ink hover:bg-accent-dark`}>Rejoindre</Link>
-              )}
-              <a href="#explorer" className={`${BOUTON} border-2 border-white/70 text-white hover:border-white hover:bg-white hover:text-primary-darker`}>Explorer</a>
+        {/* Une question et cinq photos qui répondent : chacune ouvre une rubrique. Dessous, qui nous sommes. */}
+        <section className="relative bg-primary-darker text-white" aria-labelledby="t-accueil">
+          <h1 id="t-accueil" className="titre-volets text-balance font-display font-extrabold">
+            Qu’est-ce qui vous <span className="font-script text-[1.28em] font-bold leading-[0.7] tracking-normal text-accent">manque</span> du pays&nbsp;?
+          </h1>
+          <VoletsAccueil volets={photos} />
+          <div className="mx-auto max-w-6xl px-5 py-7 sm:px-4 lg:py-8">
+            <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+              <p className="max-w-xl text-pretty text-lg leading-relaxed">
+                <strong className="font-display font-extrabold">Le réseau des Béninois, où qu’ils vivent.</strong> Trouvez des compatriotes près de chez vous, demandez ou donnez un coup de main.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {session?.user ? (
+                  <Link href="/publier" className={`${BOUTON} bg-accent text-ink hover:bg-accent-dark`}>Publier</Link>
+                ) : (
+                  <Link href="/inscription" className={`${BOUTON} bg-accent text-ink hover:bg-accent-dark`}>Rejoindre</Link>
+                )}
+                <a href="#explorer" className={`${BOUTON} border-2 border-white/70 text-white hover:border-white hover:bg-white hover:text-primary-darker`}>Explorer</a>
+              </div>
             </div>
+            {photos.some((v) => v.credit) && (
+              <p className="mt-5 text-xs leading-relaxed text-white/75">
+                Photos :{" "}
+                {photos.filter((v) => v.credit).map((v, i) => (
+                  <span key={v.cle}>
+                    {i > 0 && " ; "}
+                    {v.titre.toLowerCase()}, {v.source ? <a href={v.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">{v.credit}</a> : v.credit}
+                  </span>
+                ))}
+              </p>
+            )}
           </div>
         </section>
 

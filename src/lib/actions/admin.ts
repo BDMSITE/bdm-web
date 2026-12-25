@@ -24,6 +24,7 @@ import { contentHref, profileHref, SECTION } from "@/lib/routes";
 import { publishFields, refinePublish, parseKeywords, keywordsCreate, detailValues } from "@/lib/publier-schema";
 import { ADMIN_CONTENT_TYPES, ADMIN_STATUSES } from "@/components/admin/ui";
 import { affiche, etatAffiche, AFFICHE_KEY } from "@/lib/affiche";
+import { CLES_VOLETS, VOLETS_KEY, photosChoisies } from "@/lib/volets";
 import { SOCIAL_NETWORKS, NUMBER_SETTINGS, FLAG_SETTINGS, MAINTENANCE_KEY, MAINTENANCE_MESSAGE_KEY } from "@/lib/settings";
 import { countRecipients, issueStats, sendNewsletterBatch } from "@/lib/newsletter";
 
@@ -1218,6 +1219,36 @@ export async function removeAfficheAction(): Promise<AdminActionState> {
   revalidatePath("/");
   revalidatePath("/admin/affiche");
   return { ok: true, message: "Affiche retirée." };
+}
+
+/* ---------- Photos du haut de l'accueil ---------- */
+
+const voletSchema = z.object({ cle: z.enum(CLES_VOLETS, "Photo inconnue"), ...champsCredit });
+
+export async function saveVoletAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const user = await requireStaff();
+  if (!user) return REFUS;
+  const parsed = voletSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const { cle } = parsed.data;
+
+  const choisies = await photosChoisies();
+  const avant = choisies[cle];
+  let image: string | null;
+  try { image = await imageAdmin(formData, "image", avant?.image ?? null); } catch (e) { return { error: imageRefusee(e, "image").error }; }
+  if (!image && !avant) return { error: "Choisissez d'abord une photo." };
+
+  if (image) {
+    const c = creditPhoto(parsed.data, image, avant && { cover: avant.image, coverCredit: avant.credit || null, coverSource: avant.source || null });
+    choisies[cle] = { image, credit: c.coverCredit ?? "", source: c.coverSource ?? "" };
+  } else delete choisies[cle];
+  const value = JSON.stringify(choisies);
+  await db.siteSetting.upsert({ where: { key: VOLETS_KEY }, update: { value }, create: { key: VOLETS_KEY, value } });
+  if (avant && avant.image !== image) await effacer(avant.image);
+  await audit(user.id, "volet.update", "SiteSetting", VOLETS_KEY, { photo: cle, origine: !image });
+  revalidatePath("/");
+  revalidatePath("/admin/accueil");
+  return { ok: true, message: image ? "Photo enregistrée : elle est en ligne sur l'accueil." : "La photo d'origine est revenue sur l'accueil." };
 }
 
 /* ---------- Interrupteurs oui / non : ADMIN seul ---------- */

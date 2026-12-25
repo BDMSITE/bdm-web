@@ -254,7 +254,7 @@ Tous les e-mails utilisent un gabarit maison unique (bande tricolore, fresque, b
 
 ---
 
-**Total : 177 fonctionnalités numérotées** — 151 en ligne (✅), 4 qui attendent une mise en ligne, un réglage ou une saisie (⚙️), 3 en attente de décision (⏸️), 1 retirée sur décision (✖).
+**Total : 177 fonctionnalités numérotées** — 157 en ligne (✅), 15 qui attendent une mise en ligne, un réglage ou une saisie (⚙️), 3 en attente de décision (⏸️), 1 retirée sur décision (✖), 1 sans état (consignée).
 
 > Revérifié le 23/11/2026 sur https://beninois-du-monde.com : les 29 routes publiques répondent toutes en 200, mais
 > 9 rubriques affichent un état vide (emploi, agenda, adresses, annonces, bons plans, entreprises, associations,

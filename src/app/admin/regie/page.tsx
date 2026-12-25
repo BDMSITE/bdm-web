@@ -56,14 +56,14 @@ export default async function AdminRegiePage() {
         <StatCard label="Clics (30 jours)" value={fmtNumber(clics30)} hint={imp30 ? `taux ${((clics30 / imp30) * 100).toFixed(2)} %` : undefined} />
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-4">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {SLOTS.map((s) => {
           const n = actives.filter((b) => b.slot === s.code);
           return (
             <div key={s.code} className="rounded-xl border border-line bg-paper p-4 text-sm">
               <p className="font-bold">{s.label}</p>
               <p className="text-xs text-muted">{s.desktop.w}×{s.desktop.h} · mobile {s.mobile.w}×{s.mobile.h}</p>
-              <p className="mt-2">{n.length === 0 ? <span className="text-danger">Vide : rien ne s&apos;affiche</span> : `${n.length} campagne${n.length > 1 ? "s" : ""} en rotation`}</p>
+              <p className="mt-2">{n.length === 0 ? <span className="text-danger">Vide : rien ne s&apos;affiche</span> : s.code === "VOYAGE" ? `${n.length} étape${n.length > 1 ? "s" : ""} sur la route` : `${n.length} campagne${n.length > 1 ? "s" : ""} en rotation`}</p>
             </div>
           );
         })}

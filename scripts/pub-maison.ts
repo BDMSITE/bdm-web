@@ -17,6 +17,16 @@ const SITES = [
   { key: "tip-top", advertiser: "Tip Top Media", link: "https://tip-top-media.com/", headline: "Il *manque* des images à votre projet ?", tagline: "Vidéo, drone, podcast, site web : Tip Top Media, studio créatif à Cotonou.", cta: "Voir les services", alt: "Tip Top Media, studio créatif à Cotonou", bg: "#7c2f1c", fg: "#ffffff" },
   { key: "kadans", advertiser: "Kadans.ai", link: "https://kadans-ai.com/", headline: "Le temps *manque* pour vos réseaux ?", tagline: "Kadans.ai prépare vos publications du mois. Vous validez, il publie à l'heure.", cta: "Essai gratuit", alt: "Kadans.ai, vos réseaux sociaux préparés et validés par vous", bg: "#16363a", fg: "#ffffff" },
 ];
+/* Le voyage de l'accueil, « Le pays vous attend » : une étape par partenaire, dans l'ordre de la route.
+   Créées une seule fois : ensuite, l'équipe les change dans la régie et ce script n'y touche plus. */
+const ETAPES = [
+  { key: "edv", place: "Le billet", photo: "billet", headline: "Cotonou est au bout du vol", tagline: "Trouvez votre agence dans l'annuaire des Entreprises du Voyage.", photoCredit: "Harry Knight, CC0", photoSource: "https://commons.wikimedia.org/wiki/File:In_flight_above_scattered_clouds_(Unsplash).jpg" },
+  { key: "petit-train", place: "Cotonou", photo: "cotonou", headline: "Faites le tour de la ville en petit train", tagline: "Monuments, bord de mer, sourires : 30 minutes ou 1 heure de balade commentée." },
+  { key: "dahomey-discovery", place: "Abomey", photo: "abomey", headline: "Marchez dans la cour des rois", tagline: "Dahomey Discovery compose votre circuit sur mesure, transferts compris." },
+  { key: "bonne-arrivee", place: "Grand-Popo", photo: "grand-popo", headline: "Posez-vous face à l'océan", tagline: "Plages, villages, festivals : Bonne Arrivée vous aide à préparer la suite.", photoCredit: "Sampo Kiviniemi, CC BY-SA 4.0", photoSource: "https://commons.wikimedia.org/wiki/File:Coast_of_Benin_in_Grand-Popo.jpg" },
+  { key: "wanilo", place: "Au micro", photo: "studio", headline: "Racontez votre retour au pays", tagline: "Un podcast avec les parents, un portrait de famille : le studio Wanilo est prêt." },
+  { key: "tip-top", place: "Le film", photo: "film", headline: "Gardez le Bénin vu du ciel", tagline: "Vidéo, drone, photo : Tip Top Media en fait un film à partager." },
+];
 const SLOTS: BannerSlot[] = ["TOP", "SIDE", "MID", "BOTTOM"];
 
 async function main() {
@@ -28,6 +38,15 @@ async function main() {
     if (existing) { await db.banner.update({ where: { id: existing.id }, data }); updated++; }
     else { await db.banner.create({ data: { ...data, title, startsAt: new Date() } }); created++; }
   }
+  let etapes = 0;
+  for (const [k, e] of ETAPES.entries()) {
+    const s = SITES.find((x) => x.key === e.key)!;
+    const title = `Maison — ${s.advertiser} — VOYAGE`;
+    if (await db.banner.count({ where: { title } })) continue;
+    await db.banner.create({ data: { title, advertiser: s.advertiser, slot: "VOYAGE", kind: "CARD", place: e.place, rank: k + 1, image: `/pub/${s.key}-logo.png`, photo: `/pub/voyage/${e.photo}.jpg`, photoCredit: e.photoCredit, photoSource: e.photoSource, alt: s.alt, headline: e.headline, tagline: e.tagline, cta: s.cta, link: s.link, house: true, status: "PUBLISHED", startsAt: new Date() } });
+    etapes++;
+  }
+  console.log(`Voyage de l'accueil : ${etapes} étapes créées.`);
   console.log(`Campagnes maison : ${created} créées, ${updated} mises à jour (${SITES.length} sites × ${SLOTS.length} emplacements).`);
 }
 main().then(() => process.exit(0), (e) => { console.error(e); process.exit(1); });

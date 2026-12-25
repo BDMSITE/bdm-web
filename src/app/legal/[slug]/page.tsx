@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteHeader, SiteFooter, PageBanner } from "@/components/site/chrome";
 import { volets } from "@/lib/volets";
+import { etapesVoyage } from "@/lib/pub";
 import charte from "@/content/charte-communaute.json";
 
 /* Pages légales — version 1 rédigée par le prestataire à partir du
@@ -103,7 +104,10 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
   const page = Object.hasOwn(PAGES, slug) ? PAGES[slug] : undefined;
   if (!page) notFound();
   /* Les licences Creative Commons des photos de l'accueil demandent de citer l'auteur : c'est ici. */
-  const photos = slug === "mentions-legales" ? (await volets()).filter((v) => v.credit) : [];
+  const photos = slug !== "mentions-legales" ? [] : [
+    ...(await volets()).map((v) => ({ cle: v.cle as string, titre: v.titre, credit: v.credit, source: v.source })),
+    ...(await etapesVoyage()).map((e) => ({ cle: e.id, titre: e.place ?? e.advertiser, credit: e.photoCredit, source: e.photoSource })),
+  ].filter((v) => v.credit);
 
   return (
     <>
@@ -133,7 +137,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
           {photos.length > 0 && (
             <section id="credits-photo" className="scroll-mt-24">
               <h2 className="section-title mt-8 text-2xl">Crédits photo</h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink">Photos en haut de la page d&apos;accueil, recadrées. Les crédits des autres photos figurent sur leur page.</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink">Photos de la page d&apos;accueil, recadrées. Les crédits des autres photos figurent sur leur page.</p>
               <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink">
                 {photos.map((v) => (
                   <li key={v.cle}>« {v.titre} » : {v.source ? <a href={v.source} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:text-primary-dark">{v.credit}</a> : v.credit}</li>

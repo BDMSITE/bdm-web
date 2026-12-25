@@ -8,6 +8,8 @@ import { LiveTicker } from "@/components/site/live-ticker";
 import { MapBand } from "@/components/site/map-band";
 import { ContentCard, contentMeta } from "@/components/site/content";
 import { VoletsAccueil } from "@/components/site/volets-accueil";
+import { VoyageAccueil } from "@/components/site/voyage-accueil";
+import { etapesVoyage } from "@/lib/pub";
 import { PhraseAccueil } from "@/components/site/phrase-accueil";
 import { enPays, normalizeCountry } from "@/lib/pays";
 import { volets } from "@/lib/volets";
@@ -33,7 +35,7 @@ const LIEN = "inline-flex min-h-11 items-center gap-2 font-bold underline decora
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ carte?: Param }> }) {
   const theme = un((await searchParams).carte);
-  const [session, memoire, entraide, une, articles, offres, adresses, bonsPlans, agenda, experts, counts, carte, voeux, manques] = await Promise.all([
+  const [session, memoire, entraide, une, articles, offres, adresses, bonsPlans, agenda, experts, counts, carte, voeux, manques, etapes] = await Promise.all([
     auth(),
     listContents({ types: ["MEMORY_PLACE"], take: 6 }),
     listContents({ types: ["HELP_REQUEST"], take: 6 }),
@@ -48,6 +50,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
     mapData(),
     affiche(),
     enviesAccueil(),
+    etapesVoyage(),
   ]);
 
   /* La fête annonce le prochain événement, les lieux leur nombre : le reste est dans lib/volets.ts. */
@@ -145,6 +148,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             </div>
           </section>
         )}
+
+        {/* Le voyage au pays, une étape par partenaire (régie, emplacement « Étape du voyage »). */}
+        <VoyageAccueil etapes={etapes} />
 
         {/* Entraide */}
         {entraide.items.length > 0 && (

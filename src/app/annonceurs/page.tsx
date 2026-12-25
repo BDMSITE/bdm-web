@@ -9,7 +9,7 @@ export const metadata = metaPage("/annonceurs", "Annonceurs & partenaires", "Emp
    d'audience ni tarifs inventés — « tarifs communiqués sur demande ». */
 
 const FORMATS = [
-  ...SLOTS.map((s) => ({ t: s.label, d: `${s.where} Format ${s.desktop.w}×${s.desktop.h} px (mobile ${s.mobile.w}×${s.mobile.h}). Visuel fourni ou carte générée à vos couleurs.` })),
+  ...SLOTS.map((s) => ({ t: s.label, d: s.code === "VOYAGE" ? `${s.where} Votre photo, votre logo et une phrase.` : `${s.where} Format ${s.desktop.w}×${s.desktop.h} px (mobile ${s.mobile.w}×${s.mobile.h}). Visuel fourni ou carte générée à vos couleurs.` })),
   { t: "Contenu partenaire", d: "Article ou dossier publié dans le magazine, clairement signalé comme contenu partenaire." },
   { t: "Bon plan", d: "Votre offre de réduction publiée dans la rubrique Bons plans, avec votre code et vos conditions." },
 ];

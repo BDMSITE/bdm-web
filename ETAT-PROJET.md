@@ -42,6 +42,11 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
+- **« Le pays vous attend » : voyage animé sur l'accueil (F-178, 25/12/2026) — PRÊT, PAS EN LIGNE.** Un zémidjan roule seul
+  d'étape en étape (Le billet, Cotonou, Abomey, Grand-Popo, Au micro, Le film), chaque étape présente un partenaire
+  (`components/site/voyage-accueil.tsx`). Une étape = une campagne de la régie, emplacement « Étape du voyage » (nom, ordre,
+  photo, crédit, dates, statistiques). **Ordre de mise en ligne : 1. migration `20261225120000_etapes_voyage` sur Neon ;
+  2. déploiement ; 3. `pnpm pub:maison`** (crée les six étapes, jamais réécrites ensuite).
 - **Phrase à compléter sous les photos de l'accueil et nouveau modèle de pub (F-176, F-177) — EN LIGNE le 25/12/2026.**
   « Je vis en France, il me manque des gens du pays » : deux listes mènent à la rubrique filtrée par pays, avec le vrai
   nombre (`phrase-accueil.tsx`, `enviesAccueil` dans `lib/content.ts`). Crédits des photos déplacés dans les mentions

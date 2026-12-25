@@ -496,6 +496,7 @@ enum BannerSlot {
   SIDE // pavé latéral 300×250
   MID // pavé milieu accueil 728×90
   BOTTOM // bannière bas de page 970×90
+  VOYAGE // étape du voyage animé de l'accueil
 }
 
 enum BannerKind {
@@ -528,6 +529,10 @@ model Banner {
   cta         String? // CARD : texte du bouton (défaut « Découvrir »)
   bg          String? // CARD : fond (hex)
   fg          String? // CARD : texte (hex)
+  place       String? // VOYAGE : nom de l'étape (« Abomey »)
+  rank        Int? // VOYAGE : ordre sur la route
+  photoCredit String? // auteur et licence d'une photo libre
+  photoSource String?
   link        String
   house       Boolean      @default(false)
   status      BannerStatus @default(DRAFT)

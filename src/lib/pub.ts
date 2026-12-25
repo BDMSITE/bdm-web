@@ -35,6 +35,18 @@ async function eligible(slot: BannerSlot, ctx: { section?: string; country?: str
   return vendues.length ? vendues : cible.filter((b) => b.house);
 }
 
+/** Étapes du voyage de l'accueil, dans l'ordre de la route. Vendues et maison y cohabitent. */
+export async function etapesVoyage() {
+  const now = new Date();
+  return db.banner.findMany({
+    where: { slot: "VOYAGE", kind: "CARD", place: { not: null }, status: "PUBLISHED", startsAt: { lte: now }, OR: [{ endsAt: null }, { endsAt: { gte: now } }] },
+    orderBy: [{ rank: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
+    take: 8,
+    select: { id: true, place: true, advertiser: true, alt: true, headline: true, tagline: true, cta: true, image: true, photo: true, photoCredit: true, photoSource: true },
+  });
+}
+export type EtapeVoyage = Awaited<ReturnType<typeof etapesVoyage>>[number];
+
 /** Une seule campagne (tirage pondéré) — pour les usages sans carrousel. */
 export async function pickBanner(slot: BannerSlot, ctx: { section?: string; country?: string } = {}): Promise<PubBanner | null> {
   const pool = await eligible(slot, ctx);

@@ -24,6 +24,7 @@ export function BannerForm({ banner }: { banner?: Banner }) {
   const [slot, setSlot] = useState(banner?.slot ?? "SIDE");
   const invalid = (c: string) => (state.champ === c ? true : undefined);
   const spec = SLOTS.find((s) => s.code === slot)!;
+  const voyage = slot === "VOYAGE";
 
   return (
     <form action={action} className="space-y-6">
@@ -42,7 +43,7 @@ export function BannerForm({ banner }: { banner?: Banner }) {
         </div>
         <div>
           <label htmlFor="slot" className={LABEL}>Emplacement *</label>
-          <Liste id="slot" name="slot" value={slot} onChange={(e) => setSlot(e.target.value as typeof slot)} className={INPUT}>
+          <Liste id="slot" name="slot" value={slot} onChange={(e) => { const s = e.target.value as typeof slot; setSlot(s); if (s === "VOYAGE") setKind("CARD"); }} className={INPUT}>
             {SLOTS.map((s) => <option key={s.code} value={s.code}>{s.label} — {s.desktop.w}×{s.desktop.h}</option>)}
           </Liste>
           <p className="mt-1 text-xs text-muted">{spec.where} Mobile : {spec.mobile.w}×{spec.mobile.h}.</p>
@@ -53,11 +54,27 @@ export function BannerForm({ banner }: { banner?: Banner }) {
         </div>
       </div>
 
+      {voyage && (
+        <fieldset className="grid gap-4 border border-line p-4 sm:grid-cols-2">
+          <legend className="px-1 text-sm font-bold">Étape du voyage</legend>
+          <div>
+            <label htmlFor="place" className={LABEL}>Nom de l&apos;étape *</label>
+            <input id="place" name="place" required maxLength={16} defaultValue={banner?.place ?? ""} aria-invalid={invalid("place")} className={INPUT} placeholder="Ex. Abomey" />
+            <p className="mt-1 text-xs text-muted">Écrit en très grand sur l&apos;accueil : un lieu ou un moment, en un ou deux mots.</p>
+          </div>
+          <div>
+            <label htmlFor="rank" className={LABEL}>Ordre sur la route</label>
+            <input id="rank" name="rank" type="number" min={1} max={20} defaultValue={banner?.rank ?? ""} aria-invalid={invalid("rank")} className={INPUT} placeholder="1 = première étape" />
+            <p className="mt-1 text-xs text-muted">Vide : à la fin. Huit étapes au plus s&apos;affichent, et il en faut au moins deux.</p>
+          </div>
+        </fieldset>
+      )}
+
       <fieldset className="border border-line p-4">
         <legend className="px-1 text-sm font-bold">Modèle</legend>
         <div className="flex flex-wrap gap-4 text-sm">
           <label className="flex items-center gap-2"><input type="radio" name="kind" value="CARD" checked={kind === "CARD"} onChange={() => setKind("CARD")} className="accent-primary" /> Carte générée (logo + accroche + couleur)</label>
-          <label className="flex items-center gap-2"><input type="radio" name="kind" value="IMAGE" checked={kind === "IMAGE"} onChange={() => setKind("IMAGE")} className="accent-primary" /> Visuel fourni ({spec.desktop.w}×{spec.desktop.h})</label>
+          {!voyage && <label className="flex items-center gap-2"><input type="radio" name="kind" value="IMAGE" checked={kind === "IMAGE"} onChange={() => setKind("IMAGE")} className="accent-primary" /> Visuel fourni ({spec.desktop.w}×{spec.desktop.h})</label>}
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
@@ -76,8 +93,8 @@ export function BannerForm({ banner }: { banner?: Banner }) {
             <div className="space-y-3">
               <div>
                 <label htmlFor="headline" className={LABEL}>Titre de la carte</label>
-                <input id="headline" name="headline" defaultValue={banner?.headline ?? ""} maxLength={80} className={INPUT} placeholder="Ex. Cotonou vous *manque* ?" />
-                <p className="mt-1 text-xs text-muted">Un mot entre étoiles, *comme ceci*, s&apos;affiche en jaune manuscrit. Vide : le nom de l&apos;annonceur.</p>
+                <input id="headline" name="headline" defaultValue={banner?.headline ?? ""} maxLength={80} className={INPUT} placeholder={voyage ? "Ex. Marchez dans la cour des rois" : "Ex. Cotonou vous *manque* ?"} />
+                <p className="mt-1 text-xs text-muted">{voyage ? "La phrase sous le nom de l'étape." : "Un mot entre étoiles, *comme ceci*, s'affiche en jaune manuscrit."} Vide : le nom de l&apos;annonceur.</p>
               </div>
               <div>
                 <label htmlFor="tagline" className={LABEL}>Accroche</label>
@@ -93,7 +110,13 @@ export function BannerForm({ banner }: { banner?: Banner }) {
                 <input name="photo" aria-label="Adresse de la photo en ligne" type="text" inputMode="url" defaultValue={banner?.photo ?? ""} className={`${INPUT} mt-2`} placeholder="…ou adresse d'une photo en ligne" />
                 <p className="mt-1 text-xs text-muted">Affichée entière, sans texte dessus. Sans photo, le logo prend sa place en grand.</p>
               </div>
-              <div className="flex gap-4">
+              <div>
+                <label htmlFor="photoCredit" className={LABEL}>Crédit de la photo (facultatif)</label>
+                <input id="photoCredit" name="photoCredit" defaultValue={banner?.photoCredit ?? ""} maxLength={200} className={INPUT} placeholder="Ex. Awa Dossou, CC BY-SA 4.0" />
+                <input name="photoSource" aria-label="Page d'origine de la photo" type="url" defaultValue={banner?.photoSource ?? ""} aria-invalid={invalid("photoSource")} maxLength={500} className={`${INPUT} mt-2`} placeholder="Page d'origine de la photo (https://)" />
+                <p className="mt-1 text-xs text-muted">Pour une photo trouvée sur Internet : le nom s&apos;affiche dans les mentions légales.</p>
+              </div>
+              <div className={voyage ? "hidden" : "flex gap-4"}>
                 <label className="flex items-center gap-2 text-sm font-bold">Fond <input name="bg" type="color" defaultValue={banner?.bg ?? "#0b3d2e"} className="h-8 w-12 cursor-pointer border border-line" /></label>
                 <label className="flex items-center gap-2 text-sm font-bold">Texte <input name="fg" type="color" defaultValue={banner?.fg ?? "#ffffff"} className="h-8 w-12 cursor-pointer border border-line" /></label>
               </div>
@@ -115,7 +138,7 @@ export function BannerForm({ banner }: { banner?: Banner }) {
           <label htmlFor="endsAt" className={LABEL}>Fin <span className="font-normal text-muted">(vide = sans fin)</span></label>
           <input id="endsAt" name="endsAt" type="date" defaultValue={iso(banner?.endsAt)} aria-invalid={invalid("endsAt")} className={INPUT} />
         </div>
-        <div>
+        <div className={voyage ? "hidden" : undefined}>
           <label htmlFor="weight" className={LABEL}>Poids de rotation (1-10)</label>
           <input id="weight" name="weight" type="number" min={1} max={10} defaultValue={banner?.weight ?? 1} className={INPUT} />
         </div>

@@ -42,7 +42,7 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
-- **Bas du pied de page réorganisé (25/12/2026) — en attente de mise en ligne.** Copyright et signature dans une bande
+- **Bas du pied de page réorganisé — EN LIGNE le 25/12/2026.** Copyright et signature dans une bande
   foncée tout en bas, sur toute la largeur ; logo HCBE et liens institutionnels centrés au-dessus, sans vide.
 - **Signature « Site créé par Tip Top Media » au pied de page — EN LIGNE le 25/12/2026.** Logo et lien
   vers tip-top-media.com, sur toutes les pages. Mentions légales : Tip Top Media remplace JOJO.DEV's (25/12/2026).

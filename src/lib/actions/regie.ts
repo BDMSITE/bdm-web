@@ -41,7 +41,7 @@ const fields = z.object({
   image: optImage,
   imageMobile: optImage,
   photo: optImage,
-  place: optText(16),
+  place: optText(20),
   rank: z.preprocess(vide, z.coerce.number({ error: "Ordre de l'étape : un nombre de 1 à 20" }).int().min(1, "Ordre de l'étape : un nombre de 1 à 20").max(20, "Ordre de l'étape : un nombre de 1 à 20").optional()),
   photoCredit: optText(200),
   photoSource: z.preprocess(vide, z.string().trim().max(500).regex(/^https?:\/\/\S+$/i, "Page d'origine de la photo : adresse invalide (https://…)").optional()),
@@ -84,7 +84,7 @@ async function buildData(d: Fields, formData: FormData, id: string | undefined):
   if (endsAt && endsAt < startsAt) return refus("La fin doit suivre le début.", "endsAt");
   if (d.status === "PUBLISHED" && endsAt && endsAt < new Date()) return refus("La date de fin est déjà passée : changez-la pour diffuser la campagne.", "endsAt");
   if (slot === "VOYAGE" && d.kind !== "CARD") return refus("Une étape du voyage se fait en « carte » : photo, titre et logo.");
-  if (slot === "VOYAGE" && !d.place) return refus("Donnez un nom à l'étape, par exemple « Abomey ».", "place");
+  if (slot === "VOYAGE" && !d.place) return refus("Donnez un nom à l'étape, par exemple « Visiter Ouidah ».", "place");
   const envoye = (nom: string) => { const f = formData.get(nom); return f instanceof File && f.size > 0; };
   if (d.kind === "IMAGE" && !envoye("imageFile") && !d.image) return refus("Un visuel est obligatoire pour une campagne « image ».", "image");
 

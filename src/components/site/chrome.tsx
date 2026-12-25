@@ -136,6 +136,7 @@ const Yt = (p: BrandProps) => (
   </svg>
 );
 
+/* Cinq colonnes : c'est ce qui tient sur une seule rangée dès 1024 px. */
 const SITEMAP: { title: string; href: string; links: { label: string; href: string }[] }[] = [
   {
     title: "Magazine",
@@ -169,9 +170,15 @@ const SITEMAP: { title: string; href: string; links: { label: string; href: stri
       { label: "Déposer une offre", href: "/publier?type=JOB" },
     ],
   },
-  { title: "Bonnes adresses", href: "/adresses", links: [] },
-  { title: "Agenda", href: "/agenda", links: [] },
-  { title: "Bons plans", href: "/bons-plans", links: [] },
+  {
+    title: "Sorties & adresses",
+    href: "/agenda",
+    links: [
+      { label: "Agenda", href: "/agenda" },
+      { label: "Bonnes adresses", href: "/adresses" },
+      { label: "Bons plans", href: "/bons-plans" },
+    ],
+  },
   {
     title: "Pratique",
     href: "/annonces",
@@ -218,10 +225,10 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
     <footer className={fresque ? "mt-16" : ""}>
       {fresque && <BottomPageBox />}
       <div className={`wax-bg-soft bg-primary-darker text-white ${fresque ? "" : "border-t border-white/20"}`}>
-      <div className="w-full px-6 pb-10 pt-14 lg:px-10">
+      <div className="mx-auto w-full max-w-[100rem] px-6 pb-10 pt-14 lg:px-10">
         {/* Rangée 1 : identité | plan du site */}
-        <div className="grid gap-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
-          <div>
+        <div className="grid gap-12 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-14">
+          <div className="lg:max-xl:flex lg:max-xl:items-center lg:max-xl:justify-between lg:max-xl:gap-8">
             <Link href="/" className="inline-block">
               <span className="block font-display text-[1.6rem] font-extrabold leading-none">
                 Béninois
@@ -229,12 +236,12 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
               <span className="block font-script text-[1.5rem] leading-none text-accent">
                 du Monde
               </span>
-              <span className="mt-2 block text-[0.65rem] uppercase tracking-[0.25em] text-white/70">
+              <span className="mt-2 block whitespace-nowrap text-[0.65rem] uppercase tracking-[0.17em] text-white/70">
                 Le réseau de la diaspora béninoise
               </span>
             </Link>
 
-            <ul className="mt-7 flex items-center gap-3">
+            <ul className="mt-7 flex items-center gap-3 lg:max-xl:mt-0">
               {socials.filter((s) => !["tiktok", "whatsapp"].includes(s.key) || s.url).map((s) => (
                 <li key={s.label}>
                   <a
@@ -253,7 +260,7 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
 
             <Link
               href="/compte/alertes"
-              className="mt-6 inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-accent px-4 py-2.5 text-xs font-bold tracking-wider text-ink hover:bg-accent-dark"
+              className="mt-6 inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-accent lg:max-xl:mt-0 px-4 py-2.5 text-xs font-bold tracking-wider text-ink hover:bg-accent-dark"
             >
               <Bell aria-hidden className="h-4 w-4" /> Gérer mes alertes
             </Link>
@@ -261,7 +268,7 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
 
           <nav
             aria-label="Plan du site"
-            className="hidden flex-wrap gap-x-12 gap-y-10 sm:flex"
+            className="hidden grid-cols-3 gap-x-6 gap-y-10 sm:grid lg:grid-cols-[repeat(5,auto)] lg:justify-between"
           >
             {SITEMAP.map((col) => (
               <div key={col.title}>
@@ -294,19 +301,19 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
         <div className="my-10 h-px w-full bg-white/10" />
 
         {/* Rangée 2 : partenaires | liens institutionnels */}
-        <div className="grid items-start gap-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
-          <div>
+        <div className="grid items-start gap-10 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-14">
+          <div className="lg:max-xl:order-2 lg:max-xl:flex lg:max-xl:items-center lg:max-xl:gap-6">
             <p className="text-[0.68rem] font-extrabold tracking-[0.2em] text-accent">Partenaire officiel</p>
-            <Link href="/hcbe" className="mt-3 inline-block bg-white p-3 transition hover:bg-paper-2" aria-label="Le HCBE, partenaire officiel de Béninois du Monde">
+            <Link href="/hcbe" className="mt-3 inline-block shrink-0 bg-white p-3 lg:max-xl:mt-0 transition hover:bg-paper-2" aria-label="Le HCBE, partenaire officiel de Béninois du Monde">
               <Image src="/images/logo-hcbe.png" alt="Haut Conseil des Béninois de l'Extérieur" width={240} height={85} className="h-auto w-[240px]" />
             </Link>
-            <p className="mt-3 max-w-[280px] text-xs leading-relaxed text-white/70">
+            <p className="mt-3 max-w-[280px] text-xs lg:max-xl:mt-0 leading-relaxed text-white/70">
               Le Haut Conseil des Béninois de l&apos;Extérieur, partenaire officiel de Béninois du Monde.
             </p>
           </div>
 
           <div>
-            <ul className="flex flex-wrap gap-x-9 gap-y-3 text-[0.9rem] font-semibold">
+            <ul className="flex flex-wrap gap-x-9 gap-y-3 text-[0.9rem] font-semibold lg:flex-nowrap lg:justify-between lg:gap-x-3">
               {[
                 { label: "Contact", href: "/contact" },
                 { label: "Newsletter", href: "/newsletter" },

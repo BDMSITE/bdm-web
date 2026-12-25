@@ -7,7 +7,7 @@ import { clickHref } from "@/lib/pub-slots";
 import { typo } from "@/lib/typo";
 import type { EtapeVoyage } from "@/lib/pub";
 
-/* « Le pays vous attend » : un zémidjan roule d'étape en étape, et la photo change quand il arrive.
+/* « Préparez votre voyage au pays » : un zémidjan roule d'étape en étape, et la photo change quand il arrive.
    Chaque étape est une campagne de la régie (emplacement VOYAGE), comptée comme les autres publicités.
    Le voyage avance seul quand la section est à l'écran ; il s'arrête sur le bouton pause, quand on lit
    une étape à la souris ou au clavier, et ne démarre pas si l'on préfère moins d'animations.
@@ -94,15 +94,17 @@ export function VoyageAccueil({ etapes }: { etapes: EtapeVoyage[] }) {
         onFocus={(e) => { if (e.target.matches(":focus-visible")) setLecture(true); }}
         onBlur={() => setLecture(false)}
       >
-        <h2 id="t-voyage" className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
-          Le pays vous <span className="font-script text-[1.3em] font-bold leading-[0.8] text-accent">attend</span>
+        <h2 id="t-voyage" className="text-balance font-display text-3xl font-extrabold leading-tight sm:text-4xl">
+          Préparez votre voyage au <span className="font-script text-[1.3em] font-bold leading-[0.8] text-accent">pays</span>
         </h2>
+        <p className="mt-3 text-pretty leading-relaxed text-white/90">{n} étapes, et un partenaire pour vous aider à chacune.</p>
         <div className="voyage-etapes">
           {etapes.map((e, k) => (
             <div key={e.id} className="voyage-etape" data-ici={k === i} inert={k !== i} aria-hidden={k !== i}>
-              <p className="voyage-lieu font-display font-extrabold"><span>{typo(e.place ?? "")}</span></p>
-              <h3 className="mt-4 text-balance font-display text-2xl font-bold leading-snug">{typo((e.headline ?? e.advertiser).replaceAll("*", ""))}</h3>
-              {e.tagline && <p className="mt-2 max-w-[40ch] text-pretty leading-relaxed text-white/90">{typo(e.tagline)}</p>}
+              <p className="font-bold text-accent">Étape {k + 1} sur {n}</p>
+              <h3 className="voyage-lieu font-display font-extrabold"><span>{typo(e.place ?? "")}</span></h3>
+              <p className="mt-3 text-pretty text-lg font-bold leading-snug">{typo((e.headline ?? e.advertiser).replaceAll("*", ""))}</p>
+              {e.tagline && <p className="mt-1.5 max-w-[44ch] text-pretty leading-relaxed text-white/90">{typo(e.tagline)}</p>}
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <a href={clickHref(e.id)} target="_blank" rel="noopener nofollow sponsored" aria-label={`${e.cta ?? "Découvrir"} : ${e.advertiser} (publicité, nouvel onglet)`} className="inline-flex min-h-12 items-center gap-2 rounded bg-accent px-6 font-bold text-ink hover:bg-accent-dark">
                   {e.cta ?? "Découvrir"} <ArrowRight aria-hidden className="h-4 w-4" />
@@ -131,6 +133,7 @@ export function VoyageAccueil({ etapes }: { etapes: EtapeVoyage[] }) {
                 </span>
               )}
               <button type="button" onPointerEnter={() => setVise(k)} onFocus={() => setVise(k)} onClick={() => aller(k)} aria-current={k === i ? "step" : undefined} aria-label={`Étape ${k + 1} sur ${n} : ${e.place}`}>
+                <span aria-hidden className="voyage-numero">{k + 1}</span>
                 <span className="max-lg:hidden">{e.place}</span>
               </button>
             </li>

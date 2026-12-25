@@ -241,7 +241,7 @@ Tous les e-mails utilisent un gabarit maison unique (bande tricolore, fresque, b
 | F-175 | Haut de l'accueil : une question et cinq photos qui ouvrent chacune une rubrique (survol, doigt ou clavier), photos et crédits modifiables par l'équipe, retour à la photo d'origine | / · Admin → Diffuser → Photos de l'accueil | V · E | ✅ |
 | F-176 | Accueil : phrase à compléter « Je vis…, il me manque… », qui ouvre la rubrique du bon pays avec le nombre réel de résultats | / | V | ✅ |
 | F-177 | Pubs « carte » : photo entière coupée en biais, logo, mot du titre en jaune manuscrit (entre étoiles), case « Il manque votre logo ? » chez les partenaires | Admin → Diffuser → Publicités | V · E | ✅ |
-| F-178 | Accueil : « Le pays vous attend », voyage animé d'étape en étape, une étape par partenaire (nom, ordre, photo, dates et statistiques dans la régie) | / · Admin → Diffuser → Publicités | V · E | ✅ |
+| F-178 | Accueil : « Préparez votre voyage au pays », voyage animé d'étape en étape, une étape par partenaire (nom, ordre, photo, dates et statistiques dans la régie) | / · Admin → Diffuser → Publicités | V · E | ✅ |
 
 ## L. En attente de décision ou non engagé
 

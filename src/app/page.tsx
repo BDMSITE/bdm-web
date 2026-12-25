@@ -284,7 +284,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         </section>
 
         {/* Un seul bloc pour toutes les rubriques encore vides */}
-        {aOuvrir.length > 0 && (
+        {aOuvrir.length === 1 && (
+          <section className="wax-bg bg-primary-darker text-white" aria-labelledby="t-premier">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-12 gap-y-7 px-4 py-14">
+              <div className="max-w-2xl">
+                <h2 id="t-premier" className="text-balance font-display text-3xl font-extrabold leading-tight sm:text-4xl">
+                  {aOuvrir[0].titre}&nbsp;: soyez le <span className="font-script text-[1.3em] font-bold leading-[0.8] text-accent">premier</span>
+                </h2>
+                <p className="mt-3 text-pretty text-lg leading-relaxed text-white/90">{aOuvrir[0].texte}</p>
+              </div>
+              <Link href={aOuvrir[0].href} className={`${BOUTON} bg-accent text-ink hover:bg-accent-dark`}>{aOuvrir[0].action}</Link>
+            </div>
+          </section>
+        )}
+        {aOuvrir.length > 1 && (
           <section className="wax-bg bg-primary-darker text-white" aria-labelledby="t-premier">
             <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-14 lg:py-20">
               <div>

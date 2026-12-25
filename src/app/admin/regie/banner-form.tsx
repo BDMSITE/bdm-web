@@ -59,8 +59,8 @@ export function BannerForm({ banner }: { banner?: Banner }) {
           <legend className="px-1 text-sm font-bold">Étape du voyage</legend>
           <div>
             <label htmlFor="place" className={LABEL}>Nom de l&apos;étape *</label>
-            <input id="place" name="place" required maxLength={16} defaultValue={banner?.place ?? ""} aria-invalid={invalid("place")} className={INPUT} placeholder="Ex. Abomey" />
-            <p className="mt-1 text-xs text-muted">Écrit en très grand sur l&apos;accueil : un lieu ou un moment, en un ou deux mots.</p>
+            <input id="place" name="place" required maxLength={20} defaultValue={banner?.place ?? ""} aria-invalid={invalid("place")} className={INPUT} placeholder="Ex. Visiter Ouidah" />
+            <p className="mt-1 text-xs text-muted">Ce que l&apos;on fait à cette étape, en commençant par un verbe : « Visiter Ouidah ».</p>
           </div>
           <div>
             <label htmlFor="rank" className={LABEL}>Ordre sur la route</label>

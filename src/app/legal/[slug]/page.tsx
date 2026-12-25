@@ -106,7 +106,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
   /* Les licences Creative Commons des photos de l'accueil demandent de citer l'auteur : c'est ici. */
   const photos = slug !== "mentions-legales" ? [] : [
     ...(await volets()).map((v) => ({ cle: v.cle as string, titre: v.titre, credit: v.credit, source: v.source })),
-    ...(await etapesVoyage()).map((e) => ({ cle: e.id, titre: e.place ?? e.advertiser, credit: e.photoCredit, source: e.photoSource })),
+    ...(await etapesVoyage()).map((e) => ({ cle: e.id, titre: `${e.place ?? e.advertiser} (voyage de l'accueil)`, credit: e.photoCredit, source: e.photoSource })),
   ].filter((v) => v.credit);
 
   return (

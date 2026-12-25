@@ -107,7 +107,7 @@ export const TACHES: Tache[] = [
   { label: "Ajouter une section locale", ou: "Le HCBE", href: "/admin/sections", mots: "bureau pays region responsable" },
   { label: "Ajouter une ambassade ou un consulat", ou: "Le HCBE", href: "/admin/consulats", mots: "representation adresse telephone" },
   { label: "Souhaiter une fête ou faire une grande annonce sur l'accueil", ou: "Diffuser", href: "/admin/affiche", mots: "affiche voeux noel nouvel an fete image popup fenetre flyer" },
-  { label: "Changer les étapes du voyage de l'accueil", ou: "Diffuser", href: "/admin/regie", mots: "le pays vous attend route zemidjan etape partenaire photo abomey grand-popo cotonou" },
+  { label: "Changer les étapes du voyage de l'accueil", ou: "Diffuser", href: "/admin/regie", mots: "preparez votre voyage au pays route zemidjan etape partenaire photo abomey grand-popo cotonou" },
   { label: "Changer les photos en haut de l'accueil", ou: "Diffuser", href: "/admin/accueil", mots: "image couverture page principale table fete gens lieux rentrer manque" },
   { label: "Écrire et envoyer la lettre d'information", ou: "Diffuser", href: "/admin/newsletter", mots: "newsletter mail email abonnes" },
   { label: "Gérer les publicités et partenaires", ou: "Diffuser", href: "/admin/regie", mots: "regie campagne banniere annonceur" },

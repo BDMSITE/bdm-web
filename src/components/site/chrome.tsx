@@ -332,9 +332,29 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-xs tracking-wide text-white/70">
-              © {new Date().getFullYear()} Béninois du Monde — HCBE. Tous droits réservés.
-            </p>
+            <div className="mt-6 flex flex-col gap-x-8 gap-y-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs tracking-wide text-white/70">
+                © {new Date().getFullYear()} Béninois du Monde — HCBE. Tous droits réservés.
+              </p>
+              {/* Signature du créateur du site : logo noir, passé en blanc sur le fond vert. */}
+              <a
+                href="https://tip-top-media.com/"
+                target="_blank"
+                rel="noopener"
+                aria-label="Site créé par Tip Top Media (nouvelle fenêtre)"
+                className="group inline-flex min-h-11 shrink-0 items-center gap-3 self-start whitespace-nowrap text-xs tracking-wide text-white/70 transition-colors hover:text-accent sm:self-auto"
+              >
+                Site créé par
+                <Image
+                  src="/pub/tip-top-logo.png"
+                  alt=""
+                  width={615}
+                  height={168}
+                  sizes="118px"
+                  className="h-8 w-auto opacity-90 invert transition-opacity group-hover:opacity-100"
+                />
+              </a>
+            </div>
           </div>
         </div>
       </div>

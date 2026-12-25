@@ -42,6 +42,8 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
+- **Signature « Site créé par Tip Top Media » au pied de page (25/12/2026) — en attente de mise en ligne.** Logo et lien
+  vers tip-top-media.com, sur toutes les pages. Les mentions légales citent toujours JOJO.DEV's (à confirmer par Josué).
 - **Accueil plus clair — EN LIGNE le 25/12/2026.** Voyage renommé « Préparez votre voyage au pays », étapes
   numérotées avec un verbe (« Réserver le vol »…) ; partenaires en damier (« Avec eux, le pays est plus proche », logo +
   activité, tirée du texte alternatif de la campagne) ; pied de page en cinq colonnes, une seule rangée dès 1024 px.

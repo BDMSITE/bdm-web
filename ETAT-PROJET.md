@@ -42,7 +42,7 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
-- **Nouveau haut de l'accueil, « Qu'est-ce qui vous manque du pays ? » (F-175, 25/12/2026) — PRÊT, PAS EN LIGNE** (aucune migration).
+- **Nouveau haut de l'accueil, « Qu'est-ce qui vous manque du pays ? » (F-175, 25/12/2026) — EN LIGNE (commit b1f6a77)**, aucune migration.
   Cinq photos cliquables remplacent la fresque : la table, la fête, les lieux, les gens, rentrer (`src/lib/volets.ts`,
   `volets-accueil.tsx`, styles `.volet` dans `globals.css`). Photos libres et créditées (Wikimedia Commons) dans
   `public/images/accueil/`. L'équipe change chaque photo dans Admin → Diffuser → Photos de l'accueil (`SiteSetting`,

@@ -48,10 +48,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   ]);
 
   /* La fête annonce le prochain événement, les lieux leur nombre : le reste est dans lib/volets.ts. */
-  const prochain = agenda.items[0];
+  /* Une exposition déjà commencée n'est pas « le prochain rendez-vous » : elle ne sert que s'il n'y a rien d'autre. */
+  const hier = new Date(new Date().getTime() - 864e5);
+  const aVenir = agenda.items.find((e) => e.event && e.event.startsAt >= hier);
+  const prochain = aVenir ?? agenda.items[0];
   const nbLieux = counts.byType.MEMORY_PLACE ?? 0;
   const photos = await volets({
-    ...(prochain ? { fete: `Prochain rendez-vous : ${typo(prochain.title)}${prochain.city ? ` (${prochain.city})` : ""}.` } : {}),
+    ...(prochain ? { fete: `${aVenir ? "Prochain rendez-vous" : "En ce moment"} : ${typo(prochain.title)}${prochain.city ? ` (${prochain.city})` : ""}.` } : {}),
     ...(nbLieux > 1 ? { lieux: `Ganvié, Ouidah, Abomey : ${nbLieux} lieux à revoir, ou à montrer aux enfants.` } : {}),
   });
 

@@ -225,7 +225,7 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
     <footer className={fresque ? "mt-16" : ""}>
       {fresque && <BottomPageBox />}
       <div className={`wax-bg-soft bg-primary-darker text-white ${fresque ? "" : "border-t border-white/20"}`}>
-      <div className="mx-auto w-full max-w-[100rem] px-6 pb-10 pt-14 lg:px-10">
+      <div className="mx-auto w-full max-w-[100rem] px-6 pb-10 pt-14 lg:px-10 xl:pb-8">
         {/* Rangée 1 : identité | plan du site */}
         <div className="grid gap-12 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-14">
           <div className="lg:max-xl:flex lg:max-xl:items-center lg:max-xl:justify-between lg:max-xl:gap-8">
@@ -298,16 +298,16 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
         </div>
 
         {/* Séparateur */}
-        <div className="my-10 h-px w-full bg-white/10" />
+        <div className="my-10 h-px w-full bg-white/10 xl:mb-8" />
 
         {/* Rangée 2 : partenaires | liens institutionnels */}
-        <div className="grid items-start gap-10 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-14">
+        <div className="grid items-start gap-10 xl:grid-cols-[17rem_minmax(0,1fr)] xl:items-center xl:gap-14">
           <div className="lg:max-xl:order-2 lg:max-xl:flex lg:max-xl:items-center lg:max-xl:gap-6">
             <p className="text-[0.68rem] font-extrabold tracking-[0.2em] text-accent">Partenaire officiel</p>
             <Link href="/hcbe" className="mt-3 inline-block shrink-0 bg-white p-3 lg:max-xl:mt-0 transition hover:bg-paper-2" aria-label="Le HCBE, partenaire officiel de Béninois du Monde">
               <Image src="/images/logo-hcbe.png" alt="Haut Conseil des Béninois de l'Extérieur" width={240} height={85} className="h-auto w-[240px]" />
             </Link>
-            <p className="mt-3 max-w-[280px] text-xs lg:max-xl:mt-0 leading-relaxed text-white/70">
+            <p className="mt-3 max-w-[280px] text-xs leading-relaxed text-white/70 lg:max-xl:mt-0 xl:hidden">
               Le Haut Conseil des Béninois de l&apos;Extérieur, partenaire officiel de Béninois du Monde.
             </p>
           </div>
@@ -332,30 +332,34 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-6 flex flex-col gap-x-8 gap-y-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs tracking-wide text-white/70">
-                © {new Date().getFullYear()} Béninois du Monde — HCBE. Tous droits réservés.
-              </p>
-              {/* Signature du créateur du site : logo noir, passé en blanc sur le fond vert. */}
-              <a
-                href="https://tip-top-media.com/"
-                target="_blank"
-                rel="noopener"
-                aria-label="Site créé par Tip Top Media (nouvelle fenêtre)"
-                className="group inline-flex min-h-11 shrink-0 items-center gap-3 self-start whitespace-nowrap text-xs tracking-wide text-white/70 transition-colors hover:text-accent sm:self-auto"
-              >
-                Site créé par
-                <Image
-                  src="/pub/tip-top-logo.png"
-                  alt=""
-                  width={615}
-                  height={168}
-                  sizes="118px"
-                  className="h-8 w-auto opacity-90 invert transition-opacity group-hover:opacity-100"
-                />
-              </a>
-            </div>
           </div>
+        </div>
+      </div>
+
+      {/* Dernière bande, sur toute la largeur : droits à gauche, signature du créateur à droite. */}
+      <div className="border-t border-white/10 bg-black/25">
+        <div className="mx-auto flex w-full max-w-[100rem] flex-col gap-x-8 gap-y-1 px-6 py-4 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+          <p className="text-xs tracking-wide text-white/70">
+            © {new Date().getFullYear()} Béninois du Monde — HCBE. Tous droits réservés.
+          </p>
+          {/* Logo noir, passé en blanc sur le fond vert. */}
+          <a
+            href="https://tip-top-media.com/"
+            target="_blank"
+            rel="noopener"
+            aria-label="Site créé par Tip Top Media (nouvelle fenêtre)"
+            className="group inline-flex min-h-11 shrink-0 items-center gap-3 self-start whitespace-nowrap text-xs tracking-wide text-white/70 transition-colors hover:text-accent sm:self-auto"
+          >
+            Site créé par
+            <Image
+              src="/pub/tip-top-logo.png"
+              alt=""
+              width={615}
+              height={168}
+              sizes="118px"
+              className="h-8 w-auto opacity-90 invert transition-opacity group-hover:opacity-100"
+            />
+          </a>
         </div>
       </div>
       </div>

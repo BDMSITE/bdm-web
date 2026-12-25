@@ -76,7 +76,8 @@ export function BannerForm({ banner }: { banner?: Banner }) {
             <div className="space-y-3">
               <div>
                 <label htmlFor="headline" className={LABEL}>Titre de la carte</label>
-                <input id="headline" name="headline" defaultValue={banner?.headline ?? ""} maxLength={80} className={INPUT} placeholder="Par défaut : le nom de l'annonceur" />
+                <input id="headline" name="headline" defaultValue={banner?.headline ?? ""} maxLength={80} className={INPUT} placeholder="Ex. Cotonou vous *manque* ?" />
+                <p className="mt-1 text-xs text-muted">Un mot entre étoiles, *comme ceci*, s&apos;affiche en jaune manuscrit. Vide : le nom de l&apos;annonceur.</p>
               </div>
               <div>
                 <label htmlFor="tagline" className={LABEL}>Accroche</label>
@@ -87,9 +88,10 @@ export function BannerForm({ banner }: { banner?: Banner }) {
                 <input id="cta" name="cta" defaultValue={banner?.cta ?? ""} maxLength={30} className={INPUT} placeholder="Découvrir" />
               </div>
               <div>
-                <label htmlFor="photoFile" className={LABEL}>Photo d&apos;ambiance (fond, facultative)</label>
+                <label htmlFor="photoFile" className={LABEL}>Photo (facultative)</label>
                 <ChampFichier id="photoFile" name="photoFile" accept="image/png,image/jpeg,image/webp" maxMo={1.5} formats="JPG, PNG ou WebP" />
                 <input name="photo" aria-label="Adresse de la photo en ligne" type="text" inputMode="url" defaultValue={banner?.photo ?? ""} className={`${INPUT} mt-2`} placeholder="…ou adresse d'une photo en ligne" />
+                <p className="mt-1 text-xs text-muted">Affichée entière, sans texte dessus. Sans photo, le logo prend sa place en grand.</p>
               </div>
               <div className="flex gap-4">
                 <label className="flex items-center gap-2 text-sm font-bold">Fond <input name="bg" type="color" defaultValue={banner?.bg ?? "#0b3d2e"} className="h-8 w-12 cursor-pointer border border-line" /></label>

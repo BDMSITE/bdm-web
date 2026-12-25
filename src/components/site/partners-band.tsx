@@ -20,14 +20,9 @@ export async function PartnersBand() {
   return (
     <section className="bg-paper-2" aria-labelledby="partenaires-titre">
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
-          <h2 id="partenaires-titre" className="font-display text-xl font-extrabold">Nos partenaires</h2>
-          <Link href="/annonceurs" className="inline-flex min-h-11 items-center font-bold text-primary underline decoration-2 underline-offset-4 hover:text-primary-dark">
-            Devenir partenaire
-          </Link>
-        </div>
+        <h2 id="partenaires-titre" className="font-display text-xl font-extrabold">Nos partenaires</h2>
 
-        <ul className="mt-5 grid grid-cols-2 items-center gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+        <ul className="mt-5 grid grid-cols-2 items-center gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {partners.map((p) => (
             <li key={p.id}>
               <a href={clickHref(p.id)} target="_blank" rel="noopener sponsored" title={p.advertiser} className="flex h-24 items-center justify-center rounded bg-paper p-4 transition-shadow hover:shadow-[0_10px_24px_-14px_rgba(0,0,0,.45)]">
@@ -39,6 +34,12 @@ export async function PartnersBand() {
               </a>
             </li>
           ))}
+          <li>
+            <Link href="/annonceurs" className="flex h-24 flex-col items-center justify-center rounded border-2 border-dashed border-primary/50 p-3 text-center font-bold leading-tight text-primary transition-colors hover:border-primary hover:bg-primary hover:text-white">
+              Il manque votre logo ?
+              <span className="mt-1 text-sm font-semibold underline underline-offset-4">Devenir partenaire</span>
+            </Link>
+          </li>
         </ul>
       </div>
     </section>

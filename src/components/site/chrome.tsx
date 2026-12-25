@@ -316,6 +316,7 @@ export async function SiteFooter({ fresque = true }: { fresque?: boolean }) {
                 { label: "Mentions légales", href: "/legal/mentions-legales" },
                 { label: "Confidentialité", href: "/legal/confidentialite" },
                 { label: "CGU", href: "/legal/cgu" },
+                { label: "Crédits photo", href: "/legal/mentions-legales#credits-photo" },
               ].map((l) => (
                 <li key={l.label}>
                   <Link href={l.href} className="whitespace-nowrap text-white/80 transition-colors hover:text-accent">

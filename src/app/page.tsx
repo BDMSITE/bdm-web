@@ -8,11 +8,13 @@ import { LiveTicker } from "@/components/site/live-ticker";
 import { MapBand } from "@/components/site/map-band";
 import { ContentCard, contentMeta } from "@/components/site/content";
 import { VoletsAccueil } from "@/components/site/volets-accueil";
+import { PhraseAccueil } from "@/components/site/phrase-accueil";
+import { enPays, normalizeCountry } from "@/lib/pays";
 import { volets } from "@/lib/volets";
 import { AfficheAccueil } from "@/components/site/affiche-accueil";
 import { affiche, etatAffiche } from "@/lib/affiche";
 import { auth } from "@/lib/auth";
-import { listContents, mapData, siteCounts } from "@/lib/content";
+import { enviesAccueil, listContents, mapData, siteCounts } from "@/lib/content";
 import { db } from "@/lib/db";
 import { un, type Param } from "@/lib/params";
 import { contentHref } from "@/lib/routes";
@@ -31,7 +33,7 @@ const LIEN = "inline-flex min-h-11 items-center gap-2 font-bold underline decora
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ carte?: Param }> }) {
   const theme = un((await searchParams).carte);
-  const [session, memoire, entraide, une, articles, offres, adresses, bonsPlans, agenda, experts, counts, carte, voeux] = await Promise.all([
+  const [session, memoire, entraide, une, articles, offres, adresses, bonsPlans, agenda, experts, counts, carte, voeux, manques] = await Promise.all([
     auth(),
     listContents({ types: ["MEMORY_PLACE"], take: 6 }),
     listContents({ types: ["HELP_REQUEST"], take: 6 }),
@@ -45,6 +47,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
     siteCounts(),
     mapData(),
     affiche(),
+    enviesAccueil(),
   ]);
 
   /* La fête annonce le prochain événement, les lieux leur nombre : le reste est dans lib/volets.ts. */
@@ -85,42 +88,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
       {voeux && !theme && etatAffiche(voeux) === "en-ligne" && <AfficheAccueil key={voeux.image} image={voeux.image} texte={voeux.texte} />}
 
       <main>
-        {/* Une question et cinq photos qui répondent : chacune ouvre une rubrique. Dessous, qui nous sommes. */}
+        {/* Une question et cinq photos qui répondent : chacune ouvre une rubrique. Dessous, une phrase à compléter y mène aussi. */}
         <section className="relative bg-primary-darker text-white" aria-labelledby="t-accueil">
           <h1 id="t-accueil" className="titre-volets text-balance font-display font-extrabold">
             Qu’est-ce qui vous <span className="font-script text-[1.28em] font-bold leading-[0.7] tracking-normal text-accent">manque</span> du pays&nbsp;?
           </h1>
           <VoletsAccueil volets={photos} />
-          <div className="mx-auto max-w-6xl px-5 py-7 sm:px-4 lg:py-8">
-            <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
-              <p className="max-w-xl text-pretty text-lg leading-relaxed">
-                <strong className="font-display font-extrabold">Le réseau des Béninois, où qu’ils vivent.</strong> Trouvez des compatriotes près de chez vous, demandez ou donnez un coup de main.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                {session?.user ? (
-                  <Link href="/publier" className={`${BOUTON} bg-accent text-ink hover:bg-accent-dark`}>Publier</Link>
-                ) : (
-                  <Link href="/inscription" className={`${BOUTON} bg-accent text-ink hover:bg-accent-dark`}>Rejoindre</Link>
-                )}
-                <a href="#explorer" className={`${BOUTON} border-2 border-white/70 text-white hover:border-white hover:bg-white hover:text-primary-darker`}>Explorer</a>
-              </div>
-            </div>
-            {photos.some((v) => v.credit) && (
-              <p className="mt-5 text-xs leading-relaxed text-white/75">
-                Photos :{" "}
-                {photos.filter((v) => v.credit).map((v, i) => (
-                  <span key={v.cle}>
-                    {i > 0 && " ; "}
-                    {v.titre.toLowerCase()}, {v.source ? <a href={v.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">{v.credit}</a> : v.credit}
-                  </span>
-                ))}
-              </p>
-            )}
-          </div>
+          <PhraseAccueil envies={manques.envies} lieux={manques.pays.map((p) => ({ pays: p, en: enPays(normalizeCountry(p)) }))} membre={Boolean(session?.user)} />
         </section>
 
         <LiveTicker />
-        <div id="explorer" />
 
         {/* Lieux de mémoire : mosaïque de photos ; sans photos, une affiche de noms. */}
         {memoire.items.length > 0 && (

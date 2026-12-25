@@ -29,7 +29,7 @@ export function VoletForm({ cle, titre, image, changee, credit, source }: { cle:
         <div>
           <label htmlFor={`credit-${cle}`} className={LABEL}>Crédit de la photo {facultatif}</label>
           <input id={`credit-${cle}`} name="coverCredit" maxLength={200} defaultValue={credit} placeholder="Ex. : Awa Dossou, CC BY-SA 4.0" className={INPUT} />
-          <p className="mt-1 text-xs text-muted">Nom du photographe. Obligatoire pour une photo trouvée sur Internet.</p>
+          <p className="mt-1 text-xs text-muted">Nom du photographe, affiché dans les mentions légales. Obligatoire pour une photo trouvée sur Internet.</p>
         </div>
         <div>
           <label htmlFor={`source-${cle}`} className={LABEL}>Page d&apos;origine de la photo {facultatif}</label>

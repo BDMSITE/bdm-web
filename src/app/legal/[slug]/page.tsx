@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteHeader, SiteFooter, PageBanner } from "@/components/site/chrome";
+import { volets } from "@/lib/volets";
 import charte from "@/content/charte-communaute.json";
 
 /* Pages légales — version 1 rédigée par le prestataire à partir du
@@ -101,6 +102,8 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const page = Object.hasOwn(PAGES, slug) ? PAGES[slug] : undefined;
   if (!page) notFound();
+  /* Les licences Creative Commons des photos de l'accueil demandent de citer l'auteur : c'est ici. */
+  const photos = slug === "mentions-legales" ? (await volets()).filter((v) => v.credit) : [];
 
   return (
     <>
@@ -127,6 +130,17 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
               )}
             </section>
           ))}
+          {photos.length > 0 && (
+            <section id="credits-photo" className="scroll-mt-24">
+              <h2 className="section-title mt-8 text-2xl">Crédits photo</h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink">Photos en haut de la page d&apos;accueil, recadrées. Les crédits des autres photos figurent sur leur page.</p>
+              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink">
+                {photos.map((v) => (
+                  <li key={v.cle}>« {v.titre} » : {v.source ? <a href={v.source} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:text-primary-dark">{v.credit}</a> : v.credit}</li>
+                ))}
+              </ul>
+            </section>
+          )}
           <nav className="flex flex-wrap gap-4 border-t border-line pt-4 text-sm font-bold text-primary">
             {Object.entries(PAGES).filter(([k]) => k !== slug).map(([k, v]) => (
               <Link key={k} href={`/legal/${k}`} className="hover:underline">{v.title} {v.em}</Link>

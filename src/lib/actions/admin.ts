@@ -1247,6 +1247,7 @@ export async function saveVoletAction(_prev: AdminActionState, formData: FormDat
   if (avant && avant.image !== image) await effacer(avant.image);
   await audit(user.id, "volet.update", "SiteSetting", VOLETS_KEY, { photo: cle, origine: !image });
   revalidatePath("/");
+  revalidatePath("/legal/mentions-legales");
   revalidatePath("/admin/accueil");
   return { ok: true, message: image ? "Photo enregistrée : elle est en ligne sur l'accueil." : "La photo d'origine est revenue sur l'accueil." };
 }

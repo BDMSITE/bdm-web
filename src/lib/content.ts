@@ -184,6 +184,35 @@ export async function siteCounts() {
   };
 }
 
+/* Accueil, « il me manque… » : combien il y a de chaque chose, au total et par pays. */
+const ENVIES = [
+  { cle: "gens", texte: "des gens du pays", nom: "membre", noms: "membres", href: "/communaute/membres", action: "Me rendre visible", ajouter: "/compte/profil", types: [] },
+  { cle: "table", texte: "une bonne adresse", nom: "adresse", noms: "adresses", href: "/adresses", action: "Proposer une adresse", ajouter: "/publier?type=PLACE", types: ["PLACE"] },
+  { cle: "fete", texte: "une fête", nom: "événement", noms: "événements", href: "/agenda", action: "Annoncer un événement", ajouter: "/publier?type=EVENT", types: ["EVENT"] },
+  { cle: "aide", texte: "un coup de main", nom: "demande d’entraide", noms: "demandes d’entraide", href: "/pratique/chercher-trouver", action: "Demander ou proposer", ajouter: "/publier?type=HELP_REQUEST", types: ["HELP_REQUEST"] },
+  { cle: "travail", texte: "un travail", nom: "offre", noms: "offres", href: "/emploi", action: "Être prévenu par e-mail", ajouter: "/compte/alertes", types: ["JOB", "INTERNSHIP"] },
+] as const satisfies readonly { cle: string; types: readonly ContentType[]; [k: string]: unknown }[];
+
+export type EnvieAccueil = Omit<(typeof ENVIES)[number], "types"> & { total: number; parPays: Record<string, number> };
+
+/** Les pays sont rangés du plus au moins de membres : le premier sert de point de départ. */
+export async function enviesAccueil(): Promise<{ envies: EnvieAccueil[]; pays: string[] }> {
+  const [membres, contenus] = await Promise.all([
+    db.profile.groupBy({ by: ["country"], where: await publicProfileWhere(), _count: { _all: true } }),
+    db.content.groupBy({ by: ["type", "country"], where: { type: { in: ENVIES.flatMap((e) => [...e.types]) }, ...enLigne(), NOT: { type: "EVENT", event: { NOT: pasTermine() } } }, _count: { _all: true } }),
+  ]);
+  const envies = ENVIES.map(({ types, ...e }) => {
+    const lignes = types.length ? contenus.filter((c) => (types as readonly ContentType[]).includes(c.type)) : membres;
+    const parPays: Record<string, number> = {};
+    for (const l of lignes) if (l.country) parPays[l.country] = (parPays[l.country] ?? 0) + l._count._all;
+    return { ...e, total: lignes.reduce((n, l) => n + l._count._all, 0), parPays };
+  });
+  const poids = (p: string) => (envies[0].parPays[p] ?? 0) * 100 + envies.slice(1).reduce((n, e) => n + (e.parPays[p] ?? 0), 0);
+  /* Le Bénin passe après : la question du haut s'adresse d'abord à ceux qui en sont loin. */
+  const pays = [...new Set(envies.flatMap((e) => Object.keys(e.parPays)))].sort((a, b) => Number(a === "Bénin") - Number(b === "Bénin") || poids(b) - poids(a) || a.localeCompare(b, "fr"));
+  return { envies, pays };
+}
+
 /* Carte : pastilles par ville pour les membres ; pour les contenus, une épingle par lieu, ou une
    pastille chiffrée quand plusieurs contenus partagent le même point (elle ouvre la liste de la ville). */
 export type MapPoint = { name: string; n: number; lat: number; lng: number; href: string; pin?: boolean };

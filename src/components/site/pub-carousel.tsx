@@ -33,6 +33,8 @@ export function PubCarousel({ slides, tall, width, height }: { slides: Slide[]; 
   const vus = useRef(new Set<string>());
   const touch = useRef<number | null>(null);
   const n = slides.length;
+  /* Un visuel fourni garde ses 200 px de haut sur téléphone ; des cartes seules ont la place de leur photo. */
+  const bas = slides.some((s) => s.kind === "IMAGE");
   const cadre = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -67,7 +69,7 @@ export function PubCarousel({ slides, tall, width, height }: { slides: Slide[]; 
   return (
     <div
       ref={cadre}
-      className={`pub-carousel @container group relative mx-auto w-full overflow-hidden border border-ink/15 bg-ink shadow-[0_14px_40px_-16px_rgba(0,0,0,.45)] ${tall ? "aspect-[300/600]" : "h-[200px] sm:h-auto sm:[aspect-ratio:var(--ar)]"}`}
+      className={`pub-carousel @container group relative mx-auto w-full overflow-hidden border border-ink/15 bg-ink shadow-[0_14px_40px_-16px_rgba(0,0,0,.45)] ${tall ? "aspect-[300/600]" : `${bas ? "h-[200px]" : "h-[24rem]"} sm:h-auto sm:[aspect-ratio:var(--ar)]`}`}
       style={{ maxWidth: width, "--ar": `${width} / ${height}` } as React.CSSProperties}
       onMouseEnter={() => setPause(true)}
       onMouseLeave={() => setPause(false)}
@@ -86,7 +88,7 @@ export function PubCarousel({ slides, tall, width, height }: { slides: Slide[]; 
       >
         {slides.map((s, k) => (
           <li key={s.id} className="relative h-full w-full shrink-0" aria-hidden={k !== i} inert={k !== i}>
-            <SlideView s={s} tall={tall} active={k === i} />
+            <SlideView s={s} tall={tall} bas={bas} active={k === i} />
           </li>
         ))}
       </ul>
@@ -100,7 +102,7 @@ export function PubCarousel({ slides, tall, width, height }: { slides: Slide[]; 
               style={{ width: pause ? "100%" : undefined, animation: pause ? "none" : `pub-progress ${DUREE}ms linear forwards` }}
             />
           </div>
-          <div className={`absolute flex gap-1.5 ${tall ? "bottom-4 right-4" : "bottom-4 right-4"}`} role="tablist">
+          <div className="absolute bottom-3 right-3 flex gap-1.5 rounded-full bg-ink/55 px-2.5 py-1.5" role="tablist">
             {slides.map((s, k) => (
               <button
                 key={s.id}
@@ -119,7 +121,20 @@ export function PubCarousel({ slides, tall, width, height }: { slides: Slide[]; 
   );
 }
 
-function SlideView({ s, tall, active }: { s: Slide; tall: boolean; active: boolean }) {
+/* Titre d'une carte : le mot entouré d'étoiles (« Cotonou vous *manque* ? ») passe en manuscrit, comme les titres du site. */
+function Titre({ texte, clair }: { texte: string; clair: boolean }) {
+  return typo(texte).split(/\*([^*]+)\*/).map((m, i) =>
+    i % 2 ? <span key={i} className={`mr-[0.08em] font-script text-[1.28em] font-bold leading-[0.7] tracking-normal ${clair ? "text-primary-darker" : "text-accent"}`}>{m}</span> : m,
+  );
+}
+
+/* Fond clair ? Le jaune ne s'y lirait pas. */
+function estClair(hex: string) {
+  const [r, v, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return r * 0.299 + v * 0.587 + b * 0.114 > 150;
+}
+
+function SlideView({ s, tall, bas, active }: { s: Slide; tall: boolean; bas: boolean; active: boolean }) {
   const tint = s.bg ?? "#0b3d2e";
   const fg = s.fg ?? "#ffffff";
   const href = clickHref(s.id);
@@ -135,64 +150,32 @@ function SlideView({ s, tall, active }: { s: Slide; tall: boolean; active: boole
     );
   }
 
+  /* Carte : la photo entière, sans voile, tranchée en biais par l'aplat de la marque. Photo en haut dans
+     la colonne et sur téléphone, à droite ailleurs. `bas` : bandeau bas de 200 px, sans photo sur téléphone. */
+  const coupe = tall ? "pub-photo-haut" : bas ? "pub-photo-cote max-sm:hidden" : "pub-photo-cote max-sm:pub-photo-haut";
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel={rel}
-      aria-label={`${s.alt} (publicité, ${s.advertiser})`}
-      className="relative block h-full w-full overflow-hidden"
-      style={{ color: fg, background: tint }}
-    >
-      {s.photo && (
-        <img
-          src={s.photo}
-          alt=""
-          className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[8000ms] ease-linear ${active ? "scale-110" : "scale-100"}`}
-          style={{ objectPosition: tall ? "center 25%" : "center 45%" }}
-        />
+    <a href={href} target="_blank" rel={rel} aria-label={`${s.alt} (publicité, ${s.advertiser})`} className="relative block h-full w-full overflow-hidden" style={{ color: fg, background: tint }}>
+      <div aria-hidden className="wax-bg-soft absolute inset-0" />
+      <div aria-hidden className={`pub-photo pub-trait bg-accent ${coupe}`} />
+      <div className={`pub-photo ${s.photo ? "" : "bg-white"} ${coupe}`}>
+        {s.photo ? (
+          <img src={s.photo} alt="" className={`h-full w-full object-cover transition-transform duration-[7000ms] ease-out motion-reduce:transition-none ${active ? "scale-[1.06]" : "scale-100"}`} />
+        ) : s.image ? (
+          <span className="flex h-full items-center justify-center p-[14%]"><img src={s.image} alt="" className="max-h-full max-w-full object-contain" /></span>
+        ) : null}
+      </div>
+      {s.photo && s.image && (
+        <span className={`absolute right-3 top-3 inline-flex h-12 items-center bg-white px-2.5 py-1.5 shadow-md ${bas ? "max-sm:hidden" : ""}`}>
+          <img src={s.image} alt="" className="h-full w-auto max-w-32 object-contain" />
+        </span>
       )}
-      <div
-        className="absolute inset-0"
-        style={{
-          background: tall
-            ? `linear-gradient(180deg, ${tint}26 0%, ${tint}33 40%, ${tint}f5 78%, ${tint}ff 100%)`
-            : `linear-gradient(90deg, ${tint}f5 0%, ${tint}e0 42%, ${tint}66 66%, ${tint}14 100%)`,
-        }}
-      />
-      <div className="wax-bg-soft absolute inset-0 mix-blend-soft-light" />
-
-      {tall ? (
-        <div className="relative flex h-full flex-col justify-between p-6 pb-8">
-          {s.image && (
-            <span className="inline-flex h-20 w-20 items-center justify-center bg-white p-2 shadow-md">
-              <img src={s.image} alt="" className="h-full w-full object-contain" />
-            </span>
-          )}
-          <div>
-            <p className="line-clamp-3 font-display text-[2rem] font-extrabold leading-[1.02] tracking-tight drop-shadow-md">{typo(s.headline ?? s.advertiser)}</p>
-            {s.tagline && <p className="mt-3 line-clamp-3 text-[15px] leading-snug opacity-95 drop-shadow">{s.tagline}</p>}
-            <span className="mt-5 inline-flex items-center gap-2 bg-accent px-5 py-3 text-sm font-extrabold tracking-wide text-ink transition group-hover:bg-accent-dark">
-              {s.cta ?? "Découvrir"} <span aria-hidden>→</span>
-            </span>
-          </div>
-        </div>
-      ) : (
-        <div className="relative flex h-full items-center gap-[3cqw] px-[3cqw] py-[clamp(14px,3cqw,28px)]">
-          {s.image && (
-            <span className="hidden aspect-square w-[clamp(56px,9cqw,96px)] shrink-0 items-center justify-center bg-white p-2 shadow-md sm:inline-flex">
-              <img src={s.image} alt="" className="h-full w-full object-contain" />
-            </span>
-          )}
-          <div className="flex min-w-0 max-w-[64%] flex-col justify-center sm:max-w-[58%]">
-            <p className="line-clamp-2 font-display text-[clamp(1.25rem,3.4cqw,2.5rem)] font-extrabold leading-[1.05] tracking-tight drop-shadow-md">{typo(s.headline ?? s.advertiser)}</p>
-            {s.tagline && <p className="mt-[0.6em] line-clamp-2 text-[clamp(12px,1.55cqw,16px)] leading-snug opacity-95 drop-shadow">{s.tagline}</p>}
-            <span className="mt-[clamp(8px,1.6cqw,18px)] inline-flex w-fit items-center gap-2 bg-accent px-[clamp(12px,2cqw,24px)] py-[clamp(7px,1.1cqw,12px)] text-[clamp(11px,1.3cqw,14px)] font-extrabold tracking-wide text-ink transition group-hover:bg-accent-dark">
-              {s.cta ?? "Découvrir"} <span aria-hidden>→</span>
-            </span>
-          </div>
-        </div>
-      )}
+      <div className={`absolute flex flex-col ${tall ? "inset-x-0 bottom-0 h-[52%] justify-start p-5 pt-6" : `inset-y-0 left-0 justify-center px-[3cqw] sm:w-[52%] ${bas ? "w-full max-sm:px-5" : "max-sm:inset-x-0 max-sm:top-auto max-sm:h-[56%] max-sm:justify-start max-sm:px-5 max-sm:pt-6"}`}`}>
+        <p className={`text-balance font-display font-extrabold leading-[1.08] tracking-tight ${tall ? "text-[1.7rem]" : "text-[clamp(1.45rem,3.5cqw,2.15rem)]"}`}><Titre texte={s.headline ?? s.advertiser} clair={estClair(tint)} /></p>
+        {s.tagline && <p className={`mt-2.5 text-pretty leading-snug opacity-95 ${tall ? "line-clamp-4 text-[0.95rem]" : "line-clamp-3 text-[clamp(0.9rem,1.6cqw,1rem)]"}`}>{typo(s.tagline)}</p>}
+        <span className={`inline-flex w-fit items-center gap-2 bg-accent px-4 py-2.5 text-sm font-extrabold text-ink transition group-hover:bg-accent-dark ${tall ? "mt-4" : "mt-3.5"}`}>
+          {s.cta ?? "Découvrir"} <span aria-hidden>→</span>
+        </span>
+      </div>
     </a>
   );
 }

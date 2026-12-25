@@ -42,12 +42,12 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
-- **Phrase à compléter sous les photos de l'accueil et nouveau modèle de pub (F-176, F-177, 25/12/2026) — PRÊT, PAS EN LIGNE.**
+- **Phrase à compléter sous les photos de l'accueil et nouveau modèle de pub (F-176, F-177) — EN LIGNE le 25/12/2026.**
   « Je vis en France, il me manque des gens du pays » : deux listes mènent à la rubrique filtrée par pays, avec le vrai
   nombre (`phrase-accueil.tsx`, `enviesAccueil` dans `lib/content.ts`). Crédits des photos déplacés dans les mentions
   légales (obligatoires : licences CC BY-SA), lien « Crédits photo » au pied de page. Pubs « carte » : photo entière coupée
   en biais, mot entre étoiles en jaune manuscrit ; nouveaux partenaires Tip Top Media et Kadans.ai, nouveau logo Wanilo.
-  **À la mise en ligne : lancer `pnpm pub:maison` sur Neon** (28 campagnes : 8 créées, 20 mises à jour).
+  `pnpm pub:maison` lancé sur Neon : 28 campagnes (8 créées, 20 mises à jour, statistiques gardées).
 - **Nouveau haut de l'accueil, « Qu'est-ce qui vous manque du pays ? » (F-175, 25/12/2026) — EN LIGNE (commit b1f6a77)**, aucune migration.
   Cinq photos cliquables remplacent la fresque : la table, la fête, les lieux, les gens, rentrer (`src/lib/volets.ts`,
   `volets-accueil.tsx`, styles `.volet` dans `globals.css`). Photos libres et créditées (Wikimedia Commons) dans

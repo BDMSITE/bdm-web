@@ -6,7 +6,8 @@ import { verify } from "argon2";
 import { z } from "zod";
 import { db } from "./db";
 import { cookies } from "next/headers";
-import { sendMagicLink, sendInvitation, sendEmailConfirmation } from "./mail";
+import { sendMagicLink, sendInvitation, sendEmailConfirmation, sendComptePrepare } from "./mail";
+import { PREPARE_PAR_EQUIPE } from "./compte-prepare";
 import { authConfig } from "./auth.config";
 import { signToken, verifyToken } from "./signed-token";
 import { rateLimit } from "./ratelimit";
@@ -84,7 +85,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         try {
           if (user?.status === "PENDING_EMAIL") {
             const nom = user.profile?.displayName ?? "";
-            await (user.importedFrom ? sendInvitation(identifier, nom, url) : sendEmailConfirmation(identifier, nom, url));
+            await (user.importedFrom === PREPARE_PAR_EQUIPE ? sendComptePrepare(identifier, nom, url) : user.importedFrom ? sendInvitation(identifier, nom, url) : sendEmailConfirmation(identifier, nom, url));
           } else await sendMagicLink(identifier, url);
         } catch (e) {
           // Une AuthError remonte jusqu'à l'action ; une autre erreur serait annoncée comme un envoi réussi.

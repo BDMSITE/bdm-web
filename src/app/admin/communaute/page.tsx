@@ -7,9 +7,10 @@ import { auth } from "@/lib/auth";
 import { setUserStatusAction, setProVerifiedAction } from "@/lib/actions/admin";
 import { flag } from "@/lib/settings";
 import { ActionButton } from "@/components/admin/action-button";
-import { PageHead, StatCard, Card, Badge, TableShell, Th, Td, EmptyState, UserStatusBadge, fmtDate, fmtNumber } from "@/components/admin/ui";
+import { PageHead, StatCard, Card, Badge, TableShell, Th, Td, EmptyState, UserStatusBadge, BTN_PRINCIPAL, BTN_LIGNE, fmtDate, fmtNumber } from "@/components/admin/ui";
 import { pageParam, simples, type Param } from "@/lib/params";
 import { idsComptes } from "@/lib/sans-accent";
+import { PREPARE_PAR_EQUIPE } from "@/lib/compte-prepare";
 
 export const metadata: Metadata = { title: "Membres" };
 
@@ -34,7 +35,7 @@ const TYPE_LABEL_SINGULIER: Record<AccountType, string> = {
   ARTIST: "Artiste",
 };
 
-export default async function AdminCommunautePage({ searchParams }: { searchParams: Promise<Partial<Record<"q" | "type" | "statut" | "page", Param>>> }) {
+export default async function AdminCommunautePage({ searchParams }: { searchParams: Promise<Partial<Record<"q" | "type" | "statut" | "page" | "supprime", Param>>> }) {
   await exigerEquipe();
   const sp = simples(await searchParams);
   const q = (sp.q ?? "").trim().slice(0, 80);
@@ -67,7 +68,7 @@ export default async function AdminCommunautePage({ searchParams }: { searchPara
         status: true,
         importedFrom: true,
         createdAt: true,
-        profile: { select: { displayName: true, slug: true, city: true, country: true, proVerifiedAt: true } },
+        profile: { select: { displayName: true, slug: true, city: true, country: true, proVerifiedAt: true, officialTitle: true } },
       },
     }),
   ]);
@@ -89,11 +90,13 @@ export default async function AdminCommunautePage({ searchParams }: { searchPara
   return (
     <>
       <PageHead title="Tous les membres" desc="Particuliers, entreprises, associations et artistes inscrits sur le site.">
+        <Link href="/admin/communaute/nouveau" className={BTN_PRINCIPAL}>Créer un compte</Link>
         <a href="/api/admin/export/annuaire" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl border border-line bg-paper px-4 py-2 text-sm font-bold text-ink hover:border-primary hover:text-primary-dark">
           Télécharger la liste
         </a>
       </PageHead>
 
+      {sp.supprime && <p role="status" className="mb-4 rounded-xl border border-primary bg-primary-faint px-4 py-3 text-sm text-primary-dark">Compte supprimé.</p>}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {types.map((t) => (
           <StatCard key={t} label={TYPE_LABEL[t]} value={fmtNumber(count(parType, t))} hint={`${fmtNumber(count(parTypeActifs, t))} actif${count(parTypeActifs, t) > 1 ? "s" : ""} `} />
@@ -128,9 +131,10 @@ export default async function AdminCommunautePage({ searchParams }: { searchPara
                     ) : (
                       u.name ?? "—"
                     )}
+                    {u.profile?.officialTitle && <Badge tone="green">{u.profile.officialTitle}</Badge>}
                     {u.role !== "USER" && <Badge tone="gray">{u.role === "ADMIN" ? "Admin" : u.role === "MODERATOR" ? "Modération" : u.role === "REGIE" ? "Régie" : "Rédaction"}</Badge>}
                   </p>
-                  <p className="text-xs text-muted">{u.email}{u.importedFrom ? ", ancien fichier du HCBE" : ""}</p>
+                  <p className="text-xs text-muted">{u.email}{u.importedFrom ? (u.importedFrom === PREPARE_PAR_EQUIPE ? ", préparé par l'équipe" : ", ancien fichier du HCBE") : ""}</p>
                 </Td>
                 <Td className="text-ink-2">
                   {TYPE_LABEL_SINGULIER[u.accountType]}
@@ -141,6 +145,7 @@ export default async function AdminCommunautePage({ searchParams }: { searchPara
                 <Td><UserStatusBadge status={u.status} /></Td>
                 <Td>
                   <div className="flex flex-nowrap justify-end gap-2">
+                    <Link href={`/admin/communaute/${u.id}`} className={BTN_LIGNE}>Ouvrir<span className="sr-only"> le compte de {u.profile?.displayName ?? u.email}</span></Link>
                     {validationPro && u.accountType !== "MEMBER" && u.profile && (
                       u.profile.proVerifiedAt
                         ? <ActionButton action={setProVerifiedAction} fields={{ id: u.id, decision: "revoke" }} label="Retirer de l'annuaire" />

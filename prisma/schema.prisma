@@ -157,6 +157,7 @@ model Profile {
   slug           String   @unique
   photo          String?
   headline       String?  // fonction / profession affichée
+  officialTitle  String?  // titre donné par l'équipe (« Président du HCBE »), badge vérifié ; jamais saisi par le membre
   phone          String?  // privé : jamais affiché, usage HCBE
   bio            String?
   country        String?

@@ -180,6 +180,27 @@ export function sendInvitation(to: string, displayName: string, url: string) {
   );
 }
 
+/* Compte préparé un par un par l'équipe : la personne relit sa fiche avant de la publier. */
+export function sendComptePrepare(to: string, displayName: string, url: string) {
+  const nom = displayName.trim();
+  return send(
+    to,
+    "Votre profil est prêt : il reste à le valider",
+    `Bonjour${nom ? ` ${nom}` : ""},\n\nL'équipe du HCBE a préparé votre profil sur Béninois du Monde. Ouvrez ce lien pour le relire, le corriger si besoin et le valider (valable 24 h) :\n${url}\n\nRien n'est visible sur le site tant que vous ne l'avez pas validé.${SIGN}`,
+    layout({
+      preheader: "Relisez votre fiche, corrigez-la si besoin, puis validez-la.",
+      eyebrow: "Votre profil",
+      title: nom ? `${esc(nom)}, votre profil est prêt.` : "Votre profil est prêt.",
+      paragraphs: [
+        "L'équipe du <strong>Haut Conseil des Béninois de l'Extérieur</strong> a préparé votre profil sur Béninois du Monde.",
+        "Ouvrez-le, corrigez ce qui doit l'être, puis validez-le. Rien n'est visible sur le site avant votre validation.",
+      ],
+      cta: { label: "Relire et valider mon profil", url },
+      footnote: "Lien personnel, valable 24 heures et utilisable une seule fois. S'il a expiré, demandez un lien de connexion sur la page « Se connecter » avec cette même adresse. Si vous ne souhaitez pas de compte, ignorez ce message.",
+    }),
+  );
+}
+
 /* Formulaire de contact : le message part vers l'adresse de contact du HCBE
    (CONTACT_EMAIL, sinon EMAIL_FROM). L'expéditeur n'est jamais affiché sur le site. */
 export function sendContactMessage(from: { name: string; email: string }, subject: string, message: string) {

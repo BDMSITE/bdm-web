@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Liste } from "@/components/site/liste";
 import { useActionState, useState } from "react";
 import { Avatar } from "@/components/site/avatar";
@@ -41,7 +42,7 @@ const KINDS = [
   { value: "ARTIST", label: "Un artiste ou un groupe" },
 ] as const;
 
-export function ProfilForm({ values }: { values: ProfilFormValues }) {
+export function ProfilForm({ values, relire = false }: { values: ProfilFormValues; /** Fiche préparée par l'équipe, pas encore validée par la personne. */ relire?: boolean }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(updateProfileAction, {});
   const [kind, setKind] = useState(values.kind);
   const [edus, setEdus] = useState(() => (values.educations.length ? values.educations : [EDU_VIDE]).map((e, cle) => ({ ...e, cle })));
@@ -52,7 +53,7 @@ export function ProfilForm({ values }: { values: ProfilFormValues }) {
         <p role="alert" className="rounded border border-danger bg-danger-light px-3 py-2.5 text-sm text-danger">{state.error}</p>
       )}
       {state.ok && (
-        <p role="status" className="rounded border border-primary bg-primary-faint px-3 py-2.5 text-sm text-primary-dark">Profil enregistré.</p>
+        <p role="status" className="rounded border border-primary bg-primary-faint px-3 py-2.5 text-sm text-primary-dark">Profil enregistré. <Link href="/compte/securite" className="font-bold underline underline-offset-4">Gérer mon mot de passe</Link></p>
       )}
 
       <div className="space-y-2 border border-line p-5">
@@ -191,7 +192,7 @@ export function ProfilForm({ values }: { values: ProfilFormValues }) {
 
       <div className="flex gap-3 border-t border-line pt-4">
         <button type="submit" disabled={pending} className="rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark disabled:opacity-60">
-          {pending ? "Enregistrement…" : "Enregistrer"}
+          {pending ? "Enregistrement…" : relire ? "Valider et publier mon profil" : "Enregistrer"}
         </button>
       </div>
     </form>

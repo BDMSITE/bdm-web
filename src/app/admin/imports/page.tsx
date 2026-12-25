@@ -2,6 +2,7 @@ import { exigerEquipe } from "@/lib/equipe";
 import type { Metadata } from "next";
 import { PageHead, StatCard, Card, Badge, EmptyState, TableShell, Th, Td } from "@/components/admin/ui";
 import { db } from "@/lib/db";
+import { DU_FICHIER } from "@/lib/compte-prepare";
 import { InviteForm } from "./invite-form";
 
 export const metadata: Metadata = { title: "Invitations" };
@@ -12,13 +13,13 @@ export const metadata: Metadata = { title: "Invitations" };
 export default async function AdminImportsPage() {
   await exigerEquipe();
   const [total, actives, invites, aInviter, aRelancer, derniers] = await Promise.all([
-    db.user.count({ where: { importedFrom: { not: null } } }),
-    db.user.count({ where: { importedFrom: { not: null }, status: "ACTIVE" } }),
-    db.user.count({ where: { importedFrom: { not: null }, status: "PENDING_EMAIL", invitedAt: { not: null } } }),
-    db.user.count({ where: { importedFrom: { not: null }, status: "PENDING_EMAIL", invitedAt: null } }),
-    db.user.count({ where: { importedFrom: { not: null }, status: "PENDING_EMAIL", invitedAt: { lt: new Date(new Date().getTime() - 7 * 864e5) } } }),
+    db.user.count({ where: { importedFrom: DU_FICHIER } }),
+    db.user.count({ where: { importedFrom: DU_FICHIER, status: "ACTIVE" } }),
+    db.user.count({ where: { importedFrom: DU_FICHIER, status: "PENDING_EMAIL", invitedAt: { not: null } } }),
+    db.user.count({ where: { importedFrom: DU_FICHIER, status: "PENDING_EMAIL", invitedAt: null } }),
+    db.user.count({ where: { importedFrom: DU_FICHIER, status: "PENDING_EMAIL", invitedAt: { lt: new Date(new Date().getTime() - 7 * 864e5) } } }),
     db.user.findMany({
-      where: { importedFrom: { not: null } },
+      where: { importedFrom: DU_FICHIER },
       orderBy: [{ status: "asc" }, { createdAt: "desc" }],
       take: 50,
       select: { id: true, email: true, status: true, invitedAt: true, importedFrom: true, profile: { select: { displayName: true, city: true, country: true } } },

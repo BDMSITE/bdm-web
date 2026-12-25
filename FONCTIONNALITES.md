@@ -237,6 +237,7 @@ Tous les e-mails utilisent un gabarit maison unique (bande tricolore, fresque, b
 | F-171 | Position des membres sur la carte calculée dès l'inscription, avec rattrapage automatique chaque matin | accueil · /inscription | V · M | ✅ |
 | F-172 | Crédit et page d'origine d'une photo, affichés sous l'image ; lieux de mémoire présentés en photos | /memoire · accueil · /en/roots · /publier · /compte/publications · /admin | V · M · A | ✅ |
 | F-173 | Affiche d'accueil : une image (vœux, grande annonce) qui s'ouvre une fois par visiteur sur l'accueil, avec premier et dernier jour ; ajout, remplacement et retrait par l'équipe | accueil · Admin → Diffuser → Affiche d'accueil | V · A | ✅ |
+| F-174 | Compte préparé par l'équipe pour quelqu'un : fiche remplie, lien de validation par e-mail, fiche invisible tant que la personne ne l'a pas validée ; titre officiel en badge, donné par un administrateur seulement ; suppression d'un compte par un administrateur | Admin → Membres · /compte/profil · /communaute/membres | V · M · A | ⚙️ |
 
 ## L. En attente de décision ou non engagé
 
@@ -250,7 +251,7 @@ Tous les e-mails utilisent un gabarit maison unique (bande tricolore, fresque, b
 
 ---
 
-**Total : 169 fonctionnalités numérotées** — 150 en ligne (✅), 15 en ligne qui attendent un réglage ou une saisie (⚙️), 3 en attente de décision (⏸️), 1 retirée sur décision (✖).
+**Total : 170 fonctionnalités numérotées** — 150 en ligne (✅), 16 qui attendent une mise en ligne, un réglage ou une saisie (⚙️), 3 en attente de décision (⏸️), 1 retirée sur décision (✖).
 
 > Revérifié le 23/11/2026 sur https://beninois-du-monde.com : les 29 routes publiques répondent toutes en 200, mais
 > 9 rubriques affichent un état vide (emploi, agenda, adresses, annonces, bons plans, entreprises, associations,

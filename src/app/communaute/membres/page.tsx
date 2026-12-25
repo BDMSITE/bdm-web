@@ -7,6 +7,7 @@ import { SiteHeader, SiteFooter, AdSlot, AlertsBox, PageBanner } from "@/compone
 import { Avatar } from "@/components/site/avatar";
 import { db } from "@/lib/db";
 import { profileHref } from "@/lib/routes";
+import { BadgeCheck } from "lucide-react";
 import { adhesionProposee, adherentsParmi } from "@/lib/adhesion";
 import { publicProfileWhere } from "@/lib/content";
 import { idsProfils } from "@/lib/sans-accent";
@@ -150,6 +151,9 @@ export default async function MembresPage({ searchParams }: Props) {
                       </div>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-1.5">
+                      {m.officialTitle && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[0.8rem] font-bold text-ink"><BadgeCheck aria-hidden className="h-3.5 w-3.5" /> {m.officialTitle}</span>
+                      )}
                       {sectors.map((s) => (
                         <span key={s} className="rounded-full border border-line bg-paper-2 px-2 py-0.5 text-[0.8rem] font-semibold text-ink-2">{s}</span>
                       ))}

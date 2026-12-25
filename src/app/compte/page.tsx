@@ -4,6 +4,7 @@ import { Bell } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { CONTENT_LABEL } from "@/lib/routes";
+import { aValider } from "@/lib/compte-prepare";
 import { adhesionActive, adhesionProposee, fmtEcheance, joursAvant, RAPPEL_JOURS } from "@/lib/adhesion";
 
 /* Tableau de bord membre : l'activité du compte connecté. */
@@ -23,7 +24,7 @@ export default async function ComptePage({ searchParams }: { searchParams: Promi
   const userId = session!.user.id;
 
   const [profile, contents, nbPublished, nbAlerts, alerts, nbMessages] = await Promise.all([
-    db.profile.findUnique({ where: { userId }, select: { id: true, displayName: true, cvPublished: true, cvUrl: true, slug: true } }),
+    db.profile.findUnique({ where: { userId }, select: { id: true, displayName: true, cvPublished: true, cvUrl: true, slug: true, visibility: true, user: { select: { importedFrom: true } } } }),
     db.content.findMany({
       where: { ownerProfile: { userId } },
       orderBy: { updatedAt: "desc" },
@@ -52,6 +53,12 @@ export default async function ComptePage({ searchParams }: { searchParams: Promi
         <p className="mt-1 text-sm text-ink-2">Voici l&apos;activité de votre compte.</p>
       </div>
 
+      {profile && aValider(profile) && (
+        <aside className="flex flex-wrap items-center gap-4 border-l-4 border-accent bg-accent-light p-5">
+          <p className="min-w-0 flex-1 basis-64"><strong>Votre fiche attend votre validation.</strong> L&apos;équipe du HCBE l&apos;a préparée : relisez-la, puis publiez-la. Personne ne la voit avant.</p>
+          <Link href="/compte/profil" className="whitespace-nowrap rounded bg-primary px-5 py-3 text-[0.95rem] font-bold text-white hover:bg-primary-dark">Relire ma fiche</Link>
+        </aside>
+      )}
       {adhesion === null && (
         <aside className="flex flex-wrap items-center gap-4 bg-accent-light p-5">
           <p className="min-w-0 flex-1 basis-64"><strong>Soutenez le HCBE.</strong> Votre compte est gratuit et le reste ; l&apos;adhésion annuelle (facultative) ajoute le badge « Membre HCBE » et quelques avantages réservés. Paiement Mobile Money ou carte.</p>

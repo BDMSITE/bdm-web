@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { signIn } from "@/lib/auth";
 import { membreEquipe } from "@/lib/equipe";
 import { db } from "@/lib/db";
+import { DU_FICHIER } from "@/lib/compte-prepare";
 import { compterMails, resteMails } from "@/lib/quota-mails";
 
 /* Invitations des comptes importés : le lien magique d'Auth.js sert de lien
@@ -28,7 +29,7 @@ export async function sendInvitationsAction(_prev: InviteState, formData: FormDa
   const cibles = await db.user.findMany({
     where: {
       status: "PENDING_EMAIL",
-      importedFrom: { not: null },
+      importedFrom: DU_FICHIER,
       OR: [{ invitedAt: null }, { invitedAt: { lt: limite } }],
     },
     orderBy: [{ invitedAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],

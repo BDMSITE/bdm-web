@@ -5,15 +5,14 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { hash, verify } from "argon2";
 import { z } from "zod";
-import { Prisma, type ContentType } from "@prisma/client";
+import type { ContentType } from "@prisma/client";
 import { auth, signOut } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/slug";
-import { indexProfile } from "@/lib/search";
 import { CONTENT_LABEL } from "@/lib/routes";
-import { put, del } from "@vercel/blob";
+import { put } from "@vercel/blob";
 import { cvBlobPath, cvRoute, CV_MAX_BYTES } from "@/lib/cv";
-import { effacer } from "@/lib/fichiers";
+import { removeHostedCv, supprimerCompte } from "@/lib/suppression-compte";
 import { cookies } from "next/headers";
 import { signToken, verifyToken } from "@/lib/signed-token";
 import { generateTotpSecret, verifyTotp } from "@/lib/totp";
@@ -107,12 +106,6 @@ const cvSchema = z.object({
   cvPublished: z.string().optional(),
 });
 
-
-async function removeHostedCv(profileId: string, cvUrl: string | null) {
-  if (cvUrl === cvRoute(profileId) && process.env.BLOB_READ_WRITE_TOKEN) {
-    await del(cvBlobPath(profileId)).catch((e) => console.error("[cv] suppression Blob impossible", e));
-  }
-}
 
 export async function updateCvAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await requireUserId("/compte/cv");
@@ -229,65 +222,7 @@ export async function deleteAccountAction(_prev: ActionState, formData: FormData
     if (!mdp || !(await verify(compte.passwordHash, mdp))) return { error: "Mot de passe incorrect : il est demandé pour confirmer la suppression." };
   }
 
-  const profile = await db.profile.findUnique({ where: { userId }, select: { id: true, visibility: true, cvUrl: true, photo: true } });
-  if (profile) {
-    await removeHostedCv(profile.id, profile.cvUrl);
-    await effacer(profile.photo);
-    // Documents joints à ses publications ; les articles de la rédaction restent en place.
-    const joints = await db.content.findMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" }, OR: [{ document: { not: null } }, { cover: { not: null } }] }, select: { document: true, cover: true } });
-    await Promise.all(joints.flatMap((j) => [effacer(j.document), effacer(j.cover)]));
-  }
-  const visibility = ((profile?.visibility as Record<string, unknown> | null) ?? {}) as Record<string, unknown>;
-
-  await db.$transaction([
-    db.user.update({
-      where: { id: userId },
-      data: {
-        status: "DELETED",
-        email: `deleted-${userId}@anonyme.invalid`,
-        emailVerified: null,
-        name: null,
-        image: null,
-        passwordHash: null,
-        twoFactorSecret: null,
-      },
-    }),
-    db.session.deleteMany({ where: { userId } }),
-    db.alert.deleteMany({ where: { userId } }),
-    db.favorite.deleteMany({ where: { userId } }),
-    db.application.deleteMany({ where: { userId } }),
-    db.message.deleteMany({ where: { OR: [{ fromUserId: userId }, { toUserId: userId }] } }),
-    db.eventRsvp.deleteMany({ where: { userId } }),
-    ...(compte ? [db.subscriber.deleteMany({ where: { email: compte.email } })] : []),
-    db.report.deleteMany({ where: { reporterId: userId } }),
-    db.userBlock.deleteMany({ where: { OR: [{ blockerId: userId }, { blockedId: userId }] } }),
-    db.recommendation.deleteMany({ where: { authorId: userId } }),
-    ...(profile
-      ? [
-          db.hostingOffer.deleteMany({ where: { profileId: profile.id } }),
-          db.education.deleteMany({ where: { profileId: profile.id } }),
-          db.companyDetails.deleteMany({ where: { profileId: profile.id } }),
-          db.associationDetails.deleteMany({ where: { profileId: profile.id } }),
-          db.artistDetails.deleteMany({ where: { profileId: profile.id } }),
-          db.recommendation.deleteMany({ where: { profileId: profile.id } }),
-          db.profileKeyword.deleteMany({ where: { profileId: profile.id } }),
-          db.content.updateMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" } }, data: { cover: null, coverCredit: null, coverSource: null, document: null, documentTitle: null, documentSize: null } }),
-          db.content.updateMany({ where: { ownerProfileId: profile.id, type: { not: "ARTICLE" }, status: { in: ["PUBLISHED", "IN_MODERATION", "DRAFT", "SCHEDULED"] } }, data: { status: "ARCHIVED" } }),
-          db.profile.update({
-            where: { id: profile.id },
-            data: {
-              displayName: "Ancien membre", slug: `ancien-membre-${profile.id}`, proVerifiedAt: null,
-              visibility: { ...visibility, directory: false },
-              cvUrl: null, cvPublished: false, phone: null, photo: null, bio: null, headline: null, website: null, socials: Prisma.DbNull,
-              city: null, country: null, lat: null, lng: null,
-              expertStatus: "NONE", expertDomain: null, expertPitch: null, expertModes: Prisma.DbNull, expertAt: null, helpVolunteer: false,
-            },
-          }),
-        ]
-      : []),
-  ]);
-
-  if (profile) await indexProfile(profile.id).catch(() => {});
+  await supprimerCompte(userId, compte?.email);
 
   await signOut({ redirectTo: "/" });
   return { ok: true };

@@ -42,6 +42,12 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
+- **Compte préparé par l'équipe, titre officiel, suppression d'un compte (F-174, 25/12/2026) — PRÊT, PAS EN LIGNE.**
+  ⚠️ Migration `20261225010000_titre_officiel` (`Profile.officialTitle`) à appliquer sur Neon AVANT la mise en ligne.
+  Admin → Membres → « Créer un compte » puis « Envoyer le lien de validation » ; la personne relit et publie sa fiche dans
+  `/compte/profil` (`src/lib/compte-prepare.ts`, `src/lib/actions/comptes.ts`, réservé aux administrateurs). Suppression partagée
+  avec l'espace membre : `src/lib/suppression-compte.ts`. Premier usage prévu : le compte personnel du président du HCBE.
+- **Photos recadrées par le haut (25/12/2026) — EN LIGNE (commit 87af3d6).** Classe `.photo-cadree` : les têtes ne sont plus coupées.
 - **Affiche d'accueil (F-173, 25/12/2026) — EN LIGNE (commit 80eb5ac).** `src/lib/affiche.ts` (gardée dans `SiteSetting`,
   clé `affiche.accueil`, aucune migration), fenêtre `affiche-accueil.tsx` ouverte une fois par visiteur sur `/` (jamais avec
   `?carte=`), page `/admin/affiche`. Première affiche : vœux de Noël du HCBE, du 25 au 27/12/2026.

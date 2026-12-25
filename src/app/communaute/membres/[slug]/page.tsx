@@ -18,7 +18,7 @@ import { publicProfileWhere, FICHE_VISIBLE } from "@/lib/content";
 import { PROFIL_LIEN } from "@/lib/profil-public";
 import { fmtDate } from "@/lib/dates";
 import { enPays } from "@/lib/pays";
-import { FileText, GraduationCap, ThumbsUp } from "lucide-react";
+import { BadgeCheck, FileText, GraduationCap, ThumbsUp } from "lucide-react";
 
 /* Fiche profil membre (CDC §7.5) — données en base. Le contact passe par
    un formulaire relais (S3) : l'e-mail n'est jamais affiché. */
@@ -111,6 +111,9 @@ export default async function ProfilPage({ params }: Props) {
                 {[lieu, profile.headline ?? sectors.join(", ")].filter(Boolean).join(", ")}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
+                {profile.officialTitle && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-sm font-bold text-ink"><BadgeCheck aria-hidden className="h-4 w-4" /> {profile.officialTitle}<span className="sr-only"> (titre vérifié par le HCBE)</span></span>
+                )}
                 <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">{TYPE_LABEL[profile.user.accountType]}</span>
                 {profile.cvPublished && <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">CV publié</span>}
                 {adherent && <span className="rounded-full bg-white px-3 py-1 text-sm font-bold text-primary-dark">Membre HCBE</span>}
@@ -120,7 +123,7 @@ export default async function ProfilPage({ params }: Props) {
                     <ThumbsUp aria-hidden className="h-3.5 w-3.5" /> Recommandé·e par {profile.recommendations.length} membre{profile.recommendations.length > 1 ? "s" : ""}
                   </a>
                 )}
-                <span className="rounded-full bg-accent px-3 py-1 text-sm font-bold text-ink">
+                <span className={`rounded-full px-3 py-1 text-sm ${profile.officialTitle ? "bg-white/10 font-semibold" : "bg-accent font-bold text-ink"}`}>
                   Membre depuis {fmtDate(profile.user.createdAt, { year: "numeric" })}
                 </span>
               </div>

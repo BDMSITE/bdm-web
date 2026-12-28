@@ -42,6 +42,8 @@ Sans `RESEND_API_KEY`, les e-mails (lien magique / activation) s'affichent dans 
 - **Lanceur local** : double-clic `Lancer-le-site.command` (port 3457)
 
 ## Ce qui est FAIT
+- **Publications du 28/12/2026** (affiches envoyées par Josué, saisies dans l'admin) : agenda, Saint-Sylvestre avec DJ Ricardo
+  au restaurant Le Kiniun (adresse exacte, prix et contact à compléter) ; bonnes adresses, restaurant Le Waza à Châtillon.
 - **Bas du pied de page réorganisé — EN LIGNE le 25/12/2026.** Copyright et signature dans une bande
   foncée tout en bas, sur toute la largeur ; logo HCBE et liens institutionnels centrés au-dessus, sans vide.
 - **Signature « Site créé par Tip Top Media » au pied de page — EN LIGNE le 25/12/2026.** Logo et lien
